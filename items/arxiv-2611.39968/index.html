@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revise over-budget compute routers using measured token costs · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, newsletter abstract ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2611.39968 · <a href="https://interncache-all.fbcdn.net/manifold/sg_scene_ai/tree/users/tomfujii/experiments/newsletter/items/arxiv-2611.39968/index.html">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-04</div>
+  <h1>Revise over-budget compute routers using measured token costs</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2611.39968" target="_blank" rel="noopener">Measure Then Revise: Budgeted Compute Routers From a Harness Self-Improvement Loop</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tanmay Sah et al. (Independent Researcher)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-11-29</span><span>relevance 3.61/4</span><span>23-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2611.39968" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2611.39968" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/2" target="_blank" rel="noopener">GitHub Issue #2</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Prompt-rule and pre-write guard edits to a harness gave −3.0 to 0.2 pp on unseen tasks; edit compute allocation instead.</li><li>Evolved routers beat their root harness in 172/180 cases, yet 109/180 broke the 2× token budget; track tokens during search.</li><li>Evolved routers matched, not beat, uniform medium effort; treat harness evolution as training-free compute calibration, not an efficiency win.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A Python router picks low, medium or high reasoning effort each turn and may escalate a proposed tool call once.</li><li>Measure-then-revise gives the proposer per-level token measurements so it revises an over-budget router instead of discarding it.</li><li>A one-rollout screen on 50 search tasks flags over-budget drafts early, skipping the remaining rollouts.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike trained allocation policies (Yang et al.; Zhang et al.; Jali et al.), routers are executable code found by a harness loop.</li><li>Versus discard-and-resample, which rejects over-budget drafts without cost feedback, revision shows which routing decisions consumed the tokens.</li><li>Versus prompt-evolution work such as GEPA and DSPy, edits change reasoning effort per turn rather than prompt text.</li></ul><p class="cmp">Compared with: discard-and-resample, Ares, Budget-Aware Agentic Routing via Boundary-Guided Training, Not All Turns Are Equally Hard, GEPA, DSPy</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On GLM-5.3, search-cap violations fell from 38/72 under discard-and-resample to 2/72 under measure-then-revise.</li><li>Held-out gain averaged 11.6±2.9 pp at 1.79× tokens, versus 5.4±6.4 pp for discard-and-resample.</li><li>Screening cut search episodes spent on over-budget drafts by 53%, from 13,500 to 6,300.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="1127" alt="Figure 2: Two-stage compute router execution flow: stage 1 sets pre-generation reasoning effort, stage 2 inspects proposed tool calls from low/medium turns and may escalate once." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Two-stage compute router execution flow: stage 1 sets pre-generation reasoning effort, stage 2 inspects proposed tool calls from low/medium turns and may escalate once.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.39968" target="_blank" rel="noopener">arXiv 2611.39968, HTML figure fig_router_exec.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1168" alt="Figure 3: Search-only budget eligibility on GLM-5.3: discard-and-resample has 38/72 candidates over the search cap versus 2/72 for measure-then-revise." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Search-only budget eligibility on GLM-5.3: discard-and-resample has 38/72 candidates over the search cap versus 2/72 for measure-then-revise.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.39968" target="_blank" rel="noopener">arXiv 2611.39968, HTML figure fig_budget_grid.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="544" alt="Figure 1: Closed-loop budget calibration: runtime cost gating, per-tier telemetry feedback, candidate selection and held-out evaluation, with the gain decomposition." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Closed-loop budget calibration: runtime cost gating, per-tier telemetry feedback, candidate selection and held-out evaluation, with the gain decomposition.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.39968" target="_blank" rel="noopener">arXiv 2611.39968, HTML figure fig_overview.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Harness self-improvement results are often measured on the tasks used for search and ignore token cost. Open-loop compute routers generalize but frequently exceed a 2× output-token budget, and discarding them wastes search.</p>
+    <h3>Method</h3>
+    <ul><li>Router route(stage, info, ctx), at most 150 lines of Python, sets effort per turn and can escalate once before a tool call.</li><li>Budget B is twice the root harness&#39;s mean output tokens on search tasks; all calibration uses search tasks only.</li><li>Drafts over B after one rollout, or over 0.95B after full search, trigger revision toward 0.85B, up to 3 revisions.</li><li>The proposer sees router code, tokens per reasoning level, turns per level and regeneration counts.</li><li>Final routers are scored on 65 unseen held-out tasks; held-out data never drives revision or selection.</li></ul>
+    <h3>Results</h3>
+    <ul><li>GLM-5.3, six seeds: violations 38/72 to 2/72; held-out gain 11.6±2.9 pp versus 5.4±6.4 pp for discard-and-resample.</li><li>All six revised seeds had positive held-out gains, from 6.7 to 15.9 pp, at 1.79× root tokens.</li><li>Search episodes on over-budget drafts fell 53%, from 13,500 to 6,300; wall-clock time on them fell from 23.6 to 13.7 hours.</li><li>Prompt and guard edits gave −3.0 to 0.2 pp on unseen tasks; 172/180 open-loop routers beat their root harness.</li></ul>
+    <div class="tbl"><table><caption>Held-out gain on τ-bench retail (GLM-5.3 unless noted)</caption><thead><tr><th>Method</th><th>Gain (pp)</th><th>Cost vs root</th><th>Over search cap</th></tr></thead><tbody><tr><td>Uniform medium effort (no loop)</td><td>9.1±2.1</td><td>1.64×</td><td>-</td></tr><tr><td>History + discard (search cap)</td><td>5.4±6.4</td><td>1.89×</td><td>38/72</td></tr><tr><td>History + revise (search cap)</td><td>11.6±2.9</td><td>1.79×</td><td>2/72</td></tr><tr><td>DeepSeek V4.1 Flash, revise (3 seeds)</td><td>7.4±3.6</td><td>1.59×</td><td>0/36</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Evolved routers do not significantly beat uniform medium effort (49.7% versus 48.2%, task-paired t=0.80); the gain is calibration.</li><li>Single benchmark (τ-bench retail) and one frozen executor; other executors showed no significant gain from higher uniform effort.</li><li>The 6.2 pp gain over discard-and-resample has a seed-level 95% CI of −0.6 to 13.0 pp.</li></ul>
+    <h3>Try this</h3>
+    <p>If you run a harness-evolution loop, log tokens per effort level for each candidate and feed them back to the proposer for revision instead of discarding over-budget candidates.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors study automated harness self-improvement on τ-bench retail with a frozen gpt-oss-120b executor, held-out tasks and a 2× output-token budget. Prompt and guard edits barely help on unseen tasks, while evolved Python compute routers that set reasoning effort per turn usually beat the root harness but often exceed the budget. Their measure-then-revise method gives the proposer measured per-level token costs so it can revise expensive routers instead of discarding them. On GLM-5.3, budget violations fall from 38/72 to 2/72 and held-out gain averages 11.6±2.9 pp versus 5.4±6.4 pp. The result only matches uniform medium effort, so the gain is training-free calibration.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Automated harness self-improvement modifies the prompts and code surrounding a frozen language model. However, reported improvements often overlook generalization, inference costs, and evaluation noise. We investigate these limitations across 75 full-loop runs, 966 harnesses, and over 445,000 τ-bench conversations using unseen tasks and a 2× executor output-token budget. Prompt guidelines and execution guards produce little improvement on unseen tasks (−3.0 to 0.2 percentage points). In contrast, Python-based compute routers that dynamically allocate reasoning effort generalize across five proposer models, with 95.6% (172/180) outperforming their initial harness. However, 60.6% (109/180) exceed the token budget. We introduce measure-then-revise, a method that uses measured token consumption at each reasoning level to revise expensive routers rather than discard them. Across six GLM-5.3 seeds per method under search-only selection, budget violations decrease from 38/72 to 2/72, and wasted search episodes decrease by 53%. All six revised seeds achieve positive held-out gains, averaging 11.6±2.9 percentage points versus 5.4±6.4 under discard-and-resample. Comparisons with uniform-effort baselines and three reimplemented compute allocators show that automated harness evolution can reach performance comparable to uniform medium effort without weight training.</p></div>
+</main>
+</body>
+</html>

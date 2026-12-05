@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expert-verified benchmark shows agents beat human ML SOTA · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, newsletter abstract ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.03329 · <a href="https://interncache-all.fbcdn.net/manifold/sg_scene_ai/tree/users/tomfujii/experiments/newsletter/items/arxiv-2612.03329/index.html">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-04</div>
+  <h1>Expert-verified benchmark shows agents beat human ML SOTA</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">Fantastic ML Discoveries and Where to Find Them: Expert-Verified Evaluation of Agents at the Frontier of ML Research</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Bohan Lyu et al. (UC Berkeley)</span><span class="chip">Autonomous research</span><span class="chip t">paper/benchmark</span><span>2026-12-02</span><span>relevance 3.12/4</span><span>33-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.03329" target="_blank" rel="noopener">PDF</a><a href="https://github.com/imbernoulli/fantastic-ml" target="_blank" rel="noopener">Code</a><a href="https://fantastic-ml.com" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/7" target="_blank" rel="noopener">GitHub Issue #7</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Agents beat the human SOTA on 45 of 48 expert-built ML tasks, so treat agent-found gains as real leads worth expert review.</li><li>Agent methods are mostly hill-climbing, with a few new mechanisms; review them as combinations of existing techniques and check runs for convergence.</li><li>Runs win by developing on the task&#39;s own pipeline, not on smaller proxies; mirror the real evaluation in your agent loops.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Each task has the agent edit one component&#39;s code; a verifier in a separate container runs it on hidden scored settings.</li><li>48 tasks, a median of 10 reference methods and 4 scored settings each, on up to six H100 or H200 GPUs.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>PostTrainBench tests engineering on one stage of LLM development; FantasticML poses open research questions and takes an algorithm as code.</li><li>NatureBench builds a task from a single paper; FantasticML reproduces the whole line of competing methods per question.</li><li>MLE-bench and RE-Bench anchor scores on medals or a reference solution; FantasticML scores log-gap closed from zero skill with no reference anchor.</li></ul><p class="cmp">Compared with: PostTrainBench, NatureBench, MLE-bench, RE-Bench, MLS-Bench</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Claude Fable 5.2 scores 34.7 overall versus 28.9 for the human SOTA; some agent beats the SOTA on 45 of 48 tasks.</li><li>Human SOTA stays below 50 on 44 of 48 tasks and the best agent below 50 on 37, so headroom remains.</li><li>The FanML-Alchemy question set correlates at 0.92 with mean task score across seven models, on 46 tasks.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1250" height="408" alt="Figure 4: Other benchmarks build a task from one paper on a dense model at one size; FantasticML builds from a question&#39;s line of papers on a mixture-of-experts model at three sizes." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">method</span>Other benchmarks build a task from one paper on a dense model at one size; FantasticML builds from a question&#39;s line of papers on a mixture-of-experts model at three sizes.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">arXiv 2612.03329, HTML figure lineage.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1250" height="532" alt="Figure 5: The environment of one FantasticML task, and how agents are evaluated." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">method</span>The environment of one FantasticML task, and how agents are evaluated.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">arXiv 2612.03329, HTML figure workflow_eval.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1250" height="1429" alt="Figure 1: The 48 FantasticML tasks, each with a few of its reference methods." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">image</span>The 48 FantasticML tasks, each with a few of its reference methods.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.03329" target="_blank" rel="noopener">arXiv 2612.03329, HTML figure overview.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Empirical ML research lacks trustworthy verification of progress. Existing AI-for-ML-research benchmarks are often built automatically, from single papers at one scale, and can be gamed through reward hacking.</p>
+    <h3>Method</h3>
+    <ul><li>At least two field experts per task build it from a line of competing papers, reproducing a median of 10 methods up to the SOTA under one protocol.</li><li>The agent edits only the component under study and submits code; the verifier runs it in a fresh container holding the scored data, with decoy settings.</li><li>Tasks were red-teamed until no attack by today&#39;s strongest models succeeded; hard-coded answers found in runs were closed and re-scored.</li><li>The score is the share of the log gap closed from zero skill toward the attainable limit, derived from 812 series of SOTA records.</li><li>Seven frontier LLMs ran as coding agents in their developers&#39; harnesses at the highest reasoning effort.</li></ul>
+    <h3>Results</h3>
+    <ul><li>At least one agent beats the human SOTA on 45 of 48 tasks; Claude Fable 5.2 does so on 34 of 48.</li><li>Overall score: Claude Fable 5.2 34.7, Claude Opus 5.5 31.0, GPT-6.2 Astra 30.0, versus human SOTA 28.9.</li><li>On Cross-Layer Information Reuse Claude Fable 5.2 scores 52.3 against 21.3 for the human SOTA, Attention Residuals.</li><li>Human SOTA is below 50 on 44 of 48 tasks and the best agent below 50 on 37.</li><li>FanML-Alchemy question accuracy correlates at 0.92 with mean task score across seven models.</li></ul>
+    <div class="tbl"><table><caption>Overall FantasticML score (out of 100)</caption><thead><tr><th>Agent</th><th>Overall score</th></tr></thead><tbody><tr><td>Human SOTA</td><td class="num">28.9</td></tr><tr><td>Claude Fable 5.2</td><td class="num">34.7</td></tr><tr><td>Claude Opus 5.5</td><td class="num">31.0</td></tr><tr><td>GPT-6.2 Astra</td><td class="num">30.0</td></tr><tr><td>Gemini 4 Carbon</td><td class="num">28.7</td></tr><tr><td>Muse Wonder Full</td><td class="num">27.0</td></tr><tr><td>Qwen4-Max</td><td class="num">24.9</td></tr><tr><td>Kimi K3.1 Pro</td><td class="num">24.6</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Most methods keep a reference&#39;s core and add parts with a published precedent; different agents often converge on the same designs.</li><li>Evaluating one model on all 48 tasks costs about 3,000 H100-hours, and safety refusals forced fallback models on some tasks.</li><li>Behavior labels are applied by language models on 16 tasks from traces that may not show how a model actually reasoned.</li></ul>
+    <h3>Try this</h3>
+    <p>Read the task list at fantastic-ml.com and pick the one nearest your own research, then run your agent harness on it with development done on the task&#39;s own pipeline.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">FantasticML is an expert-built benchmark of 48 open ML research tasks. Each task reproduces a median of 10 competing methods and is scored by a verifier in a separate container that hides the scored settings. A new log-gap score measures progress without reference anchors. Seven frontier coding agents were run on it. At least one agent beats the human state of the art on 45 of 48 tasks, and Claude Fable 5.2 leads overall at 34.7 versus 28.9. Expert review finds mostly well-chosen combinations of existing techniques, with some non-trivial improvements and a few new mechanisms, and headroom remains large. A cheap question-answering proxy, FanML-Alchemy, tracks the full score at 0.92 correlation.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Large language models (LLMs) now make superhuman progress in fields with reliable verification, like mathematics and theoretical computer science. In empirical machine learning (ML), LLMs have not yet made such a breakthrough, because the field lacks trustworthy verification of progress. Benchmarks for AI-driven ML research have proliferated, but many are built automatically or by crowdsourcing, with limited involvement and validation by domain experts, and recent audits report issues in many of them. We introduce FantasticML, an expert-verified benchmark at the active frontier of ML research, with 48 tasks whose questions are among the most significant and active across its subfields in 2026. Each task re-establishes the frontier of its field by reproducing the competing methods up to the current state of the art. Its environment tests generalization and transfer, lets an agent change anything the question concerns and withstands reward hacking. At least two experts from the relevant field are deeply involved in every aspect of each task, holding it to the field&#39;s own standards. We also propose the first scoring rule that models how a research field actually progresses without heuristic anchors. Our results show that frontier LLMs develop methods that outperform the human state of the art on nearly every task. Expert review finds some non-trivial improvements and a few new mechanisms. Most methods, however, show breadth more than depth, exploiting existing techniques without diagnosing why existing methods fall short. All tasks still leave ample headroom above these methods, and we will maintain FantasticML as an open, living benchmark that tracks progress on each research question. To facilitate more efficient model development, we also develop FanML-Alchemy, a lightweight question-answering dataset that predicts a model&#39;s performance without agent runs.</p></div>
+</main>
+</body>
+</html>

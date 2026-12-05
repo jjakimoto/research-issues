@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RL-trained notebook writer lifts frozen agents across task streams · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, newsletter abstract ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.06319 · <a href="https://interncache-all.fbcdn.net/manifold/sg_scene_ai/tree/users/tomfujii/experiments/newsletter/items/arxiv-2612.06319/index.html">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-04</div>
+  <h1>RL-trained notebook writer lifts frozen agents across task streams</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.06319" target="_blank" rel="noopener">Learning to Learn Experiential Knowledge</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tong Chen et al. (University of Washington, AI2)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-04</span><span>relevance 3.59/4</span><span>24-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.06319" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.06319" target="_blank" rel="noopener">PDF</a><a href="https://github.com/chentong0/notetaker" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/4" target="_blank" rel="noopener">GitHub Issue #4</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>If agent memory underperforms, upgrade the note writer: base 9B scores 3.2 on AppWorld Test-Normal, Fable-5.1 reaches 36.5.</li><li>Training the memory writer with RL on short segments is practical: held-out average rose from 33.6 to 53.8 with a 9B model.</li><li>Credit each memory update only with later rewards; this beat a whole-trajectory outcome reward, 20.8 to 24.6 on the 9B model.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>NoteTaker trains one notebook model that rewrites a persistent text notebook after every task, while the task model stays frozen.</li><li>Stage one is SFT on notebook rewrites from a stronger teacher, which gives RL a usable cold start.</li><li>Stage two is RL on short task segments, crediting each update only with later rewards compared across same-position rollouts.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>AWM, ReasoningBank and ACE rely on hand-designed update rules and prompts; NoteTaker learns the update policy from downstream task rewards.</li><li>MemoPilot credits an update using only the next task; NoteTaker credits all later tasks, since knowledge often pays off several tasks later.</li><li>The concurrent CoD targets RL for long-lifecycle agents; NoteTaker freezes the task model and trains a separate notebook model.</li></ul><p class="cmp">Compared with: AWM, ReasoningBank, ACE, MemoPilot, CoD</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Average held-out success reaches 53.8 versus 33.6 for the untrained 9B notebook model, above GPT-5.6-Sol at 51.4.</li><li>The gap to Fable-5.1 in average held-out success narrows from 28.1 to 7.9 for 9B, and from 24.2 to 5.8 for 4B.</li><li>On AppWorld the 9B model reaches 34.0 on Test-Normal and 25.8 on Test-Challenge, exceeding Fable-5.1 on Test-Challenge.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="512" alt="Figure 2: NoteTaker trains a notebook model on short segments of task streams for deployment on long task streams, crediting each notebook update only with rewards on tasks it can influence." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>NoteTaker trains a notebook model on short segments of task streams for deployment on long task streams, crediting each notebook update only with rewards on tasks it can influence.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06319" target="_blank" rel="noopener">arXiv 2612.06319, HTML figure fig-method.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="435" alt="Figure 3: Notebook models generalize beyond their RL training conditions: success rates of 9B notebook models across all three benchmarks, and 4B and 9B models across task models on AppWorld." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Notebook models generalize beyond their RL training conditions: success rates of 9B notebook models across all three benchmarks, and 4B and 9B models across task models on AppWorld.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06319" target="_blank" rel="noopener">arXiv 2612.06319, HTML figure fig-transfer.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="846" alt="Figure 4: Credit assignment and rollout length affect RL effectiveness on AppWorld: training and held-out success under different reward schemes, and held-out success for K in {4,8,16}." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Credit assignment and rollout length affect RL effectiveness on AppWorld: training and held-out success under different reward schemes, and held-out success for K in {4,8,16}.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06319" target="_blank" rel="noopener">arXiv 2612.06319, HTML figure fig-credit.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Language model agents can solve single tasks but improve poorly across a stream of tasks. Prompted memory harnesses are bounded by the model that writes the notebook, which tends to record task-specific details instead of reusable rules or procedures.</p>
+    <h3>Method</h3>
+    <ul><li>A frozen task model reads a persistent text notebook before each task; a notebook model rewrites it afterward from the trajectory and reward.</li><li>SFT initialization uses teacher-generated notebook rewrites on training task streams.</li><li>RL runs on short segments of tasks, with G rollouts sharing the initial notebook and task sequence.</li><li>Advantages use a position-matched leave-one-out residual summed over causally subsequent rewards, with no learned value model.</li></ul>
+    <h3>Results</h3>
+    <ul><li>9B notebook model: average held-out success 53.8 versus 33.6 for the untrained model and 51.4 for GPT-5.6-Sol.</li><li>RL improves every held-out result over SFT by +5.3 to +23.6.</li><li>Moving to a larger task model, success rises from 42.9 to 56.6 for the 9B notebook model.</li><li>Causal accumulated reward beats the outcome reward: 12.3 to 14.5 for 4B, 20.8 to 24.6 for 9B.</li></ul>
+    <div class="tbl"><table><caption>Average task success (%) with a Qwen3.5-9B task model, by notebook model</caption><thead><tr><th>Notebook model</th><th>Avg train</th><th>Avg held-out</th></tr></thead><tbody><tr><td>Qwen3.5-9B (untrained)</td><td class="num">46.2</td><td class="num">33.6</td></tr><tr><td>+ SFT</td><td class="num">53.1</td><td class="num">42.1</td></tr><tr><td>+ SFT + RL (NoteTaker)</td><td class="num">65.3</td><td class="num">53.8</td></tr><tr><td>GPT-5.6-Sol</td><td class="num">62.5</td><td class="num">51.4</td></tr><tr><td>Fable-5.1</td><td class="num">71.0</td><td class="num">61.7</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Each notebook model is trained for one benchmark and one model size with a single size-matched task model.</li><li>Cross-benchmark transfer holds only in most cases; the authors leave broader multi-dataset training to future work.</li><li>Results depend on a teacher for SFT, a fixed notebook budget and a tradeoff in rollout length with no single best value.</li></ul>
+    <h3>Try this</h3>
+    <p>Swap the model that rewrites your agent&#39;s notes for a stronger one and compare success over a 40-task stream before investing in RL training.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Language agents struggle to turn earlier task trajectories into reusable knowledge, and memory harnesses are bounded by the model that writes the notebook. NoteTaker freezes the task model and trains a separate notebook model with SFT on teacher rewrites, then RL on short task-stream segments. Each notebook update is credited only with the rewards of the later tasks it can influence. On 40-task streams from AppWorld, ALFWorld and MiniGrid, a 9B notebook model raises average held-out success from 33.6 to 53.8, above GPT-5.6-Sol at 51.4. The gains transfer to other task models and longer streams, though training is per benchmark and per model size.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Language models remain limited at improving across a stream of tasks by learning from experience. We study experiential knowledge accumulation: converting earlier task trajectories into reusable knowledge in free-form text that improves performance on later tasks. Although memory harnesses and workflows are effective, they are insufficient alone: models often fail to abstract rules or procedures that are salient for reuse, and instead record task-specific details that do not generalize to future tasks. We therefore propose to learn the memory update policy from outcomes on later tasks, using a minimal harness that leaves the model free to decide what to retain. Our method, NoteTaker, trains a notebook model that rewrites a persistent notebook after each task, in two stages: SFT on teacher-generated notebook updates, followed by RL on short task streams, where each update receives credit only from the rewards of subsequent tasks it can influence. On 40-task streams from AppWorld, ALFWorld, and MiniGrid, with Qwen3.5-9B solving the tasks, our trained 9B notebook model raises average held-out success from 33.6 to 53.8, outperforming prior memory harnesses paired with the untrained model, as well as several much larger notebook models. These gains also transfer to held-out tools and environments, to trajectories from other task models, to streams longer than those seen in training, and to other benchmarks in most cases. Our analysis shows that our causal accumulated reward learns more efficiently than the trajectory-outcome and next-task rewards used in prior work, since knowledge often pays off several tasks later.</p></div>
+</main>
+</body>
+</html>
