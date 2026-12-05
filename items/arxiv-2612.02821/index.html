@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local simulated search trains small research agents cheaply · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, newsletter abstract ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.02821 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.02821/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-05</div>
+  <h1>Local simulated search trains small research agents cheaply</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.02821" target="_blank" rel="noopener">DR Tulu 2: Scaling Simulated Environments for Deep Research Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zijian Chen et al. (Allen Institute for AI)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-01</span><span>relevance 2.91/4</span><span>34-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.02821" target="_blank" rel="noopener">arXiv</a><a href="https://github.com/jjakimoto/research-issues/issues/15" target="_blank" rel="noopener">GitHub Issue #15</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Simulated local search matched live-web RL training in all three domains, so consider replacing paid search APIs during agent training.</li><li>Train against a deliberately weaker retriever such as BM25; it elicited more persistent search and transferred better to the web.</li><li>A small RL-only agent averaged 49.3 versus 50.2 for a model about 100× larger; small agents merit evaluation.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>DR-Anything turns a document collection plus seeds into questions, verifiers and a local search environment, automatically.</li><li>A Deep Research agent first gathers supporting facts from the collection as privileged information, then writes each question and its verifier.</li><li>Web search is a one-time construction cost; training then runs on a locally served corpus with no per-search fee.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike off-the-shelf Wikipedia datastores, the corpus adds mined web hard negatives around each question, making search harder and more web-like.</li><li>Unlike corpora with millions of random web documents, it is a light-weight approximation, cheap enough to build many environments.</li><li>Like SWE-smith for coding, it co-designs tasks and environments, and extends local training from short-form to long-form tasks.</li></ul><p class="cmp">Compared with: Wikipedia, OpenResearcher, SWE-smith</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Averaged 49.3 across ten benchmarks versus 39.6 for the strongest open baseline, Tongyi-DR with a summarizer.</li><li>Local retrieval cut 95th-percentile search wait from 207 seconds with cached web search to 2.54 seconds.</li><li>Building datastores cost $17.52 in search credits versus about $4,548 for live-search training, about 260 times less.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="982" alt="Figure 2: Overview of DR-Anything on a science example: a seed user query and a paper collection yield a question, rubrics and a local search environment." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Overview of DR-Anything on a science example: a seed user query and a paper collection yield a question, rubrics and a local search environment.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.02821" target="_blank" rel="noopener">arXiv 2612.02821, HTML figure method_overview_figure.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1567" height="612" alt="Figure 3: Left: mean time per rollout with local versus third-party search. Right: training throughput versus rollout GPUs, where web search plateaus at API rate caps." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Left: mean time per rollout with local versus third-party search. Right: training throughput versus rollout GPUs, where web search plateaus at API rate caps.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.02821" target="_blank" rel="noopener">arXiv 2612.02821, HTML figure throughput_xii.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="499" alt="Figure 4: (a) Training in a simulated DR-Anything environment versus on the live web, evaluated on the live web. (b) Different training corpora, evaluated on BrowseComp." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>(a) Training in a simulated DR-Anything environment versus on the live web, evaluated on the live web. (b) Different training corpora, evaluated on BrowseComp.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.02821" target="_blank" rel="noopener">arXiv 2612.02821, HTML figure sim_corpus_figure.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Long-horizon RL for Deep Research agents is slow and costly when every rollout makes hundreds of live web search calls, and API rate limits cap throughput. Existing local environments use off-the-shelf corpora, tend to underperform live-web training, and cover only entity-centric short-answer questions.</p>
+    <h3>Method</h3>
+    <ul><li>From each seed, a Deep Research agent explores the document collection, collects supported facts, then writes a question and a reference answer or rubric.</li><li>The corpus is the source documents plus top web results fetched once for LLM-decomposed sub-queries of each question.</li><li>BM25 is the training retriever; the agent uses search and a webterminal tool to read full documents.</li><li>Environments built: General Web (1,131 tasks), Finance (100 tasks), Science (100 tasks).</li><li>DR-Tulu2-4B starts from Qwen3.5-4B, uses RL only with no SFT, and trains on the three environments in sequence.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Average over ten benchmarks: 49.3 for DR-Tulu2-4B versus 39.6 best open agent and 30.8 for base Qwen3.5-4B.</li><li>Within 0.9 points of Qwen3.5-397B-A17B on average (49.3 vs. 50.2); GPT-6.1-sol averages 67.9.</li><li>BrowseComp: 41.9 with BM25 training versus 22.7 with Qwen3-Embedding-8B training (untrained 23.9).</li><li>With 16 rollout GPUs, 320 RL updates in 24 hours versus 211 with cached web search.</li><li>Closed-book average is 7.9 versus 6.9 for the base model, so gains come from searching, not memorised knowledge.</li></ul>
+    <div class="tbl"><table><caption>Accuracy (%) on selected benchmarks (live web)</caption><thead><tr><th>Model</th><th>BrowseComp</th><th>FS-Research</th><th>GAIA</th><th>Avg. (10)</th></tr></thead><tbody><tr><td>DR-Tulu2-4B</td><td class="num">44.6</td><td class="num">39.0</td><td class="num">78.7</td><td class="num">49.3</td></tr><tr><td>Qwen3.5-4B (base)</td><td class="num">23.9</td><td class="num">15.6</td><td class="num">52.8</td><td class="num">30.8</td></tr><tr><td>Tongyi-DR + summarizer</td><td class="num">42.3</td><td class="num">7.5</td><td class="num">73.2</td><td class="num">39.6</td></tr><tr><td>Qwen3.5-397B</td><td class="num">46.8</td><td class="num">31.2</td><td class="num">78.0</td><td class="num">50.2</td></tr><tr><td>GPT-6.1-sol</td><td class="num">80.8</td><td class="num">53.6</td><td class="num">83.5</td><td class="num">67.9</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Each new domain needs a document collection and seeds; the authors leave reducing these assumptions to future work.</li><li>It still trails GPT-6.1-sol (67.9 average) and loses to Tongyi-DR with a summarizer on BrowseComp-Plus (53.6 vs. 53.1).</li><li>The sim-to-real comparison covers only three domains, and scores rely on an LLM judge.</li></ul>
+    <h3>Try this</h3>
+    <p>Rerun a small RL agent on your own task questions with a locally served BM25 corpus built from your documents plus fetched web hard negatives, and compare live-web accuracy with API-based training.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">DR-Anything uses a Deep Research agent to turn a document collection and a few seeds into training questions, verifiers and a local search environment. The corpus is the source documents plus web pages fetched once for sub-queries of each question, searched with BM25. Training only in simulation, with RL and no distillation, DR-Tulu2-4B averages 49.3 across ten benchmarks against 39.6 for the best open agent. Simulation matched live-web training in all three domains while cutting 95th-percentile search wait from 207 seconds to 2.54 seconds. Training with BM25 instead of a stronger dense retriever produced more persistent search and better live-web accuracy.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Long-horizon reinforcement learning (RL) for Deep Research agents is challenging to scale. Repeated live web search API calls make long rollouts slow and costly, and synthesizing realistic tasks beyond entity-centric web questions remains difficult. Inspired by automatic environment construction for coding agents, we introduce DR-Anything, a framework that co-designs research tasks and simulated search environments for long-horizon RL. Given a document collection and a small set of seeds, DR-Anything uses a Deep Research agent to synthesize questions and verifiers grounded in the collection, and expands the local search corpus with web pages an agent is likely to issue queries for. We use DR-Anything to construct training environments for general web search, finance, and science. Local retrieval reduces search wait time per rollout 233-fold, enabling substantially higher training throughput without per-query API fees. We observe no sim-to-real gap across the three domains, with agents trained in simulation matching the performance of those trained using live search. Trained entirely in these simulated environments, our model, DR-Tulu2-4B, sets a new state of the art among open Deep Research agents on 9 of 10 diverse benchmarks, outperforming specialized agents nearly 10× its size and on par with general models nearly 100× its size.</p></div>
+</main>
+</body>
+</html>

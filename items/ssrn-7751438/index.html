@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remembering outcomes is not using them: sizing LLM look-ahead bias · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, newsletter abstract ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7751438 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7751438/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-05</div>
+  <h1>Remembering outcomes is not using them: sizing LLM look-ahead bias</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7751438" target="_blank" rel="noopener">The Knowing-Using Gap and the Size of Look-Ahead Bias in LLM Financial Forecasts</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zeming Li et al. (University of Bristol Business School)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-04</span><span>relevance 3.44/4</span><span>54-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7751438" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/11" target="_blank" rel="noopener">GitHub Issue #11</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>A recall test only flags events at risk; measure real exposure by comparing forecasts against a low-memory reference prompt.</li><li>Prompt wording swings memory use: one permission sentence lifted GPT-4.1&#39;s correct forecast rate on recalled earnings from 6.17% to 83.00%.</li><li>Treat any look-ahead bias estimate as specific to model, prompt and task; newer models are not necessarily less exposed.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Unprompted, Claude Opus 4.6 reproduces recalled EPS in 74.29% of cases; four other models manage only 3.06% to 8.26%.</li><li>The empirical lower bound on memory use ranges from 0.164 to 0.801 across models and tasks.</li><li>LAP barely discriminates: GPT-4.1 mean LAP is 0.995 whether or not it recalls the EPS correctly.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>6,877 quarterly earnings announcements for 300 U.S.-listed firms, April 2019 to December 2025, forecast by LLMs at temperature zero.</li><li>Each forecast is compared with one made after a sentence telling the model not to use remembered EPS, maximized over sixteen phrasings.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>With permission, GPT-4.1&#39;s error reduction versus analysts reaches 17.23 cents, close to Claude Opus 4.6&#39;s 20.02 cents.</li><li>For GPT-4.1, a bound of one versus zero goes with a roughly 19 cents larger error reduction versus consensus.</li><li>Across pre-cutoff events the bound predicts error reduction in all five models, while LAP is insignificant in all four where available.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="935" height="1210" alt="Figure 1: Mean lower bound on memory use versus the number of reference sentences, and the gain from each added sentence. The bound rises steeply over the first few sentences, then flattens." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Mean lower bound on memory use versus the number of reference sentences, and the gain from each added sentence. The bound rises steeply over the first few sentences, then flattens.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7751438" target="_blank" rel="noopener">SSRN PDF, page 31</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="935" height="1210" alt="Figure 2: Correct forecast rate of realized EPS on correctly recalled events under time-mask, target and permission prompts, for each model. One permission sentence lifts GPT-4.1 from 6.17% to 83.00%." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Correct forecast rate of realized EPS on correctly recalled events under time-mask, target and permission prompts, for each model. One permission sentence lifts GPT-4.1 from 6.17% to 83.00%.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7751438" target="_blank" rel="noopener">SSRN PDF, page 32</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="935" height="1210" alt="Figure 3: Distribution of the lower bound on memory use on correctly recalled events, per model, under the target and permission prompts. Claude Opus 4.6 has 76% of events at a bound of one." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Distribution of the lower bound on memory use on correctly recalled events, per model, under the target and permission prompts. Claude Opus 4.6 has 76% of events at a bound of one.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7751438" target="_blank" rel="noopener">SSRN PDF, page 33</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Studies of look-ahead bias in LLM financial forecasts mostly test whether a model can recall the outcome, yet reported bias sizes disagree. The authors argue that a model can remember an outcome without using it, so recall alone cannot size the bias.</p>
+    <h3>Method</h3>
+    <ul><li>Model each forecast as the rational forecast plus memorization strength times transmission strength times the unpredictable outcome shock.</li><li>Restrict to events the model recalls to the cent, which pins memorization strength at one.</li><li>Compare each forecast with one from a reference prompt that only prepends a sentence forbidding remembered EPS, cancelling the unobserved rational forecast.</li><li>Take the maximum bound over sixteen reference sentences, giving a conservative lower bound on memory use.</li><li>Repeat on U.S. real GDP growth against the Survey of Professional Forecasters.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Pre-cutoff correct EPS recall is 66.85% for GPT-4.1, 35.49% for Claude Opus 4.6, 26.30% for Gemini 2.5 Flash, 16.21% for Llama 3.3 70B and 7.49% for DeepSeek V3.</li><li>Mean lower bound under the target prompt is 0.801 for Claude Opus 4.6 and 0.450 for GPT-4.1; the permission prompt raises them to 0.929 and 0.895.</li><li>For Claude Opus 4.6, a 16.04 cent error reduction under the target prompt compares with 1.50 cents for the time-masked benchmark.</li><li>On GDP growth, GPT-4.1 and Claude Opus 4.6 recall 95.96% and 98.06% of quarters, but their target forecasts match the estimate in 10.53% and 42.57%.</li></ul>
+    <div class="tbl"><table><caption>Mean lower bound on memory use, correctly recalled pre-cutoff EPS events</caption><thead><tr><th>Model</th><th>Target prompt</th><th>Permission prompt</th></tr></thead><tbody><tr><td>Claude Opus 4.6</td><td class="num">0.801</td><td class="num">0.929</td></tr><tr><td>GPT-4.1</td><td class="num">0.450</td><td class="num">0.895</td></tr><tr><td>Llama 3.3 70B</td><td class="num">0.312</td><td class="num">0.399</td></tr><tr><td>Gemini 2.5 Flash</td><td class="num">0.216</td><td class="num">0.384</td></tr><tr><td>DeepSeek V3</td><td class="num">0.180</td><td class="num">0.320</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The measure is a lower bound, so a value of zero does not rule out memory use.</li><li>It assumes target and reference prompts share the same rational forecast, which cannot be tested directly; non-numeric targets need task-specific reference prompts.</li><li>Pre-cutoff forecasts can still carry genuine information: Claude Opus 4.6 beats analysts even with fiscal-period labels masked.</li></ul>
+    <h3>Try this</h3>
+    <p>Before trusting a pre-cutoff LLM backtest, rerun it with one prepended sentence forbidding use of remembered values and compare forecast errors against the original prompt.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">LLM earnings forecasts can be contaminated by remembered outcomes, but the size of the bias depends on whether the forecast uses that memory, not just whether the model has it. The authors build an empirical lower bound on memory use by comparing a forecast with one made after a sentence forbidding use of remembered EPS. On 5,677 pre-cutoff earnings events across 300 firms, mean bounds on recalled events range from 0.180 for DeepSeek V3 to 0.801 for Claude Opus 4.6. The bound explains LLM outperformance against analysts, while a leading memory proxy does not. GDP growth forecasts show the same gap.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Look-ahead bias in the financial forecasts of large language models (LLMs) is well documented, but evidence on its size is mixed. In some settings, the bias accounts for all of a model’s apparent predictive ability, and in others for little of it. We show that the magnitude of this bias varies widely even when models remember the same outcomes, because of a knowing-using gap. What an LLM knows about a realized outcome tells us where the bias can arise, whereas how much of that knowledge its forecast uses determines its size. While most current research measures the look-ahead bias of LLMs by focusing on their ability to recall the prediction target (knowing), we construct an empirical lower bound on the propensity of an LLM to use the recalled value in prediction tasks (using). In the context of earnings and GDP growth predictions, this lower bound varies widely across models, prediction events, and prompts. More importantly, our measure rises significantly with the models’ in-sample outperformance against human analysts and dominates a leading measure of LLM memory in explaining the outperformance. Measuring how much a model remembers alone may not be sufficient for a good understanding of look-ahead bias in LLMs’ financial predictions.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intraday volatility forecasts work but are priced into SPY options · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, newsletter abstract ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7783302 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7783302/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-05</div>
+  <h1>Intraday volatility forecasts work but are priced into SPY options</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7783302" target="_blank" rel="noopener">Forecastable but Priced: What Intraday Volatility Forecasts Can and Cannot Buy in SPY 0DTE Options</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tarlan Shabanov (QuantsLab)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-04</span><span>relevance 3.25/4</span><span>27-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7783302" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/14" target="_blank" rel="noopener">GitHub Issue #14</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Barrier hit rates against a fraction of the implied move are not evidence of forecasting skill without a same-scale control.</li><li>Recent realized movement ranks half-hour excess moves better than the implied move, which is a poor guide to timing.</li><li>Forecast skill did not pay through straddles: no decile gave buyers positive mid P&amp;L or sellers a margin surviving cost.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>A selector&#39;s high barrier hit rate was an artifact: selected sessions hit 82.9% against 87.4% for ordinary sessions.</li><li>Mean excursion rose from 0.25 to 0.38 EM across forecast deciles, yet the straddle&#39;s mid P&amp;L showed no trend.</li><li>Selling the straddle earned about +$2.30 at mid but about -$0.19 at marketable quotes; the spread takes the premium.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Frozen-specification studies on ORATS five-minute SPY option-chain snapshots and one-minute SPY bars, 2023 through 2025.</li><li>The straddle test opened an at-the-money straddle at every intraday decision point of 2023 and 2024, closed about 30 minutes later.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>In 2025 the score reached AUC 0.61, ten points of precision above the base rate and fifteen above the implied-move ranking.</li><li>Positive-gamma sessions moved 37 basis points versus 41, yet the straddle priced 48 versus 59, so premium fell more.</li><li>Six dealer-gamma structures all had negative means, with profit factors from 0.29 to 0.96.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Table 1 (pdf p.5): Area under the curve and top-quarter precision for the realized-movement score versus an implied-move ranking across the 2024 and 2025 lanes." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 1 (pdf p.5) from the paper</span><span class="kind">result</span>Area under the curve and top-quarter precision for the realized-movement score versus an implied-move ranking across the 2024 and 2025 lanes.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7783302" target="_blank" rel="noopener">SSRN PDF, page 5</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 3 (pdf p.7): Long and short straddle P&amp;L at mid and marketable quotes by forecast decile, 2024, with session-clustered lower bounds." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 3 (pdf p.7) from the paper</span><span class="kind">result</span>Long and short straddle P&amp;L at mid and marketable quotes by forecast decile, 2024, with session-clustered lower bounds.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7783302" target="_blank" rel="noopener">SSRN PDF, page 7</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1020" height="1320" alt="Table 4 (pdf p.8): Median move, straddle premium and ratio of move to premium for negative versus positive gamma regimes, SPY 2022-2024." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 (pdf p.8) from the paper</span><span class="kind">result</span>Median move, straddle premium and ratio of move to premium for negative versus positive gamma regimes, SPY 2022-2024.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7783302" target="_blank" rel="noopener">SSRN PDF, page 8</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Same-day SPY options price an expected move for the session. The paper asks whether movement beyond that price can be forecast over short horizons, and whether such a forecast earns money when traded through the options themselves.</p>
+    <h3>Method</h3>
+    <ul><li>Movement is measured in units of the chain-implied expected move, so a forecast restating the implied move earns nothing.</li><li>A Brownian barrier null gives the skill-free hit rate for a barrier set as a fraction of the expected move.</li><li>A fixed score from two short look-back windows of realized SPY movement ranks 15-minute decision points by next-half-hour excess move.</li><li>The score is paired with at-the-money straddles, long and short, at mid and marketable quotes, by score decile.</li><li>A separately built dealer-gamma regime study over 2022-2024 repeats the question at session level.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Selected sessions hit the barrier 82.9% of the time against 87.4% for ordinary sessions; the skill-free hit rate averages 0.96.</li><li>In 2025 the score had AUC 0.611 and 38.0% top-quarter precision, against AUC 0.469 and 22.9% for the implied-move ranking.</li><li>Mean 30-minute excursion rose from 0.25 EM in the bottom decile to 0.38 EM in the top; long straddle mid P&amp;L was negative in every decile.</li><li>Short straddle marketable mean was about -$0.19 against about +$2.30 at mid, weighted by window counts.</li></ul>
+    <div class="tbl"><table><caption>Ranking next-30-minute excess movement (Table 1)</caption><thead><tr><th>Lane</th><th>Ranking</th><th>AUC</th><th>Top-25% precision</th><th>Lift</th></tr></thead><tbody><tr><td>2024 H2 (locked)</td><td>Implied move only</td><td class="num">0.528</td><td class="num">30.3%</td><td>+3.2 pp</td></tr><tr><td>2024 H2 (locked)</td><td>Realized-movement score</td><td class="num">0.576</td><td class="num">33.7%</td><td>+6.7 pp</td></tr><tr><td>2025 (forward)</td><td>Implied move only</td><td class="num">0.469</td><td class="num">22.9%</td><td>-4.9 pp</td></tr><tr><td>2025 (forward)</td><td>Realized-movement score</td><td class="num">0.611</td><td class="num">38.0%</td><td>+10.2 pp</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The decile test was run after the forecast&#39;s forward year was observed, and the option results come from development years only.</li><li>The forecasting result rests on one forward year that followed a narrow gate miss; all results are SPY on a five-minute quote grid.</li><li>Quoted-spread fills are conservative for passive traders, and the study does not model adverse selection of fills.</li></ul>
+    <h3>Try this</h3>
+    <p>Before trusting any movement forecast, rescore it against a same-scale control universe and price the trade at marketable quotes; compare score deciles against the straddle&#39;s mid P&amp;L.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The paper tests whether short-horizon SPY movement beyond the implied move can be forecast and traded through same-day options. Hit rates against a fraction of the expected move were a barrier artifact, with selected sessions hitting 82.9% against 87.4% for ordinary ones. A score built from recent realized movement did rank half-hour excess moves, reaching an AUC of 0.61 on the locked 2025 year. Paired with at-the-money straddles, the top decile moved about half again as much as the bottom, yet no decile had a marketable mean with a lower bound above zero. The author&#39;s leading explanation is that the option price already moves with the forecast.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Same-day SPY options price an expected move. I ask whether short-horizon movement beyond that price can be forecast, and whether the forecast pays when traded through the options themselves. The evidence comes from frozen-specification studies built on point-in-time option chains and one-minute SPY bars. Much of what looks like movement prediction turns out to be an artifact of the barrier: almost every session touches a small fraction of its expected move, and a selector that appeared to call expansion did no better than ordinary sessions once both were scaled the same way. A real forecast does exist. A score built from realized SPY movement over two short look-back windows, scaled by the chain&#39;s expected move, ranks the next 30 minutes&#39; excess move with an area under the curve of 0.61 on a locked 2025 year, after narrowly missing its gate on the second half of 2024; in 2025 its top quarter held 38 percent excess-move windows, against 22.9 percent for a ranking by the option-implied move. The leading explanation for what follows is that the forecast is already in the option price. Pairing the score with an at-the-money straddle opened at every intraday decision point, the top decile saw half again as much movement as the bottom decile, yet the long straddle had a negative mid estimate in every decile, and no decile on either side had a marketable mean with a lower bound above zero. Selling the straddle earns a small variance premium at mid, roughly one percent of premium per half hour, and the bid-ask spread takes almost all of it: the short side&#39;s marketable mean was slightly positive in five deciles and slightly negative overall. A separately built study of dealer-gamma regimes over 2022–2024 agrees: positive-gamma sessions moved slightly less, and the straddle was cheaper on them by more. The session&#39;s implied move is a poor guide to when movement will come; the tested straddle rules did not clear their costs, and the most likely reason is that the live straddle price moves with the same information.</p></div>
+</main>
+</body>
+</html>
