@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net payout alpha survives factors in Korea, Hong Kong · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7754440 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7754440/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-06</div>
+  <h1>Net payout alpha survives factors in Korea, Hong Kong</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7754440" target="_blank" rel="noopener">Does Net Payout Yield Earn Alpha Beyond Known Factors? Pre-Registered Evidence from the U.S., Korea and Hong Kong</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zhiyang Liu et al. (Independent Researcher; Aberystwyth University)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-05</span><span>relevance 2.77/4</span><span>13-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7754440" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/27" target="_blank" rel="noopener">GitHub Issue #27</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Net payout yield alpha is not universal: factors explain the U.S. portfolio, while Korea and Hong Kong keep about 3.9% and 5.7%.</li><li>Treat the Korean and Hong Kong alphas as fragile: they disappear under uncapped value weights, where a few stocks dominate.</li><li>Pre-registration covers only the regression test; the authors saw the annual backtest first, so the portfolio is not out-of-sample evidence.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>The U.S. alpha is 0.97% (t = 0.56); its excess return reflects exposure to size, value and profitability.</li><li>Korea and Hong Kong keep alphas of 3.92% and 5.73% even after adding a high-dividend factor, so it is not just dividends.</li><li>Japan, the U.K. and China show no significant alpha, so the effect does not hold across markets.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Each year buy the 30 highest net payout yield stocks, equal weighted, held 12 months, net of costs with delisted stocks included.</li><li>Alphas come from OLS regressions on five Fama-French factors, momentum and a locally built high-dividend factor, with Newey-West errors.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Against the equal-weighted universe, alpha is 3.19% in Korea and 5.95% in Hong Kong, but the U.S. strategy adds nothing.</li><li>Korean and Hong Kong alphas are concentrated after June 2012, with weaker first-half estimates than second-half ones.</li><li>Costs barely matter: at 1.5% one-way costs the alphas remain significant at 3.36% and 5.12%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="800" height="520" alt="Figure 1: Cumulative factor-adjusted return of the net payout strategy minus the equal-weighted benchmark, 2000-2025: rising in Hong Kong and Korea, ending near zero in the U.S." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Cumulative factor-adjusted return of the net payout strategy minus the equal-weighted benchmark, 2000-2025: rising in Hong Kong and Korea, ending near zero in the U.S.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7754440" target="_blank" rel="noopener">SSRN PDF, page 14</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="800" height="530" alt="Figure A1: Annualized alphas of ten portfolios sorted by net payout yield (1 = highest): higher deciles earn more in Korea and Hong Kong, little pattern in the U.S." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure A1 from the paper</span><span class="kind">result</span>Annualized alphas of ten portfolios sorted by net payout yield (1 = highest): higher deciles earn more in Korea and Hong Kong, little pattern in the U.S.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7754440" target="_blank" rel="noopener">SSRN PDF, page 21</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Net payout yield (dividends plus repurchases minus issuance) predicted U.S. returns in earlier work, but international studies pool countries and rarely control for a high-dividend factor. The authors ask whether an investable portfolio earns alpha beyond known factors in each market separately.</p>
+    <h3>Method</h3>
+    <ul><li>Buy the 30 stocks with the highest after-tax net payout yield each 30 June, equal weighted, held 12 months.</li><li>Include delisted stocks, deduct a 0.5% one-way trading cost, and use July 2000 to June 2025 data.</li><li>Regress returns on CAPM, FF3, a six-factor model and a main model that adds a high-dividend factor (HDY).</li><li>Pre-register rules per market, log every deviation, and add benchmark, decile and GRS tests.</li></ul>
+    <h3>Results</h3>
+    <ul><li>U.S. alpha is 0.97% (t = 0.56); Korea 3.92% (t = 2.60); Hong Kong 5.73% (t = 4.03).</li><li>Strategy minus equal-weighted benchmark: Korea 3.19% (t = 2.11), Hong Kong 5.95% (t = 3.92), U.S. -0.34%.</li><li>Decile 1 minus 10 alpha: Korea 8.20%, Hong Kong 6.83%, U.S. 1.27% (insignificant).</li><li>Under uncapped value weights Korea is 2.75% (t = 0.98) and Hong Kong 1.61% (t = 0.58).</li></ul>
+    <div class="tbl"><table><caption>Annualized alpha, % (Newey-West t)</caption><thead><tr><th>Model</th><th>U.S.</th><th>Korea</th><th>Hong Kong</th></tr></thead><tbody><tr><td>CAPM</td><td>4.24 (1.22)</td><td>10.13 (3.73)</td><td>8.19 (3.20)</td></tr><tr><td>FF3</td><td>2.63 (1.46)</td><td>5.71 (3.21)</td><td>4.90 (3.09)</td></tr><tr><td>Main model with HDY</td><td>0.97 (0.56)</td><td>3.92 (2.60)</td><td>5.73 (4.03)</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The authors saw the annual backtest before pre-registration, and chose the main portfolio after seeing U.S. and Japanese results.</li><li>Hong Kong alpha falls to 3.3-4.9% without financials and real estate; both alphas are concentrated after 2012.</li><li>Accounting data are not point-in-time and industry classifications are current.</li></ul>
+    <h3>Try this</h3>
+    <p>Run the authors&#39; public code and portfolio return series, then test whether your own market&#39;s top net payout yield portfolio keeps alpha after a high-dividend factor and capped weights.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors apply one pre-registered rule set to long-only portfolios of the 30 highest net payout yield stocks in the U.S., Korea and Hong Kong, net of trading costs and including delisted stocks. After five Fama-French factors, momentum and a high-dividend factor, the U.S. alpha is an insignificant 0.97%, while Korea earns 3.92% and Hong Kong 5.73%. The alphas are not a high-dividend effect, but they are concentrated after June 2012 and become insignificant under uncapped value weights. Japan, the U.K. and China show no significant alpha. The authors admit they saw the annual backtest before pre-registering.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Is the excess return to net payout yield (dividends plus repurchases minus issuance) simply a combination of known factors? Applying one pre-registered set of rules to the U.S., Korea and Hong Kong, we form long-only portfolios of the 30 stocks with the highest after-tax net payout yield each year, net of trading costs and including delisted stocks, and regress their returns on factor models over 2000-2025. After controlling for the five Fama-French factors, momentum and a high-dividend factor, the U.S. portfolio earns an insignificant annualized alpha of 0.97%, whereas the Korean and Hong Kong portfolios earn 3.92% (t = 2.60) and 5.73% (t = 4.03). The Korean result survives the exclusion of financials and real estate and capped value weighting; the Hong Kong alpha remains significant when financials and real estate are excluded but falls to 3.3-4.9%. Under uncapped value weights, neither alpha is significant. The same procedure yields no significant alpha in Japan, the U.K. or China.</p></div>
+</main>
+</body>
+</html>

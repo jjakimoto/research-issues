@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research TLDR: 2026-12-06</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap narrow nl">
+  <nav class="crumb">Research TLDR · 20261206-daily</nav>
+  <div class="eyebrow">Daily newsletter · papers and articles</div>
+  <h1>Research TLDR: 2026-12-06</h1>
+  <p class="theme">Several finance papers stress-test machine-learning trading edges, asking how much of a predicted return survives validation, microstructure noise and out-of-sample checks.</p>
+  <p class="muted">10 items picked from 347 scored: 9 papers and 1 article. The top 5 in full, then the rest as one-liners.</p>
+  <h2>🏆 Today&#39;s top 5</h2>
+  <article class="item">
+    <div class="kline"><span class="kb article">📰 Article</span></div>
+    <h3>1. <a href="https://jjakimoto.github.io/research-issues/items/web-25d5d3cfc2/">A minimal shell-only agent harness beats vendors&#39; own</a> <span class="rt">(3 minute read)</span></h3>
+    <p class="il">Agentic coding · Zezi Zeng et al. (Microsoft Research) · <em>Freehand: The Bitter Lesson Comes to Agent Harnesses</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/web-25d5d3cfc2/" target="_blank" rel="noopener">TLDR page</a> · <a class="art" href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">Article</a> · <a href="https://github.com/jjakimoto/research-issues/issues/20" target="_blank" rel="noopener">GitHub Issue #20</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/web-25d5d3cfc2/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/web-25d5d3cfc2/fig-1.png" alt="Image 1: Mainstream harnesses prescribe strategy, execution, and memory. Freehand returns all three to the model." loading="lazy"></a><figcaption><span class="figlab">Image 1</span>Mainstream harnesses prescribe strategy, execution, and memory. Freehand returns all three to the model.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Freehand beat the Codex, Claude Code and Gemini CLI harnesses in all 11 settings: 5.1 points higher, 49% cheaper.</li><li>With lower-tier models the first-party harnesses win again, so match harness presets to model strength.</li><li>Try giving a frontier model a bash shell, editable history and its own timeouts instead of rules and preset tools.</li></ul></div>
+    <div class="tlsec"><div class="lab">💬 Argument</div><ul><li>Prompts, tool suites, timeouts and threshold compaction are decisions fixed before the model has seen the task.</li><li>Such presets carried weaker models, but for frontier models they override better decisions made with task evidence.</li><li>Freehand keeps only a shell, the model&#39;s own memory and a meter, and leaves everything else to the model.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Across domains and frontier model families, one rule made agents better, cheaper and faster at once than vendor harnesses.</li><li>In a controlled side-by-side rerun, each of the other harnesses took 17-62% longer than Freehand.</li><li>On one benchmark, frontier models favoured Freehand by 2.5 to 7.6 points; lower-tier models favoured first-party harnesses by 5.1 to 6.7.</li></ul></div>
+    <div class="tlsec"><div class="lab">⚠️ Caveats</div><ul><li>Lower-tier models still do better under first-party harnesses, so the result applies to frontier models only.</li><li>The first three case-study figures show single runs, so treat them as anecdotes rather than averages.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>Microsoft Research and university interns argue that agent harnesses over-prescribe, and introduce Freehand, which gives the model only a shell, its own editable memory and a meter. Across five domains and three frontier model families, it outscored the first-party harnesses of Codex, Claude Code and Gemini CLI in all 11 settings, by 5.1 points on average at 49% lower cost. Other harnesses took 17-62% longer in a controlled rerun. With lower-tier models, the first-party harnesses win again. The authors conclude that as models grow stronger, the best harness decides the least.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>2. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755459/">Chart-CNN overnight alpha is mostly bid–ask bounce</a> <span class="rt">(32 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Chad Schmerling (University of Chicago Booth) · <em>Charting the Close: What CNNs Learn from Overnight Returns</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755459/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755459" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/21" target="_blank" rel="noopener">GitHub Issue #21</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7755459/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7755459/fig-1.png" alt="Figure 1: Cumulative equal-weighted long–short return under trade-price, midquote and executable measures: the trade-price line rises while the executable line falls, 2001–2025." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Cumulative equal-weighted long–short return under trade-price, midquote and executable measures: the trade-price line rises while the executable line falls, 2001–2025.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Treat a chart-CNN&#39;s 131 bp per night overnight alpha as microstructure: paying the closing spread makes it a 93 bp nightly loss.</li><li>Only a large-cap, value-weighted overnight effect survives, earning 7.2 bp per night after spreads from 2004 to 2025.</li><li>Capacity is the binding limit: net long–short alpha reaches zero near $4M per leg, long-only near $13M, so expect little scale.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Top-decile stocks close 44 bp below the closing midquote; measuring from the midquote cuts the 131 bp spread to 41 bp.</li><li>Predictability concentrates where spreads are widest: 251 bp trade-price spread in the smallest 30% of stocks, 19 bp in the largest 30%.</li><li>Retraining on midquote labels keeps the large-cap overnight effect, with an executable alpha of 10.8 bp per night (t = 5.1).</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>A CNN trained on 10-day chart images of all U.S. common stocks, refit every five years, scored only on later years.</li><li>Returns are scored from trade prices, closing midquotes and ask/bid fills; a live account held 39 positions as a check.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Equal-weighted long–short earns 131 bp per night on trade prices (t = 48) but only 3 bp measured midquote to midquote.</li><li>Charging the closing spread, the portfolio loses 93 bp per night, in line with the live account&#39;s 98 bp loss.</li><li>Large-cap value-weighted long–short earns 7.2 bp per night after spreads from 2004 to 2025: 7.4 bp in 2004–2015, 7.0 bp in 2016–2025.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>A chart-image CNN predicting overnight stock returns earns 131 bp per night out of sample from 2001 to 2025, with a six-factor alpha t-statistic of 48. Most of that is bid–ask bounce: top-decile stocks close 44 bp below the closing midquote, the midquote-to-midquote return is 3 bp, and paying the closing spread loses 93 bp per night; a live account lost 98 bp. A smaller large-cap, value-weighted component earns 7.2 bp per night after spreads from 2004 to 2025. Retraining on midquote labels preserves that component; the network still finds close-to-close predictability (28 bp per day midquote alpha), but it is confined to small stocks and never executable after spreads. Price impact caps capacity at tens of millions of dollars.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>3. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7754913/">Averaging confidence-set hyperparameters beats picking one validated winner</a> <span class="rt">(76 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Kalfa et al. (Fordham University, UC San Diego, Erasmus University Rotterdam) · <em>Overhyped? The Fragility of Return Prediction</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7754913/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7754913" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/22" target="_blank" rel="noopener">GitHub Issue #22</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7754913/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7754913/fig-1.png" alt="Figure 2: Out-of-sample R2 and long-short Sharpe ratio across hyperparameter values for Ridge, Elastic Net, Random Forest and NN2, showing wide, asymmetric downside dispersion." loading="lazy"></a><figcaption><span class="figlab">Figure 2</span>Out-of-sample R2 and long-short Sharpe ratio across hyperparameter values for Ridge, Elastic Net, Random Forest and NN2, showing wide, asymmetric downside dispersion.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Do not trust a single cross-validated winner: it cannot tell a dominant model from a flat region of near-equivalent ones.</li><li>Average forecasts from all configurations that survive an inferiority test; this hedges the validation risk of picking one model.</li><li>Treat headline ML return-prediction gains as fragile: among the largest 1,000 stocks no validated or HCS strategy significantly beats the market.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Hyperparameter Confidence Set: at each date, keep every configuration that cannot be rejected as inferior under a prespecified loss.</li><li>Equal-weight the retained forecasts, running the set within one model class or jointly across all classes.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Time-series cross-validation returns one winner whatever the strength of evidence; HCS returns a set whose width shows how decisive the data are.</li><li>One-at-a-time robustness checks miss interactions; Sobol indices show hyperparameters must be set jointly.</li><li>Extends the Model Confidence Set from comparing models to comparing hyperparameter configurations, then uses the set to average forecasts.</li></ul><p class="cmp">Compared with: time-series cross-validation, Model Confidence Set, sequential one-at-a-time tuning</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Full universe: pooled HCS Sharpe ratio is 2.38, versus about 1.5 for validated linear models and 0.8 for trees.</li><li>Validated trees forecast poorly in the full universe, with out-of-sample R2 of -0.67% for random forest and -0.47% for XGBoost.</li><li>Among the largest stocks the pooled HCS Sharpe ratio is 0.47, close to the median model&#39;s.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The paper shows that machine-learning return forecasts for U.S. stocks swing widely with the hyperparameter grid researchers choose. Picking one configuration by time-series cross-validation is noisy, because near-equivalent models can swap rank with small sample changes. The authors adapt the Model Confidence Set to keep every configuration not rejected as inferior, then average their forecasts. In the full stock universe the pooled combination reaches a long-short Sharpe ratio of 2.38. Among the largest stocks, no strategy significantly beats the market.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>4. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755523/">Oracle-free robust RL fee hook cuts AMM flash-crash losses</a> <span class="rt">(17 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Dastouri (Independent Researcher) · <em>Distributionally Robust Reinforcement Learning for Dynamic Fee Mechanisms under Non-Stationary Order Flow in Automated Market Makers</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755523/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755523" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/MehrdadDastouri/amm-dr-rl-uniswap-v4" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/23" target="_blank" rel="noopener">GitHub Issue #23</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7755523/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7755523/fig-1.png" alt="Figure 1: Cumulative daily Net LP PnL for the September (in-distribution) and August 2024 flash-crash (out-of-distribution) regimes; the Joint-Wasserstein and distilled hooks sit at the top." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Cumulative daily Net LP PnL for the September (in-distribution) and August 2024 flash-crash (out-of-distribution) regimes; the Joint-Wasserstein and distilled hooks sit at the top.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>In simulation, the distilled polynomial hook cut flash-crash Net LVR by 57.5% and Maximum Drawdown by 59.4% versus static 5 bps.</li><li>Anchor fees on a volatility floor: the unconstrained neural policy saturated in the crash and lost to a simple linear volatility hook.</li><li>Treat the results as simulation on one pair: MEV and gas costs are abstracted away and validation covers only ETH/USDC.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>An oracle-free Uniswap hook sets fees from on-chain observables only, using a bounded neural residual added to a volatility-based fee floor.</li><li>Training uses PPO with a joint 1-Wasserstein reward-transition ambiguity set, against an arbitrageur modelled by its exact closed-form KKT response.</li><li>The trained actor is distilled by ridge regression into a closed-form policy that runs in constant time, within 2,000 EVM gas.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Versus static fee tiers, which cannot adapt to volatility, the hook raises fees from on-chain volatility instead of keeping one level.</li><li>Versus Direct Vanilla PPO, the bounded residual on a volatility floor is meant to avoid neural saturation on unseen crash volatility.</li><li>Versus Vanilla Residual PPO without robustness, the Wasserstein term adds small gains in Net LVR, seed stability and spoofing resilience.</li></ul><p class="cmp">Compared with: Static fee tiers, Calibrated Volatility Hook, Direct Vanilla PPO, Vanilla Res-PPO, Full-Information Oracle PPO</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>In the August crash, DR-PPO earned 0.1666% Net PnL while the static 5 bps pool lost 0.1440%.</li><li>In calm trading it captured 94.1% of full-information oracle profit and cut Net LVR by 12.4% versus the volatility hook.</li><li>Zero-shot on faster rollup blocks, the distilled hook ranked first, reaching crisis Sharpe 17.53 and cutting drawdown by 70.8%.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The paper builds an oracle-free dynamic fee hook for Uniswap v4 pools. The fee is a volatility floor computed from on-chain data, plus a bounded neural residual trained with distributionally robust PPO. The actor is then distilled into a 15-coefficient polynomial that runs in under 2,000 EVM gas. In a simulation calibrated to Binance and Ethereum swap data, it cut August 2024 flash-crash Net LVR by 57.5% against a static 5 bps pool. It also captured 94.1% of full-information oracle profit in calm trading. The evidence is simulation-only, on one pair.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>5. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7752738/">Educator governs agent-built software through gates, not code review</a> <span class="rt">(58 minute read)</span></h3>
+    <p class="il">Agentic coding · Zeki Göksal et al. (Fermat Eğitim Kurumları) · <em>From Writing Code to Writing Gates: How an Educational Institution Operates a Self-auditing Agentic Software Team under a Fixed Development Allowance</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7752738/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7752738" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/24" target="_blank" rel="noopener">GitHub Issue #24</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7752738/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7752738/fig-1.png" alt="Figure 1: Changes per month and lines of Python, 24 April - 25 November 2026, with the share made by scheduled agents." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Changes per month and lines of Python, 24 April - 25 November 2026, with the share made by scheduled agents.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Spend human effort on executable gates every change must pass, because reading all agent-written code does not scale.</li><li>Pace agent work against a rolling allowance: from 85 per cent of the weekly window, only repairers run.</li><li>Meter the rate of change itself: the dominant source of new defects was the speed of change, not decay.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Control moved from reading changes to authoring gates, ratchets, principles and a decision ledger; the operator wrote no code.</li><li>Fixes clustered in fresh code: 80 per cent of 269 fixes in fourteen days touched files changed in the previous 72 hours.</li><li>Failures were often silent: a swallowed embedding error left twelve topic cores out of retrieval for weeks, so gates now count absences.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>A seven-month longitudinal single case, read from version control and operational ledgers by read-only procedures.</li><li>The author owns the institution and is its only operator, so the evidence is not independent.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>10,292 changes in 215 days, a median of 40 per active day; Python grew four-fold to about 444,000 lines.</li><li>After the first window hit the limit, ten windows peaked between 71 and 98 per cent of the allowance; none was exhausted.</li><li>From September onward, about two thirds of each month&#39;s changes were made with no human session open.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>A single-case study follows a private tutoring institution whose AI system is written, repaired and audited mostly by scheduled coding agents under one educator. The operator no longer reads the code; control moved to gates, ratchets, principles and a decision ledger. Development draws on a flat-rate weekly allowance, scheduled so that ten consecutive windows peaked between 71 and 98 per cent without exhaustion. The paper reports 10,292 changes in 215 days and defines seven constructs and seven falsifiable propositions. It is a self-reported single case and makes no claim about educational effect.</p></div>
+  </article>
+  <h2>➕ Also in this newsletter</h2>
+  <ol class="also">
+    <li value="6"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7756260/">Verified RL solver turns sequential decision problems into policies</a> <span class="muted">(98 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7756260/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7756260" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/tong-wang/auto-mdp-solver" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/25" target="_blank" rel="noopener">GitHub Issue #25</a></li>
+    <li value="7"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755058/">Robot skills coded in simulation run with zero cloud tokens</a> <span class="muted">(26 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755058/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755058" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/ff-eai/ff-omnimind-robocoliseum-s1" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/26" target="_blank" rel="noopener">GitHub Issue #26</a></li>
+    <li value="8"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7754440/">Net payout alpha survives factors in Korea, Hong Kong</a> <span class="muted">(13 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7754440/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7754440" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/27" target="_blank" rel="noopener">GitHub Issue #27</a></li>
+    <li value="9"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7753943/">Convex sum-of-squares models for rare-event inclusion probabilities</a> <span class="muted">(157 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7753943/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7753943" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/28" target="_blank" rel="noopener">GitHub Issue #28</a></li>
+    <li value="10"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7756324/">Training-free, cost-aware feedback controller for budgeted RAG</a> <span class="muted">(46 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7756324/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7756324" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/29" target="_blank" rel="noopener">GitHub Issue #29</a></li>
+  </ol>
+  <h2>⚡ Quick Links</h2>
+  <p class="muted">The next items by rank below the newsletter's cut; one sentence each, written from the abstract only.</p>
+  <ol class="ql">
+    <li><strong>Structural Diversification from a Market-Graph Independent Set in Japanese Equities</strong> <span class="muted">(from abstract)</span>: Choosing low-correlation Japanese stocks via a market-graph independent set lowers annualized volatility by 3.19 percentage points versus the full universe, even under inverse-volatility weighting.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7753662" target="_blank" rel="noopener">When do Published Trading Strategies Lose their Edge?</a></strong> <span class="muted">(from abstract)</span>: Across 212 published predictors, returns fall about 55% after publication, but much of that fall comes after each paper&#39;s data ends and before it appears.</li>
+    <li><strong><a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory" target="_blank" rel="noopener">The bitter lesson for agent memory</a></strong> <span class="muted">(from abstract)</span>: Letting an agent run SQL queries over its own event log matches or beats specialised memory systems on major memory benchmarks and scales with model intelligence.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755478" target="_blank" rel="noopener">How Far Do Betas Converge in Turbulent Markets? Shock Betas, Ordinary Drift and Measurement Error</a></strong> <span class="muted">(from abstract)</span>: Using S&amp;P 500 data from 1964 to 2025, betas converge only partially in turbulent markets even though correlations rise, so shrinking toward the cross-sectional mean beats pulling betas toward one.</li>
+    <li><strong><a href="https://rlvrbook.com/" target="_blank" rel="noopener">Reinforcement Learning from Verifiable Rewards (eBook)</a></strong> <span class="muted">(from abstract)</span>: An eBook on reinforcement learning from verifiable rewards explains which rewards can be made checkable, what they train, where the paradigm works, and where it breaks.</li>
+  </ol>
+  <h2>🎲 Explore pick</h2>
+  <p class="explore"><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7753798" target="_blank" rel="noopener">Seasonal Enterprise Intelligence (SEI)</a></strong> <span class="muted">(other · relevance 0.03/4 · from abstract)</span>: Organisations operate within changing environments in which human, operational, environmental, economic, regulatory, technological, and social and cultural conditions evolve and interact over time.</p>
+  <p class="muted">Picked at random from below the cut, so your 👍/👎 also covers what the filter drops · <a href="https://github.com/jjakimoto/research-issues/issues/30" target="_blank" rel="noopener">GitHub Issue #30</a></p>
+</main>
+<footer class="narrow">
+  <p>👍/👎 or comment on the item Issues to tune future picks</p>
+</footer>
+</body>
+</html>

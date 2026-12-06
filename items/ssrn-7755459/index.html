@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart-CNN overnight alpha is mostly bid–ask bounce · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7755459 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755459/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-06</div>
+  <h1>Chart-CNN overnight alpha is mostly bid–ask bounce</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755459" target="_blank" rel="noopener">Charting the Close: What CNNs Learn from Overnight Returns</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Chad Schmerling (University of Chicago Booth)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-05</span><span>relevance 3.07/4</span><span>32-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755459" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/21" target="_blank" rel="noopener">GitHub Issue #21</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Treat a chart-CNN&#39;s 131 bp per night overnight alpha as microstructure: paying the closing spread makes it a 93 bp nightly loss.</li><li>Only a large-cap, value-weighted overnight effect survives, earning 7.2 bp per night after spreads from 2004 to 2025.</li><li>Capacity is the binding limit: net long–short alpha reaches zero near $4M per leg, long-only near $13M, so expect little scale.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Top-decile stocks close 44 bp below the closing midquote; measuring from the midquote cuts the 131 bp spread to 41 bp.</li><li>Predictability concentrates where spreads are widest: 251 bp trade-price spread in the smallest 30% of stocks, 19 bp in the largest 30%.</li><li>Retraining on midquote labels keeps the large-cap overnight effect, with an executable alpha of 10.8 bp per night (t = 5.1).</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>A CNN trained on 10-day chart images of all U.S. common stocks, refit every five years, scored only on later years.</li><li>Returns are scored from trade prices, closing midquotes and ask/bid fills; a live account held 39 positions as a check.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Equal-weighted long–short earns 131 bp per night on trade prices (t = 48) but only 3 bp measured midquote to midquote.</li><li>Charging the closing spread, the portfolio loses 93 bp per night, in line with the live account&#39;s 98 bp loss.</li><li>Large-cap value-weighted long–short earns 7.2 bp per night after spreads from 2004 to 2025: 7.4 bp in 2004–2015, 7.0 bp in 2016–2025.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: Cumulative equal-weighted long–short return under trade-price, midquote and executable measures: the trade-price line rises while the executable line falls, 2001–2025." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Cumulative equal-weighted long–short return under trade-price, midquote and executable measures: the trade-price line rises while the executable line falls, 2001–2025.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755459" target="_blank" rel="noopener">SSRN PDF, page 11</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Figure 2: Cumulative returns of the large-cap value-weighted portfolio: unlike the full sample, trade-price, midquote and executable lines rise together after 2003." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Cumulative returns of the large-cap value-weighted portfolio: unlike the full sample, trade-price, midquote and executable lines rise together after 2003.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755459" target="_blank" rel="noopener">SSRN PDF, page 13</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1020" height="1320" alt="Figure 4: Close-to-close midquote-label model: midquote returns accumulate to about 700% while the same portfolio traded at the quotes loses about 3,400%." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Close-to-close midquote-label model: midquote returns accumulate to about 700% while the same portfolio traded at the quotes loses about 3,400%.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755459" target="_blank" rel="noopener">SSRN PDF, page 16</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Image-based machine learning models appear to predict stock returns well, but returns computed from closing trade prices inherit bid–ask bounce. The paper asks what a chart CNN learns when pointed at overnight (close-to-open) returns, where this bias should be largest.</p>
+    <h3>Method</h3>
+    <ul><li>Train the Jiang et al. (2023) chart-image CNN on 10-day OHLC images with an above-median overnight return label.</li><li>Add a brightness encoding that restores return magnitudes lost by min–max scaling.</li><li>Re-evaluate portfolios on closing-midquote, midquote-to-midquote and ask/bid executable returns using CRSP closing quotes.</li><li>Retrain the network on midquote-based labels and test a live brokerage implementation.</li><li>Estimate break-even costs, borrow fees and square-root price-impact capacity for the large-cap portfolio.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Equal-weighted D10 − D1 earns 130.6 bp per night on trade prices versus 40.9 bp from the closing midquote and 3.4 bp midquote to midquote.</li><li>Paying the closing spread, the equal-weighted portfolio loses 93.1 bp per night; the live account lost 98.4 bp per position.</li><li>Large-cap value-weighted executable alpha is 7.2 bp per night from 2004 to 2025 (t = 10.4), against 2.9 bp over 2001–2025.</li><li>Brightness encoding raises the out-of-sample spread from 85 to 98 bp per night versus the binary image.</li></ul>
+    <div class="tbl"><table><caption>Equal-weighted D10 − D1 overnight spread by return measure, 2001–2025 (bp per night)</caption><thead><tr><th>Return measure</th><th>Raw spread (bp)</th></tr></thead><tbody><tr><td>Trade price, close to open</td><td class="num">130.6</td></tr><tr><td>Closing midquote to open</td><td class="num">40.9</td></tr><tr><td>Midquote to midquote, close to close</td><td class="num">3.4</td></tr><tr><td>Executable, buy at ask and sell at bid</td><td class="num">-93.1</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The CRSP open is a trade price, so bounce at the open cannot be removed and the remaining midquote-to-open spread is partly unexplained.</li><li>The live test is short (39 positions) and differs from the backtest in timing, order type and screens.</li><li>The economic source of the surviving large-cap overnight effect is unknown, and it reverses within the next day in recent years.</li></ul>
+    <h3>Try this</h3>
+    <p>Re-score any trade-price-trained return predictor on closing-midquote and ask/bid executable returns before trusting its alpha.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">A chart-image CNN predicting overnight stock returns earns 131 bp per night out of sample from 2001 to 2025, with a six-factor alpha t-statistic of 48. Most of that is bid–ask bounce: top-decile stocks close 44 bp below the closing midquote, the midquote-to-midquote return is 3 bp, and paying the closing spread loses 93 bp per night; a live account lost 98 bp. A smaller large-cap, value-weighted component earns 7.2 bp per night after spreads from 2004 to 2025. Retraining on midquote labels preserves that component; the network still finds close-to-close predictability (28 bp per day midquote alpha), but it is confined to small stocks and never executable after spreads. Price impact caps capacity at tens of millions of dollars.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>I train the chart-image convolutional neural network of Jiang et al. (2023) to predict the cross-section of overnight (close-to-open) stock returns. In rolling out-of-sample tests from 2001 to 2025, the model&#39;s top-minus-bottom decile portfolio earns 131 basis points per night, with a Fama-French six-factor alpha of the same size (t = 48), and it is positive in every year. I show that this predictability is mostly bid-ask bounce. Top-decile stocks close, on average, 44 bp below the closing midquote; measuring the entry price at the midquote removes 69% of the spread, the midquote-to-midquote return is 3 bp, and a portfolio that pays the closing spread loses 93 bp per night-in line with a live implementation that lost 98 bp per position. The network has largely learned to read where the closing print sits inside the spread. A smaller component survives: from 2004 to 2025, a value-weighted long-short portfolio of the largest 30% of stocks that buys at the ask and sells at the bid earns a six-factor alpha of 7 bp per night (t = 10.4), with similar magnitudes in 2004-2015 and 2016-2025. Retraining the network on midquote labels confirms the split: the large-cap overnight effect survives, while the close-to-close predictability the network can find is confined to small stocks and is never executable after spreads. Short-borrow costs do not affect the large-cap effect, but price impact limits its capacity to a book of tens of millions of dollars at most. The results caution that machine-learning return predictability measured with trade prices can be dominated by microstructure, and that overnight horizons are where this bias is largest.</p></div>
+</main>
+</body>
+</html>

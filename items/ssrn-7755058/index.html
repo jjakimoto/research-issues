@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot skills coded in simulation run with zero cloud tokens · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7755058 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7755058/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-06</div>
+  <h1>Robot skills coded in simulation run with zero cloud tokens</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755058" target="_blank" rel="noopener">Write Once, Run with Zero Cloud Tokens: Code-as-Policy Skills Discovered in Simulation by a Coding Agent</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yu Cui et al. (Faraday &amp; Future)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-05</span><span>relevance 2.83/4</span><span>26-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755058" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/ff-eai/ff-omnimind-robocoliseum-s1" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/26" target="_blank" rel="noopener">GitHub Issue #26</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Writing robot skills as code in simulation before evaluation removes cloud-model API cost from every evaluation episode.</li><li>Trace-driven diagnosis can change strategy, not just constants: the pot reached the stove in 18 of 20 episodes instead of none.</li><li>Treat the ranking cautiously: development and scoring used the same public instances, and no ablations or real-robot tests exist yet.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A coding agent writes one Python skill program per track plus the robot adapter in simulation; each version is audited and frozen.</li><li>Frozen programs call only self-hosted Qwen3.6-35B-A3B, SAM 3 and cuRobo on a single GPU, with no model weights trained.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>PyRUA-RSI, the closest precedent, uses fixed programs with no model calls; here programs call self-hosted models at run time.</li><li>ASPIRE improves one program by evolutionary search; this loop also revises the adapter and is scored on a public leaderboard.</li><li>Agent2Act drives frontier LLMs online and pays per episode; here code-writing models are used during development only.</li></ul><p class="cmp">Compared with: PyRUA-RSI, ASPIRE, Agent2Act</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Ranked first of 27 entries in the Overall ranking with a mean track score of 0.8698.</li><li>Per track: first in Robustness (0.958), third in Instruction Following (0.986), third in Spatial Reasoning (0.921), sixth in General Manipulation (0.614).</li><li>Later versions beat platform versions locally: 0.977 against 0.935 on Spatial Reasoning, 0.729 against 0.575 on General Manipulation.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="998" height="420" alt="Figure 2: Overview of FF OmniMind: a coding agent writes and revises the skill program and G2 adapter in simulation; frozen programs call only self-hosted services at evaluation." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Overview of FF OmniMind: a coding agent writes and revises the skill program and G2 adapter in simulation; frozen programs call only self-hosted services at evaluation.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755058" target="_blank" rel="noopener">SSRN PDF, page 3</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="998" height="353" alt="Figure 1: Cloud-model calls in every episode versus development only, and track scores against the best LLM-agent and learned-policy entries." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Cloud-model calls in every episode versus development only, and track scores against the best LLM-agent and learned-policy entries.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755058" target="_blank" rel="noopener">SSRN PDF, page 1</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="990" height="367" alt="Figure 5: Track score per frozen version: platform jobs and local runs with 90 % bootstrap intervals; each version scored above the previous one." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Track score per frozen version: platform jobs and local runs with 90 % bootstrap intervals; each version scored above the previous one.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7755058" target="_blank" rel="noopener">SSRN PDF, page 7</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Online code-as-policy agents call cloud-hosted models in every episode, so cost is high and hard to predict. The paper asks whether code written ahead of evaluation can compete on public RoboColiseum leaderboards.</p>
+    <h3>Method</h3>
+    <ul><li>A Claude coding agent classifies failures, replays them offline from logged frames, edits the program or G2 adapter, and re-runs affected instances.</li><li>Each version is compared in pairs with the previous one on the same instances, then audited and frozen before evaluation.</li><li>Programs are single pure Python files of 3,596 to 4,835 lines, reusing code across tracks.</li><li>Perception and planning use SAM 3 and cuRobo; Qwen3.6-35B-A3B grounds instructions on some tracks.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Overall rank 1 of 27 with mean 0.8698; PyRUA-Lean, the best LLM agent, was second at 0.8276.</li><li>On General Manipulation every documented LLM-agent entry scored lower; ours was 0.6145 against 0.4897 for PyRUA-Lean.</li><li>Spatial Reasoning third version: 0.9771 locally, +0.0417 over the platform version (15 better, 4 worse; p = 0.019).</li><li>Pot task: LiftUp, InBBox, Upright passed in 11, 0 and 10 episodes before and 18, 18 and 18 after; task score 0.350 to 0.900.</li><li>Cost: 13 coding-agent sessions took 138.6 agent hours; platform jobs of 2,192 episodes ran on one H200 GPU.</li></ul>
+    <div class="tbl"><table><caption>Leaderboard snapshot 2026-11-03: score (rank)</caption><thead><tr><th>Entry</th><th>Instruction</th><th>Spatial</th><th>Robustness</th><th>Manipulation</th><th>Overall</th></tr></thead><tbody><tr><td>FF OmniMind (frozen code)</td><td>0.9861 (3)</td><td>0.9208 (3)</td><td>0.9578 (1)</td><td>0.6145 (6)</td><td>0.8698 (1)</td></tr><tr><td>PyRUA-Lean, GPT-6.1 Sol (LLM agent)</td><td>0.9925 (2)</td><td>0.9792 (2)</td><td>0.8492 (3)</td><td>0.4897 (20)</td><td>0.8276 (2)</td></tr><tr><td>GO-3 Nano Preview (learned)</td><td>0.8910 (9)</td><td>0.7462 (7)</td><td>0.8278 (4)</td><td>0.6880 (1)</td><td>0.7882 (3)</td></tr><tr><td>pi0.5 organizer baseline (learned)</td><td>0.7460 (32)</td><td>0.3560 (23)</td><td>0.6130 (22)</td><td>0.5820 (14)</td><td>0.5742 (16)</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Development and scoring used the same public instances; no frozen program was tested on new configurations generated after the freeze.</li><li>Results are simulation only; the physical G2 needs completion tests, wall-clock timing, and a robot-depth perception path.</li><li>No ablations isolate the lens model, wrist-camera self-calibration or waist carry; some paired gains have 90 % intervals that include zero.</li></ul>
+    <h3>Try this</h3>
+    <p>Run a coding agent against your own simulator with an audit-and-freeze step, then evaluate the frozen program with only self-hosted models.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">FF OmniMind has a Claude coding agent write one Python skill program per RoboColiseum track for the AgiBot G2 humanoid, developing it in the GenieSim simulator before evaluation. Each version is audited and frozen, and the frozen programs call only self-hosted Qwen3.6-35B-A3B, SAM 3 and cuRobo, so evaluation costs no cloud tokens. In the 2026-11-03 leaderboard snapshot it ranked first of 27 entries Overall with a mean track score of 0.8698. Newer versions improved on every track in paired local comparisons, and one pot-carrying task went from 0 to 18 of 20 episodes reaching the stove. Development and scoring used the same public instances, and no ablations or physical-robot tests exist yet.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Some online agents use cloud-hosted models to write robot code in every episode, which makes their cost high and hard to predict. FF OmniMind instead writes code before evaluation, and evaluation has no API cost. For each RoboColiseum track, a coding agent writes a Python skill program for the AgiBot G2 humanoid robot and develops it in the GenieSim simulator on the benchmark&#39;s public instances. It diagnoses failures from traces, revises the program or the robot adapter, and reuses code from earlier tracks. Each version is audited and frozen before evaluation. The frozen programs call only self-hosted services: the open-weight model Qwen3.6-35B-A3B grounds instructions when needed, and SAM 3 and cuRobo handle perception and planning. Paired comparisons of frozen versions on fixed instances showed improvement on every track (on Instruction Following, on targeted tasks). In one task, the agent changed the strategy: the newer version carried the pot with all five waist joints, instead of an arm move that could not reach the stove. In the leaderboard snapshot of 2026-11-03 14:30 PST, FF OmniMind ranked first of 27 entries with all four tracks in the site&#39;s Overall ranking (mean 0.870). It ranked first in Robustness, third in Instruction Following and Spatial Reasoning, and sixth in General Manipulation.</p></div>
+</main>
+</body>
+</html>

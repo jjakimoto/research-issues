@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verified RL solver turns sequential decision problems into policies · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7756260 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7756260/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-06</div>
+  <h1>Verified RL solver turns sequential decision problems into policies</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7756260" target="_blank" rel="noopener">Toward a General MDP Solver: Simulation, Reinforcement Learning, and Autonomous Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tong Wang (National University of Singapore)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-05</span><span>relevance 2.94/4</span><span>98-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7756260" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/tong-wang/auto-mdp-solver" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/25" target="_blank" rel="noopener">GitHub Issue #25</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Trust comes from executable gates, not the agent: an exact simulator-versus-interpreter comparison, with each gate shown to reject a corrupted model.</li><li>The limit moves from state dimension to formalization fidelity, which still rests on a person&#39;s sign-off of the model.</li><li>Budget for simulation: the studies needed tens of billions of simulated periods and over ten thousand core-hours.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Declare the MDP as one document, compile it to a simulator, train with generic policy gradient, and read back a textbook-form rule.</li><li>Six stages (formalize, build, solve, escalate, interpret, package) are run by a coding agent, with a program gate at each stage entry.</li><li>Ships as a coding-agent skill with a person steering, or as an autonomous agent running under caps fixed in advance.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>AMPL, GAMS, Pyomo and JuMP separated model from solver for static optimization; this brings the same split to sequential decisions.</li><li>OptiMUS and ORLM yield formulations a solver proves optimal; here no solver proves the simulator or policy, so checks are built in.</li><li>A-LAMP also goes from task description to trained policy, but its checks are agent-run; this solver&#39;s checks are required and exact.</li></ul><p class="cmp">Compared with: Pyomo, OptiMUS, ORLM, A-LAMP</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Lost sales: trained policy reaches 99.95% of the exact optimum (416.01 vs 415.79), closing 99.4% of base-stock&#39;s 8.66% gap.</li><li>One-warehouse, volatile demand: policy costs 3.3% below the balance heuristic on paired episodes, covering 34% of the bracket to the bound.</li><li>It falls short against a near-exact heuristic: the steady-demand warehouse ended 0.63% above it after every change tried.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: The six stages of the solver (formalize, build, solve, escalate, interpret, package), what each hands to the next, and where a person or an executable gate decides." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>The six stages of the solver (formalize, build, solve, escalate, interpret, package), what each hands to the next, and where a person or an executable gate decides.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7756260" target="_blank" rel="noopener">SSRN PDF, page 9</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 6: Performance on the inventory problems: cost of the best trained policy, the rule read back from it and the textbook policy, relative to each cell&#39;s reference." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 6 from the paper</span><span class="kind">result</span>Performance on the inventory problems: cost of the best trained policy, the rule read back from it and the textbook policy, relative to each cell&#39;s reference.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7756260" target="_blank" rel="noopener">SSRN PDF, page 24</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Operations research has a common language for sequential decisions, the MDP, but no common solver: each model is simplified until its dynamic program can be enumerated. Static optimization separated model from solver long ago; dynamic optimization never did.</p>
+    <h3>Method</h3>
+    <ul><li>The model is a declared intermediate representation; a person signs it off after an interview, and everything after runs on gates.</li><li>A generated simulator must agree exactly, draw by draw, with an independent interpreter of the representation, plus laws and negative controls.</li><li>A generic policy-gradient learner trains along a fixed ladder of configurations, starting from one derived from the declared problem.</li><li>The trained policy is probed and read back as a textbook-class rule, which is scored as a policy in its own right.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Backorder cells: best policy at 99.86% to 99.96% of the exact optimum; serial system within 0.74% in one run (mean 1.94% over six seeds).</li><li>Order crossover: 99.22% of the exact optimum (723.83 against 718.18) versus base-stock on inventory position at 2.75% above.</li><li>Secretary problem in agent mode: five of six launches completed in 39 minutes to two and a half hours, all at the optimum within noise.</li><li>A run in agent mode costs about 8 dollars and 45 minutes on the secretary problem, the cheapest problem of the suite.</li></ul>
+    <div class="tbl"><table><caption>Cost above the reference, percent (negative is better; PPO is the best trained policy)</caption><thead><tr><th>Problem</th><th>Reference</th><th>PPO</th><th>Textbook</th></tr></thead><tbody><tr><td>Single item, lead time 2</td><td>exact DP</td><td class="num">+0.14</td><td class="num">+0.00</td></tr><tr><td>Serial system</td><td>exact DP</td><td class="num">+0.74</td><td class="num">+3.95</td></tr><tr><td>Lost sales</td><td>exact DP</td><td class="num">+0.05</td><td class="num">+8.66</td></tr><tr><td>Order crossover</td><td>exact DP</td><td class="num">+0.79</td><td class="num">+2.75</td></tr><tr><td>One warehouse (volatile)</td><td>heuristic</td><td class="num">-3.32</td><td>ref.</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Where an exact program exists the method reaches it and does not beat it; elsewhere there is only a bracket, no optimality guarantee.</li><li>The ten-problem results come from skill mode with a person steering; the autonomous test is one textbook problem the models likely know.</li><li>The larger blind study on unseen problems is only designed, not run, and a model may have seen the public repository.</li></ul>
+    <h3>Try this</h3>
+    <p>Install the open-source solver as a coding-agent skill and describe a small inventory problem with a known exact optimum, to check the gates and readback.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The paper presents an open-source solver for Markov decision processes that separates the model from the method. A problem is declared as a document, compiled into a simulator, trained with generic reinforcement learning, and read back as a textbook-style rule, with a coding agent doing each stage. Executable gates check the work, chiefly an exact draw-by-draw match against an independent interpreter. On ten problems, the best trained policy is within 1% of the exact optimum wherever one exists, and it beat a published heuristic by 3.3% on one warehouse system. The autonomous form completed five of six launches on the secretary problem, though the limit is now formalization fidelity and a large simulation budget.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Operations research has a common language for sequential decisions, the Markov decision process, but no common solver. Each model is simplified until its dynamic program can be computed. We present a solver that separates the model from the method, as modeling languages and solvers did for static optimization. A problem described in words is formalized into a declared representation. The representation is compiled into a simulator, a policy is trained on the simulator by a generic reinforcement learning method along a fixed ladder of configurations, and the policy is read back as a rule from the textbook policy class. An AI coding agent carries out each stage, and an executable gate between stages checks the work. The central gate is an exact comparison of the generated simulator with an independent interpreter of the representation. The solver takes two forms. As a skill of a coding agent such as Claude Code or Codex it is semi-automatic: a person signs off the model and steers the search for a better configuration when the first trained policy falls short. As an autonomous agent it goes from the signed-off model to a packaged policy without a person. In the first form, on ten problems from inventory control, pricing, optimal stopping, bandits and a game, the best policy trained for an instance is within 1% of the exact optimum wherever one can be computed. In a first test of the second form, the agent reached the optimum of a textbook problem without intervention. What then limits the solver is no longer the dimension of the state but the fidelity of the formalization, which rests on a person and which the solver makes explicit. The solver is open source at https://github.com/tong-wang/auto-mdp-solver.</p></div>
+</main>
+</body>
+</html>

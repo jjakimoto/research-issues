@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A minimal shell-only agent harness beats vendors&#39; own · Article TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · article page · web-25d5d3cfc2 · <a href="https://jjakimoto.github.io/research-issues/items/web-25d5d3cfc2/">permalink</a></nav>
+  <div class="eyebrow">Article TLDR · 2026-12-06</div>
+  <h1>A minimal shell-only agent harness beats vendors&#39; own</h1>
+  <p class="paper-title"><a class="art" href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">Freehand: The Bitter Lesson Comes to Agent Harnesses</a></p>
+  <div class="meta"><span class="kb article">📰 Article</span><span>Zezi Zeng et al. (Microsoft Research)</span><span class="chip">Agentic coding</span><span class="chip t">article/analysis</span><span>2026-12-05</span><span>relevance 3.58/4</span><span>407 HN points</span><span>3-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="art primary" href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">Article</a><a href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/20" target="_blank" rel="noopener">GitHub Issue #20</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Freehand beat the Codex, Claude Code and Gemini CLI harnesses in all 11 settings: 5.1 points higher, 49% cheaper.</li><li>With lower-tier models the first-party harnesses win again, so match harness presets to model strength.</li><li>Try giving a frontier model a bash shell, editable history and its own timeouts instead of rules and preset tools.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💬 Argument</div><div class="sv"><ul><li>Prompts, tool suites, timeouts and threshold compaction are decisions fixed before the model has seen the task.</li><li>Such presets carried weaker models, but for frontier models they override better decisions made with task evidence.</li><li>Freehand keeps only a shell, the model&#39;s own memory and a meter, and leaves everything else to the model.</li></ul></div></div>
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Across domains and frontier model families, one rule made agents better, cheaper and faster at once than vendor harnesses.</li><li>In a controlled side-by-side rerun, each of the other harnesses took 17-62% longer than Freehand.</li><li>On one benchmark, frontier models favoured Freehand by 2.5 to 7.6 points; lower-tier models favoured first-party harnesses by 5.1 to 6.7.</li></ul></div></div>
+    <div class="row"><div class="lab">⚠️ Caveats</div><div class="sv"><ul><li>Lower-tier models still do better under first-party harnesses, so the result applies to frontier models only.</li><li>The first three case-study figures show single runs, so treat them as anecdotes rather than averages.</li></ul></div></div>
+  </section>
+  <h2>Images</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="540" alt="Image 1: Mainstream harnesses prescribe strategy, execution, and memory. Freehand returns all three to the model." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 1 from the article</span><span class="kind">method</span>Mainstream harnesses prescribe strategy, execution, and memory. Freehand returns all three to the model.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://microsoft.github.io/FreeHand/harness-overview.png" target="_blank" rel="noopener">image on microsoft.github.io</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="359" alt="Image 2: Booking rail tickets in a desktop app: Codex with 20+ GUI tools used 430 calls and $57.45 and failed; Freehand batched actions into its own scripts and booked them for $9.95." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 2 from the article</span><span class="kind">result</span>Booking rail tickets in a desktop app: Codex with 20+ GUI tools used 430 calls and $57.45 and failed; Freehand batched actions into its own scripts and booked them for $9.95.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://microsoft.github.io/FreeHand/case-gui.png" target="_blank" rel="noopener">image on microsoft.github.io</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1600" height="281" alt="Image 4: With a hardcoded 30 s timeout, mini-swe-agent polled for 403 calls and $70.77; Freehand set its own timeout, waited in one call, and finished in 42 calls for $2.28." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 4 from the article</span><span class="kind">result</span>With a hardcoded 30 s timeout, mini-swe-agent polled for 403 calls and $70.77; Freehand set its own timeout, waited in one call, and finished in 42 calls for $2.28.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://microsoft.github.io/FreeHand/case-timeout.png" target="_blank" rel="noopener">image on microsoft.github.io</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Context</h3>
+    <p>Mainstream agent harnesses prescribe strategy through prompts, execution through fixed tool suites and timeouts, and memory through threshold compaction. Every such decision is made before the model has seen the task.</p>
+    <h3>Details</h3>
+    <ul><li>A descriptive prompt of about 200 words that explains only how the runtime works, with no workflows or behavioural rules.</li><li>A single bash interface where the model sets the timeout of each command and writes its own scripts and tools.</li><li>Context self-management: the conversation history is a file the model can edit, so it prunes stale output when it chooses.</li></ul>
+    <h3>Numbers</h3>
+    <ul><li>Highest score in 11 of 11 settings against the first-party harnesses of Codex, Claude Code and Gemini CLI.</li><li>On average 5.1 points higher at 49% lower cost than those first-party harnesses.</li><li>Other harnesses take 17-62% longer in a controlled side-by-side rerun.</li></ul>
+    <h3>Limitations</h3>
+    <ul><li>Lower-tier models still benefit from presets, and first-party harnesses lead Freehand by 5.1 to 6.7 points there.</li><li>The first three case-study figures are single runs.</li><li>Results are reported by the authors on their own project page.</li></ul>
+    <h3>Try this</h3>
+    <p>Run your own frontier model through a bash-only harness with model-set timeouts and editable history on a task you already benchmark, and compare score and cost with your current harness.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Microsoft Research and university interns argue that agent harnesses over-prescribe, and introduce Freehand, which gives the model only a shell, its own editable memory and a meter. Across five domains and three frontier model families, it outscored the first-party harnesses of Codex, Claude Code and Gemini CLI in all 11 settings, by 5.1 points on average at 49% lower cost. Other harnesses took 17-62% longer in a controlled rerun. With lower-tier models, the first-party harnesses win again. The authors conclude that as models grow stronger, the best harness decides the least.</p>
+  <div class="abstract"><div class="ablab">Lede</div><p>The Bitter Lesson holds that knowledge we build into AI systems helps at first and is eventually outgrown by general methods. We show that this lesson has now come to agent harnesses. Mainstream harnesses decide a great deal on the model&#39;s behalf—prompts prescribe how to approach a task, tool suites and timeouts fix how to act, and threshold compaction decides what to remember—and every such decision is fixed before the model has seen the task.</p></div>
+</main>
+</body>
+</html>
