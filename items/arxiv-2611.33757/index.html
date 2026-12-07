@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolved coding-agent harness policies that transfer across benchmarks · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2611.33757 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2611.33757/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Evolved coding-agent harness policies that transfer across benchmarks</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2611.33757" target="_blank" rel="noopener">TransHarness: From Benchmark Overfitting to Transferable Harness Evolution</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tianze Xia et al. (Huazhong University of Science and Technology)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-11-25</span><span>relevance 3.58/4</span><span>20-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2611.33757" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2611.33757" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/45" target="_blank" rel="noopener">GitHub Issue #45</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Harness gains can reverse off-benchmark: Meta-Harness gained 2.0 points on its evolution set but lost 4.1 on DeepSWE.</li><li>Measure regressions, not only recoveries: stronger baselines leave fewer failures to fix, so each broken success costs more net score.</li><li>Fire corrective guidance on learned triggers, not at the first eligible event: the latter cut DeepSWE success to 72.6%.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Derive intervention policies from same-task success-failure pairs: an executable trigger plus diagnostic guidance at a harness location.</li><li>Keep a policy only if it passes a cross-task replay gate, then independent semantic review of diagnosis, source independence and grounded guidance.</li><li>Evolve from an independent 100-task SWE-bench Pro set yielding 300 trajectories, then freeze policies before target evaluation.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Meta-Harness searches harness code using historical scores and traces; TransHarness instead evolves trigger-plus-guidance policies from same-task contrasts.</li><li>ModularRSI also uses same-task contrasts, but TransHarness couples context-sensitive triggers with diagnostic guidance.</li><li>Self-Harness and RRSI check regressions or regularize selection; TransHarness freezes policies and tests selectivity by replay and semantic review.</li></ul><p class="cmp">Compared with: Meta-Harness, ModularRSI, Self-Harness, RRSI</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>TransHarness reaches 76.4% on DeepSWE, 3.2 points over the base harness and 2.9 over the strongest comparator.</li><li>Net gain comes from fewer regressions: 9.7% versus 13.0% for Self-Harness and 11.2% for RRSI, with recovery close to Self-Harness&#39;s 13.3%.</li><li>With DeepSeek Harness, Terminal-Bench reaches 95.5%, 5.6 points over GPT-6 Astra; with Mini-SWE, DeepSWE reaches 76.4%, 2.4 over it.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="583" alt="Figure 1: Challenges in transferable harness evolution: Meta-Harness gains on its evolution set but loses on DeepSWE v1.1, and recovery gains versus regression losses set the net change." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Challenges in transferable harness evolution: Meta-Harness gains on its evolution set but loses on DeepSWE v1.1, and recovery gains versus regression losses set the net change.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.33757" target="_blank" rel="noopener">arXiv 2611.33757, HTML figure motivation.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="705" alt="Figure 2: Overview of TransHarness: same-task contrasts yield candidates, replay and independent semantic selection filter them, and selected policies form a harness reacting to current events." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Overview of TransHarness: same-task contrasts yield candidates, replay and independent semantic selection filter them, and selected policies form a harness reacting to current events.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.33757" target="_blank" rel="noopener">arXiv 2611.33757, HTML figure liftharness_overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="817" alt="Figure 3: Transfer of an evolved decision principle to a Koota task, comparing Self-Harness and TransHarness behavior and native test evaluation." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">image</span>Transfer of an evolved decision principle to a Koota task, comparing Self-Harness and TransHarness behavior and native test evaluation.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.33757" target="_blank" rel="noopener">arXiv 2611.33757, HTML figure target-transfer-cases.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Harness evolution improves coding agents without weight updates, but gains found on the evolution benchmark often fail to carry over to new tasks. On strong baselines, fewer failures remain to recover and more successes are at risk of regression, so net gain can turn negative.</p>
+    <h3>Method</h3>
+    <ul><li>From a success-failure pair on the same task, an author agent diagnoses divergent decisions and writes a policy (location, executable trigger, diagnostic guidance).</li><li>A reviewer refines guidance wording or requests one rework; executable checks validate the implementation against successful and failed source histories.</li><li>Replay gate rejects policies that fire nearly indiscriminately (n±/N at or above 0.9) or single out successes more than failures.</li><li>Independent semantic selection requires a supported diagnosis, independence from the source solution, and corrections grounded in failed checks or task requirements.</li><li>Selected policies are composed in source order and frozen; evolution uses 100 SWE-bench Pro tasks, three runs each, from eleven repositories.</li></ul>
+    <h3>Results</h3>
+    <ul><li>DeepSeek V4.1 Flash + Mini-SWE on DeepSWE v1.1: 73.2% to 76.4% (+3.2); DeepSeek Harness: 70.8% to 75.2% (+4.4).</li><li>Terminal-Bench: DeepSeek Harness 89.9% to 95.5% (+5.6); Qwen Code 86.5% to 89.9% (+3.4); every tested model and harness improved.</li><li>Same-base comparison on DeepSWE: Meta-Harness 69.0% (-4.1), Self-Harness 73.5% (+0.3), RRSI 73.5% (+0.3), TransHarness 76.4% (+3.2).</li><li>Ablations on DeepSWE: no learned triggers 72.6%, no reassessment 65.5%, no construction review 67.3%, versus 76.4% for the full method.</li><li>Evolution cost is 132.7M tokens with 0 new scored source runs, versus 798.1M for Meta-Harness and 4,226.3M for Self-Harness.</li></ul>
+    <div class="tbl"><table><caption>Transfer to DeepSWE v1.1 from a shared Mini-SWE base (base 73.2%)</caption><thead><tr><th>Method</th><th>Score (%)</th><th>Recovered (%)</th><th>Regressed (%)</th></tr></thead><tbody><tr><td>Meta-Harness</td><td>69.0 (-4.1)</td><td class="num">+12.7</td><td class="num">-16.8</td></tr><tr><td>Self-Harness</td><td>73.5 (+0.3)</td><td class="num">+13.3</td><td class="num">-13.0</td></tr><tr><td>RRSI</td><td>73.5 (+0.3)</td><td class="num">+11.5</td><td class="num">-11.2</td></tr><tr><td>TransHarness</td><td>76.4 (+3.2)</td><td class="num">+13.0</td><td class="num">-9.7</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Paired 95% CIs on full benchmarks include zero (DeepSWE gain [-2.4, 8.8]); per-run gain on DeepSWE ranged from 0.0 to 6.2 points.</li><li>Harnesses built from only 25 or 50 source tasks scored below the base (69.9% and 70.8% versus 73.2%), so source budget matters.</li><li>The method needs a runtime exposing intervention locations; other harnesses require mapping these. Judgments rely on LLM authors and reviewers.</li></ul>
+    <h3>Try this</h3>
+    <p>Take your agent&#39;s recent paired success and failure runs on the same task, write one trigger-plus-guidance check that prompts requirement re-audit after tests pass, and measure regressions as well as recoveries on held-out tasks.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">TransHarness evolves a coding agent&#39;s harness without touching model weights. It turns same-task success-failure pairs into policies, each an executable trigger plus diagnostic guidance. Policies survive only if they pass a cross-task replay gate and an independent semantic review. Evolved on 300 trajectories from 100 SWE-bench Pro tasks, it lifts DeepSeek V4.1 Flash with Mini-SWE from 73.2% to 76.4% on DeepSWE v1.1, while Meta-Harness, Self-Harness and RRSI reach 69.0% to 73.5%. Relative to the comparators, the edge comes from fewer regressions on tasks the base harness already solved. Paired confidence intervals on the full benchmarks still include zero.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Harness evolution offers a path to improving coding agents without updating model weights. However, existing methods can overfit their evolution benchmarks, producing gains that fail to carry over to new tasks. To address this challenge, we introduce Transferable Harness Evolution (TransHarness), which evolves harness intervention policies from same-task success–failure contrasts. These policies couple execution-context triggers with diagnostic guidance, enabling task-dependent checks and corrections beyond the source executions. Cross-task replay and independent semantic selection retain policies that intervene selectively and ground corrections in current-task evidence rather than source-specific solutions. We further curate an independent evolution set for cross-distribution transfer and conduct a cross-benchmark evaluation covering multiple strong models and a range of lightweight and mature harnesses. Experiments show that, with only 300 source trajectories from outside the test distribution, TransHarness further improves strong agents across distinct target benchmarks, demonstrating transferable harness evolution beyond benchmark overfitting. Specifically, TransHarness achieves state-of-the-art scores of 76.4% on DeepSWE v1.1 and 95.5% on Terminal-Bench 2.1, surpassing the strongest baseline model, GPT-6 Astra, by 2.4 and 5.6 percentage points, respectively.</p></div>
+</main>
+</body>
+</html>

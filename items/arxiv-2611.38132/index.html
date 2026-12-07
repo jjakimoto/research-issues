@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents search for skills mid-task with a trained retriever · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2611.38132 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2611.38132/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Agents search for skills mid-task with a trained retriever</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2611.38132" target="_blank" rel="noopener">Skill-Venus: Towards Agent-Oriented Skill Search</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Sunhao Dai et al. (Ant Group)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-11-27</span><span>relevance 2.89/4</span><span>38-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2611.38132" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2611.38132" target="_blank" rel="noopener">PDF</a><a href="https://huggingface.co/papers/2611.38132" target="_blank" rel="noopener">Hugging Face</a><a href="https://github.com/inclusionAI/Skill-Venus" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/44" target="_blank" rel="noopener">GitHub Issue #44</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Let agents query for skills mid-task through a search meta-skill instead of preselecting skills from the initial request.</li><li>Expect 6.3% higher average task scores and 26.4% fewer search calls across three agents when search matches step-level needs.</li><li>Benchmark BM25 first: on short agent step queries it outperformed every dense baseline on all five metrics.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A skill-search meta-skill lets agents formulate a query, inspect candidates, fetch a skill, and search again as needs arise.</li><li>A pipeline builds nearly 100,000 executable tasks, then mines 156K positive query-skill pairs from agent trajectories.</li><li>The retriever is trained with a masked InfoNCE loss that excludes known positives from the negative pool.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>SkillRouter and SkillRet select skills once from the full user task; Skill-Venus searches during execution from the agent&#39;s current need.</li><li>SkillRet-style datasets pair complete user tasks with relevance labels; Skill-Venus also labels skill adoption and task progress after fetch.</li><li>SkillsBench and SkillEval-v1 show small skill versus no-skill gaps; SkillBench-Venus-E curates tasks with measured skill utility.</li></ul><p class="cmp">Compared with: SkillRouter, SkillRet, SkillsBench, SkillEval-v1</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On agent queries, Hit@1 improves by 12.2 points over the Qwen3 base model, leading on all five metrics.</li><li>Versus Qwen3-Embedding-0.6B, task scores are 6.3% higher with 26.4% fewer search calls on average across three agents.</li><li>On Ant ToolCenter logs, Hit@5 improves 12.74% relative to the platform&#39;s existing search service.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="758" alt="Figure 3: Skill-grounded data synthesis: configure skills, build and freeze executable tasks, validate verifiers and solvability, keep tasks where source skills help, and package them with provenance." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Skill-grounded data synthesis: configure skills, build and freeze executable tasks, validate verifiers and solvability, keep tasks where source skills help, and package them with provenance.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.38132" target="_blank" rel="noopener">arXiv 2611.38132, HTML figure skill_synthesis_pipeline_v4.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="670" alt="Figure 1: User-oriented versus agent-oriented skill search, with skill search results on SkillBench-Venus-S and end-to-end task scores and search calls across three agent models." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>User-oriented versus agent-oriented skill search, with skill search results on SkillBench-Venus-S and end-to-end task scores and search calls across three agent models.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.38132" target="_blank" rel="noopener">arXiv 2611.38132, HTML figure Skill-Venus-abstract_v5.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Skill repositories have grown to millions of entries, and existing search picks skills once from the initial user request. Agents&#39; needs change as they run, so a single up-front retrieval misses step-level needs.</p>
+    <h3>Method</h3>
+    <ul><li>A meta-skill exposes Search and Fetch so the agent decides when to search, what to ask, and which skill to load.</li><li>Skill-grounded task synthesis from a 965K-skill corpus builds tasks with verifiers, filtered for solvability and positive skill utility.</li><li>About 392,000 trajectories from four models and two retrievers are judged for relevance, adoption, and task progress, giving 156K positive pairs.</li><li>Qwen3-Embedding-0.6B is fine-tuned on these pairs plus SkillRet data at 1:1, with seven hard negatives per agent query.</li><li>Two new benchmarks: SkillBench-Venus-S (1,000 agent queries) and SkillBench-Venus-E (250 verified executable tasks).</li></ul>
+    <h3>Results</h3>
+    <ul><li>SkillBench-Venus-S Hit@1: 42.00 for Skill-Venus versus 38.10 for BM25 and 29.80 for Qwen3-Embedding-0.6B.</li><li>Qwen3.8-27B on SkillBench-Venus-E: score 71.54 with 3.39 search calls versus 62.57 with 7.22 for Qwen3-Embedding-0.6B.</li><li>On SkillRet full-task queries, Skill-Venus leads four of five metrics; R3-Embedding-0.6B is higher on H@5 (94.19 versus 93.53).</li><li>Scaling the retriever to 8B lifts SkillBench-Venus-E score from 71.54 to 74.02 with Qwen3.8-27B.</li><li>On the Ant ToolCenter enterprise set, relative gains are 12.74% Hit@5, 5.36% MRR@5, and 15.57% NDCG@5.</li></ul>
+    <div class="tbl"><table><caption>Skill search on agent queries (SkillBench-Venus-S)</caption><thead><tr><th>Model</th><th>H@1</th><th>H@3</th><th>H@5</th><th>R@5</th><th>N@5</th></tr></thead><tbody><tr><td>BM25</td><td class="num">38.10</td><td class="num">47.10</td><td class="num">50.90</td><td class="num">29.45</td><td class="num">34.98</td></tr><tr><td>Qwen3-Embedding-0.6B</td><td class="num">29.80</td><td class="num">39.50</td><td class="num">44.20</td><td class="num">23.11</td><td class="num">27.48</td></tr><tr><td>SkillRet-Embedding-0.6B</td><td class="num">30.90</td><td class="num">41.00</td><td class="num">45.00</td><td class="num">24.49</td><td class="num">28.76</td></tr><tr><td>Skill-Venus-Embedding-0.6B</td><td class="num">42.00</td><td class="num">51.50</td><td class="num">55.90</td><td class="num">33.05</td><td class="num">38.50</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Tasks, verifiers, and training labels come from LLM generators and judges, so their errors can carry into the retriever.</li><li>Skill access alone does not finish tasks: seven models above 95% skill use reach only 68.53% to 72.67% full completion.</li><li>Search quality falls for all retrievers as the corpus grows, and SkillsBench scores differ little between retrievers.</li></ul>
+    <h3>Try this</h3>
+    <p>Put Skill-Venus-Embedding-0.6B behind your agent&#39;s skill Search tool, keep BM25 as the control, and compare task score and search calls on a handful of your own tasks.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Skill-Venus lets an LLM agent search a skill repository mid-task through a meta-skill instead of preselecting skills from the initial request. The team synthesizes nearly 100,000 executable tasks, runs agents on them, and mines 156K positive query-skill pairs labeled by relevance, adoption, and task progress. A Qwen3-Embedding-0.6B retriever fine-tuned with a masked contrastive loss raises Hit@1 on agent queries by 12.2 points. Across three agents, task scores rise 6.3% on average with 26.4% fewer search calls. Gains are measured against other 0.6B retrievers on two new benchmarks, and BM25 remains a strong baseline.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>As large language model (LLM) agents increasingly rely on external skills to solve complex tasks, effectively retrieving useful skills from large repositories has become essential. However, existing skill search methods primarily rely on the initial user request, overlooking the evolving capability needs that arise as agents execute tasks. To address this limitation, we introduce Skill-Venus, an agent-oriented skill search framework that enables a new paradigm of on-demand skill acquisition through a skill-search meta-skill. Agents use the meta-skill to autonomously formulate queries for the current step, inspect candidate skills, load suitable ones, and search again as new needs arise. Training a skill search model for this paradigm requires data that capture both what agents search for during execution and which skills help them make progress. To obtain these data, we develop a skill-grounded synthesis pipeline that produces nearly 100K executable tasks and collect trajectories from agents performing them. From these trajectories, we extract search queries and derive supervision based on skill relevance, adoption, and utility to train our skill searcher with a masked contrastive objective. We further construct complementary benchmarks for offline skill search and end-to-end task execution. Extensive experiments demonstrate that Skill-Venus improves skill search performance over corresponding base models. Notably, across three agent models, Skill-Venus improves average end-to-end task scores by 6.3% while reducing skill search calls by 26.4%, demonstrating the value of skill search aligned with agents&#39; evolving capability needs.</p></div>
+</main>
+</body>
+</html>
