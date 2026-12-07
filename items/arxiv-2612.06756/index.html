@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive trajectory routing sustains model-harness co-evolution for 40 rounds · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.06756 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.06756/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Adaptive trajectory routing sustains model-harness co-evolution for 40 rounds</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.06756" target="_blank" rel="noopener">CoEvo-RSI: A Recursive Self-Improvement Framework for Long-Horizon Model--Harness Co-Evolution</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Junde Wu et al. (University of Oxford)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.44/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.06756" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.06756" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/36" target="_blank" rel="noopener">GitHub Issue #36</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not send every trajectory to both updates: that ablation drops the final score to 26.9.</li><li>Judge co-evolution over long horizons: CoEvo-RSI trails baselines early and overtakes them near round 18.</li><li>Co-adapted gains transfer poorly: the model-harness interaction shrinks to +0.4 to +1.2 points on unseen benchmarks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>CoEvo-RSI alternates GRPO training of the model with coding-agent edits to the harness, choosing which trajectories feed each update.</li><li>Each task&#39;s score for a receiver is the counterpart&#39;s behavioral change plus a bonus when Self-Judgment blames that receiver for the failure.</li><li>The Self-Judgment weight stays at zero until routed interventions succeed more than half the time, capped at 0.5.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>HarnessX&#39;s FIFO buffer and HarnessForge&#39;s success filtering use fixed selection rules; CoEvo-RSI scores tasks by measured change and attribution.</li><li>SIA&#39;s external arbiter picks which side updates and collapsed at round 15; CoEvo-RSI instead picks which tasks each side sees.</li><li>Swapping its rule into seven host systems, including HELIX-A and HASE, adds +2.9 points on average on Terminal-Bench 2.</li></ul><p class="cmp">Compared with: HarnessX, HarnessForge, HASE, HELIX, SIA</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Mean held-out success is 50.1 across four benchmarks versus 45.6 for HELIX-A, the strongest baseline, and 35.0 for the human harness.</li><li>Margins over the strongest baseline: +4.5 on Terminal-Bench 2, +3.1 on SWE-bench Pro, +6.4 on GAIA, +3.3 on SearchQA.</li><li>Without Self-Judgment, Terminal-Bench 2 reaches 29.0; with a constant β it reaches 40.4, versus 44.6 for the full method.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="631" alt="Figure 1: Held-out success over 40 co-evolution rounds on Terminal-Bench 2 and SearchQA for seven comparison arms. CoEvo-RSI starts more slowly and overtakes the baselines after roughly round 18." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Held-out success over 40 co-evolution rounds on Terminal-Bench 2 and SearchQA for seven comparison arms. CoEvo-RSI starts more slowly and overtakes the baselines after roughly round 18.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06756" target="_blank" rel="noopener">arXiv 2612.06756, HTML figure fig_main.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="792" height="258" alt="Figure 2: Model-harness compatibility on Terminal-Bench 2: held-out success for every pairing of model and harness checkpoints from one run, and the deficit of mismatched pairs by checkpoint distance." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Model-harness compatibility on Terminal-Bench 2: held-out success for every pairing of model and harness checkpoints from one run, and the deficit of mismatched pairs by checkpoint distance.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06756" target="_blank" rel="noopener">arXiv 2612.06756, HTML figure fig_compat.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="584" alt="Figure 4: Four published balancing paradigms and three CoEvo-RSI ablations on Terminal-Bench 2, plus the distribution of round-to-round changes in held-out success." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Four published balancing paradigms and three CoEvo-RSI ablations on Terminal-Bench 2, plus the distribution of round-to-round changes in held-out success.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06756" target="_blank" rel="noopener">arXiv 2612.06756, HTML figure fig_balance.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Self-improving agents that evolve only the harness leave the model mismatched with its execution interface. Joint model-harness co-evolution fixes this, but feeding every trajectory to both updates adds noise and collapse, while hand-written routing rules drift out of date and performance saturates.</p>
+    <h3>Method</h3>
+    <ul><li>Behavioral-Change: null-corrected change in success and successful token cost between adjacent states that differ in one component.</li><li>Self-Judgment: the task model labels each failed trajectory as harness-fixable or model-fixable, with majority vote per task.</li><li>Score w = Δ + β·1[label = receiver]; β follows the success rate of recently routed interventions, with βmax = 0.5.</li><li>Model batches are sampled in proportion to w; the harness evolver gets the top 16 tasks and commits edits only after safety and regression gates.</li><li>A calibration step runs matched model-only and harness-only interventions on 16 random failures per round, using 2.3% of the budget.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Round-40 held-out success: 44.6 on Terminal-Bench 2, 56.0 on SWE-bench Pro, 43.5 on GAIA, 56.3 on SearchQA; average 50.1.</li><li>Average 45.6 for HELIX-A, 44.9 for HASE, 44.3 for HarnessForge, 35.0 for the best static human harness.</li><li>Drawdown from peak is 0.0 on three benchmarks, versus 7.2 on Terminal-Bench 2 for Self-Harness and 11.3 on GAIA for HarnessX.</li><li>Calibrated attribution accuracy rises from 58% to 74% over the run; the 80-round run plateaus near round 60 at 47.3.</li><li>On the private GAIA test it scores 38.0 versus 32.7 for HASE.</li></ul>
+    <div class="tbl"><table><caption>Round-40 held-out success (five seeds)</caption><thead><tr><th>Method</th><th>Terminal-Bench 2</th><th>SWE-bench Pro</th><th>GAIA</th><th>SearchQA</th><th>Avg.</th></tr></thead><tbody><tr><td>Best human harness</td><td class="num">23.8</td><td class="num">44.0</td><td class="num">27.0</td><td class="num">45.0</td><td class="num">35.0</td></tr><tr><td>HASE</td><td class="num">38.4</td><td class="num">51.8</td><td class="num">37.1</td><td class="num">52.5</td><td class="num">44.9</td></tr><tr><td>HELIX-A</td><td class="num">40.1</td><td class="num">52.9</td><td class="num">36.2</td><td class="num">53.0</td><td class="num">45.6</td></tr><tr><td>CoEvo-RSI</td><td class="num">44.6</td><td class="num">56.0</td><td class="num">43.5</td><td class="num">56.3</td><td class="num">50.1</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Baselines are standardized adaptations, not the published systems; native-protocol runs rank similarly, but HELIX is budget-limited to 8 candidates.</li><li>On the strong backbone a replayed time schedule for β is within 0.8 points of the adaptive rule and not distinguishable at task level.</li><li>The private GAIA margin of +5.3 over HASE has a 95% interval of [-2.3, 13.0]; the setup costs about 4.5×10^5 H100 GPU-hours.</li></ul>
+    <h3>Try this</h3>
+    <p>In an existing harness-evolution loop, replace uniform or failure-only trajectory selection with a score of re-measured per-task change, and compare against your current rule on a held-out split.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">CoEvo-RSI alternates reinforcement-learning updates of a model with coding-agent edits to its execution harness, and decides which trajectories feed each update. Each task is scored for a receiving component by the null-corrected behavior change caused by the counterpart&#39;s latest update, plus a failure-attribution term weighted by how well past interventions worked. Over 40 rounds on four benchmarks under equal rollout caps, it reaches an average of 50.1 versus 45.6 for the strongest baseline, HELIX-A, finishing ahead on every benchmark. It starts slower than several baselines and overtakes them near round 18. Removing attribution or adaptive weighting costs several points.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>LLM-based agents now often couple a foundation model with an execution harness that determines what the model observes and how its actions are carried out. Recent work has begun enabling agents to self-improve their own harnesses. However, evolving the harness alone can create a growing mismatch between the model and its execution interface. Recursive co-evolution addresses this asymmetry by updating both components iteratively, yet existing approaches struggle over long horizons in that feeding every trajectory to both updates introduces excessive noise and can cause collapse, while hand-crafted attribution rules become misaligned as the system evolves and cause performance to saturate. We introduce CoEvo-RSI, a Recursive Self-Improvement framework proposed for long-horizon model--harness co-evolution. CoEvo-RSI scores each task for a receiving component based on the measured effect of the counterpart&#39;s latest update and a failure attribution weighted by the outcomes of prior interventions. Across 40 rounds on four benchmarks, CoEvo-RSI continues to improve as several published allocation strategies plateau or decline, and consistently outperforms existing co-evolution and RSI methods, achieving state-of-the-art performance in recursive model--harness co-evolution.</p></div>
+</main>
+</body>
+</html>

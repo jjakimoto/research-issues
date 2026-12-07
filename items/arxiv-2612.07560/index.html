@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learned repair agent fixes a frozen LLM executor&#39;s mistakes · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.07560 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.07560/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Learned repair agent fixes a frozen LLM executor&#39;s mistakes</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.07560" target="_blank" rel="noopener">Learning an Independent Repair Agent from Counterfactual Rollouts</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yancheng Li et al. (Xidian University, Peking University, Microsoft, Kuaishou)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.45/4</span><span>22-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.07560" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.07560v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/37" target="_blank" rel="noopener">GitHub Issue #37</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Keep the executor fixed and add a separate repair agent: it reached 50.4% AppWorld success versus 49.2% for a matched editor.</li><li>Gate repair by expected gain: always proposing edits cost 43% more tokens for only a 0.7-point gain.</li><li>Repair transferred to unseen WebArena sites: 45.0% aggregate success versus 42.6% for the matched editor.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>CORA is a dedicated repair agent that locates critical states, generates replacement actions and anticipates their downstream benefit and risk.</li><li>Training compares each candidate action with the default action from the same restored environment state, using real outcomes.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike critic-guided selection, which only ranks the executor&#39;s candidates, CORA generates replacements, so a missing good candidate can still be repaired.</li><li>Unlike VinePPO and GiGPO, which use credit to optimize the executor, CORA trains an independent agent that decides when to intervene.</li><li>Unlike critique-and-retry, which leaves action generation to the executor, CORA dispatches the replacement action directly.</li></ul><p class="cmp">Compared with: Critic-guided action selection, VinePPO, GiGPO, Critique-and-retry</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>At 7B scale on AppWorld, CORA raises GRPO task-goal completion from 23.3% to 26.8%.</li><li>With frozen small visual executors, CORA reaches 46.7% on WebArena versus 41.0% for Holo2-4B.</li><li>Dropping Locate raises cost from 300k to 334k tokens per task and harmful replacements from 4.0% to 6.0%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="851" alt="Figure 3: CORA pipeline: Locate picks a proposal budget, Generate proposes replacement actions, Anticipate accepts one or keeps the default; offline paired rollouts supervise training." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>CORA pipeline: Locate picks a proposal budget, Generate proposes replacement actions, Anticipate accepts one or keeps the default; offline paired rollouts supervise training.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07560" target="_blank" rel="noopener">arXiv 2612.07560, HTML figure intro_framework.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1519" height="640" alt="Figure 1: Critic-guided selection reweights the executor&#39;s candidate actions, while CORA identifies critical states, proposes replacements and predicts their downstream gain." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">image</span>Critic-guided selection reweights the executor&#39;s candidate actions, while CORA identifies critical states, proposes replacements and predicts their downstream gain.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07560" target="_blank" rel="noopener">arXiv 2612.07560, HTML figure intro_overview.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="434" alt="Figure 6: Left: process-value gating versus best-candidate gating at 18% state selection. Right: AppWorld task success versus complete-task token cost." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">result</span>Left: process-value gating versus best-candidate gating at 18% state selection. Right: AppWorld task success versus complete-task token cost.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07560" target="_blank" rel="noopener">arXiv 2612.07560, HTML figure locate_combined.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Long-horizon LLM agents suffer cascading errors from single flawed decisions. Fine-tuning the executor couples repair with general execution, while external critics only rank candidates the executor already produced.</p>
+    <h3>Method</h3>
+    <ul><li>Locate predicts the gain and cost of repairing at each state and picks a proposal budget, retaining the default action when gain is not positive.</li><li>Generate directly produces schema-valid replacement actions, removing the executor&#39;s plan-to-action translation turn.</li><li>Anticipate scores each candidate&#39;s default-relative gain and immediate-error risk, then dispatches the best feasible one or keeps the default.</li><li>Offline data uses 678 source tasks and 10,080 base paired continuations, with a teacher model proposing a candidate when none is verified beneficial.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On AppWorld with a fixed Qwen2.5-14B executor, CORA reaches 50.4% versus 46.1% for the executor alone.</li><li>At 7B scale, CORA raises AppWorld task-goal completion from 23.3% (GRPO) to 26.8%.</li><li>On WebArena, CORA reaches 46.7% versus 41.0% for Holo2-4B; on OSWorld it reaches 56.4% versus 48.2% for GUI-Owl-1.5-4B.</li><li>Always proposing reaches 51.1% at 430k tokens versus 50.4% at 300k for CORA.</li></ul>
+    <div class="tbl"><table><caption>Online accuracy at matched inference budgets (%)</caption><thead><tr><th>Benchmark</th><th>Executor</th><th>Critic</th><th>Editor</th><th>CORA</th></tr></thead><tbody><tr><td>AppWorld TGC</td><td class="num">46.1</td><td class="num">48.1</td><td class="num">49.2</td><td class="num">50.4</td></tr><tr><td>BFCL multi-turn</td><td class="num">68.6</td><td class="num">69.5</td><td class="num">69.9</td><td class="num">70.6</td></tr><tr><td>WebArena SR</td><td class="num">40.0</td><td class="num">42.6</td><td class="num">44.4</td><td class="num">46.7</td></tr><tr><td>OSWorld SR</td><td class="num">49.1</td><td class="num">51.6</td><td class="num">54.0</td><td class="num">56.4</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Online repair keeps the executor fixed; co-evolving the repair agent and executor is left to future work.</li><li>Online token counts exclude the offline teacher and verification costs.</li><li>Gains over the matched editor are one to four points, and the AppWorld ablations report only three evaluation blocks.</li></ul>
+    <h3>Try this</h3>
+    <p>Log paired default-versus-alternative continuations from restored states in your agent harness, then check how often a replacement beats the default before building a repair model.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">CORA trains a separate repair agent that works beside a frozen LLM executor. It learns from paired counterfactual rollouts, where each candidate action is compared with the default from the same restored state. Three parts decide when to intervene, generate replacement actions, and predict their gain and risk. With the executor fixed, CORA reaches 50.4% on AppWorld versus 49.2% for a matched editor at similar token cost. Gating repair by expected gain avoids spending 43% more tokens for a 0.7-point gain.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Language model agents operating in long-horizon environments are prone to cascading errors, where a single flawed decision can derail an entire trajectory. Existing methods often retrain the executor to improve decisions, coupling task solving with error correction. Others use auxiliary critics and verifiers to guide decisions but leave the actual repair to the same executor. In this work, we argue that error correction should be treated as an independent capability, handled by a dedicated maintenance agent rather than embedded into the executor or reduced to external scoring. To this end, we introduce the Consequence-Grounded Repair Agent (CORA), a framework for learning a repair agent from counterfactual rollouts. Working alongside an executor held fixed during online repair, the agent locates critical states, directly generates replacement actions, and anticipates how its proposed repairs will alter downstream environmental outcomes before committing to them. Supervised by paired terminal outcomes and real environmental consequences, CORA learns to distinguish genuinely beneficial repairs from superficial modifications; during deployment, a benefit- and risk-aware mechanism selectively applies interventions based on expected realizable gains and computational costs. Verified repairs can also be distilled into the executor to improve its underlying policy. Experiments across AppWorld, the Berkeley Function Calling Leaderboard (BFCL), WebArena, and OSWorld demonstrate the effectiveness of CORA in selective trajectory repair and policy improvement.</p></div>
+</main>
+</body>
+</html>

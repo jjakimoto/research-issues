@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller-driven agent reproduces ML papers on AMD ROCm · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.07445 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.07445/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Controller-driven agent reproduces ML papers on AMD ROCm</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.07445" target="_blank" rel="noopener">Repo2Reproduce: An Agentic System Guided by Skills and Tools for Reproducing ML Research on AMD ROCm</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Chaitanya Manem et al. (AMD)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.07/4</span><span>28-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.07445" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.07445" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/39" target="_blank" rel="noopener">GitHub Issue #39</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Keep workflow state, retries and completion checks in deterministic code; let the LLM only interpret and diagnose within bounded stages.</li><li>Check repo defaults against the paper&#39;s reported settings before running; agents that follow README values can silently run a different experiment.</li><li>When porting CUDA to ROCm, report numerical parity and speed separately; a correct port can still miss the paper&#39;s speed claim.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A rule-based Python controller owns stage order, validation, bounded repair and completion; agents return schema-checked typed outputs.</li><li>Bidirectional reconciliation compares code settings with the paper and paper settings with the code, preferring paper values when supported.</li><li>ROCm porting escalates from reusing upstream support to targeted kernel rewrites, stopping at the first port with matching numerics.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Repo2ROCm, the closest prior ROCm system, gains reproduction ladders, bidirectional reconciliation, fidelity-preserving kernel porting, controller-owned execution and a claim-level benchmark.</li><li>AutoReproduce scores generated code against curated reference implementations; Repo2Reproduce runs the official repository against a frozen paper claim.</li><li>Replica permits scaled-down figure replication; Repo2Reproduce keeps the author protocol and required aggregation, and checks CUDA-kernel fidelity on ROCm.</li></ul><p class="cmp">Compared with: Repo2ROCm, AutoReproduce, Replica</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Matches 21 of 25 tasks (84%) versus 13 (52%) for the Claude Code baseline; incomplete runs fall from three to zero.</li><li>SageAttention port ran at 54% of FlashAttention2 speed; GEAK raised it to 1.13x FlashAttention-2, short of the paper&#39;s 1.77x.</li><li>GrokFormer reproduced 88.8998 against 89.57 but was scored a miss because it no longer beat HiGCN at 89.23.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="588" alt="Figure 1: Repo2Reproduce architecture: paper and repository become a frozen target, reconciled configuration and ROCm execution package, with a controller owning stage transitions, validation, repair and finalization." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Repo2Reproduce architecture: paper and repository become a frozen target, reconciled configuration and ROCm execution package, with a controller owning stage transitions, validation, repair and finalization.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07445" target="_blank" rel="noopener">arXiv 2612.07445, HTML figure figure1_architecture_edited.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1308" alt="Figure 2: Agent budget in USD and wall-clock time consumed by Repo2Reproduce for each of the 25 papers, broken down by pipeline stage." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Agent budget in USD and wall-clock time consumed by Repo2Reproduce for each of the 25 papers, broken down by pipeline stage.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07445" target="_blank" rel="noopener">arXiv 2612.07445, HTML figure all_papers_budget_time_summary_28.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Reproducing an ML result means rebuilding the protocol from a paper, appendices and repository, then adapting it to available hardware. General-purpose coding agents skip or reorder stages, adopt convenient repository defaults, and can produce functionally correct but slow CUDA-to-ROCm ports.</p>
+    <h3>Method</h3>
+    <ul><li>Target selection freezes one central result, with verbatim quotes and locators for each author-stated protocol detail.</li><li>Configuration reconciliation produces an audit of paper value, repo value and selected value for every scientific setting.</li><li>Environment preparation builds the container and manifest, and ports CUDA code only after numerical parity with a reference.</li><li>The controller executes, allows at most two repairs, and bars repairs from altering the selected experiment.</li><li>A finalization skill compares results and also checks comparative claims, returning match, miss, incomplete or blocked.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Repo2Reproduce matches 21 of 25 tasks, misses four, leaves none incomplete; the Claude Code baseline matches 13, misses nine, leaves three incomplete.</li><li>NSNQuant port differed on 0.0488% of output codes and reached 4.46x throughput but only a 3x larger batch size.</li><li>SageAttention port needed GEAK to reach 436.0 TOPS, 1.13x local FlashAttention-2, but not the paper&#39;s 1.77x speedup.</li><li>APB kernel on MI325X took 20.64 ms with GEAK versus 287 ms for FlashAttention-2, a 13.9x reduction.</li></ul>
+    <div class="tbl"><table><caption>Claim-level reproduction outcomes on Repo2ReproduceBench (25 tasks)</caption><thead><tr><th>System</th><th>Match</th><th>Miss</th><th>Incomplete</th></tr></thead><tbody><tr><td>Claude Code (baseline)</td><td>13 (52%)</td><td>9 (36%)</td><td>3 (12%)</td></tr><tr><td>Repo2Reproduce</td><td>21 (84%)</td><td>4 (16%)</td><td>0 (0%)</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The aggregate score does not isolate any single skill or tool, and there is one baseline model and no repeated runs.</li><li>Only two portability tasks plus APB were studied, and GEAK gains are kernel-specific rather than end-to-end.</li><li>The system is on an internal AMD roadmap; adoption, reliability and cost remain unmeasured.</li></ul>
+    <h3>Try this</h3>
+    <p>Add a controller that requires every expected output file, such as all seeds, before declaring an experiment complete, and diff README defaults against paper-reported settings.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Repo2Reproduce is an AMD agentic system that reproduces a paper&#39;s headline result from the paper and its official repository on ROCm GPUs. A deterministic Python controller owns stage order, validation, bounded repair and completion, while LLM agents handle bounded interpretation. A bidirectional reconciliation skill checks code settings against the paper, and a porting skill handles CUDA kernels. On the 25-task Repo2ReproduceBench, the claim-level match rate rises from 52% to 84% versus a general-purpose Claude Code baseline. Ports preserved numerics but only partly matched paper speedups.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Reproducing a published machine-learning result requires reconstructing a scientific protocol from evidence scattered across a paper, its appendices and associated code repository, then keeping that protocol intact while adapting the software to available hardware. While developing an automated workflow with general-purpose software coding agents, we observed three recurring failures: unconstrained agents skipped or reordered reproduction stages, selected convenient repository defaults instead of the settings authors reported, and finally if there is a need to rewrite kernels and libraries for reproducing results onto a different hardware platform, the performance could remain far from the paper target even if the agent produces a functionally correct port. In this paper, we describe the design and evaluation of Repo2Reproduce, a working agentic reproduction system built at AMD and being piloted with internal AI research and engineering teams, along with the lessons we learned building it. It empowers LLM calls with purpose-built skills for scientific configuration recovery, execution repair, and result verification, together with tools for repository analysis, controlled experiment execution, and porting repositories that may have CUDA-specific kernels to ROCm, using GEAK as a specialized tool. We also created Repo2ReproduceBench, a 25-task benchmark of research papers from top AI conferences to evaluate the performance of our agent. As compared against a general-purpose coding agent, Repo2Reproduce improves the overall claimed results match rate from 52% to 84%. Additionally, we also discuss detailed case studies on selected repositories from the benchmark. We release our codebase here Repo2Reproduce</p></div>
+</main>
+</body>
+</html>

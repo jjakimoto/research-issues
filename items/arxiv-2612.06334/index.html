@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured failure evidence and edit memory improve agent self-optimization · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.06334 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.06334/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Structured failure evidence and edit memory improve agent self-optimization</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.06334" target="_blank" rel="noopener">SWO: Structured Workflow Optimization for Self-Improving AI Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yun-Yun Tsai et al. (Columbia University, Cresta AI)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.66/4</span><span>19-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.06334" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.06334" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/32" target="_blank" rel="noopener">GitHub Issue #32</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Give a self-improving meta-agent clustered failure evidence, editable-surface lists and edit history, not just raw trajectories and a score.</li><li>Unstructured self-optimization can regress: on VitaBench Delivery the baseline cut Pass1 from 16.7 to 11.0, while SWO gained 6.0.</li><li>Check each automated repair on held-out tasks: one rule lowered held-out MODIFY performance from 0.571 to 0.429 before it was reverted.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Evaluator failures are grouped into clusters by normalized identifier, and the meta-agent then hypothesizes a root cause for each cluster.</li><li>Each repair targets one of four editable surfaces: scaffold, prompt, tool interface or custom code, so edits stay localized.</li><li>An append-only ledger, an evaluation design report and a revision log record every intervention and its measured outcome across iterations.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>DSPy, MIPRO and OPRO tune instructions and demonstrations; SWO also lets the optimizer edit scaffolding, tool interfaces and executable code.</li><li>AFlow and A2Flow search workflows whose variables or operators are specified in advance; SWO has diagnosis choose the intervention surface.</li><li>HarnessFix, DoVer, FAMA and AgentDebug localize and repair failures; SWO adds a persistent record of interventions already tried and validated.</li></ul><p class="cmp">Compared with: DSPy, MIPRO, OPRO, GEPA, AFlow, A2Flow, HarnessFix, DoVer, FAMA, AgentDebug</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On Telecom with GPT-5.4 Nano, SWO lifted Pass1 from 31.0 to 52.0 (+21.0) against +4.6 for the no-SWO baseline.</li><li>On VitaBench OTA with GPT-5.4 Nano, SWO used 524.7M optimization tokens versus 892.7M and gained 6.7 Pass1 against 4.7.</li><li>With Kimi K2.6 on Retail, the no-SWO baseline lowered Pass3 by 0.9 while SWO raised it by 5.3.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="900" alt="Figure 1: SWO loop: structured failure diagnosis, editable-surface search and repair, and cross-iteration memory carrying evaluation reports, revision logs and optimization history between iterations." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>SWO loop: structured failure diagnosis, editable-surface search and repair, and cross-iteration memory carrying evaluation reports, revision logs and optimization history between iterations.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06334" target="_blank" rel="noopener">arXiv 2612.06334, HTML figure agent-flow-optimization-v8.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1224" height="901" alt="Figure 2: Component ablation on tau2-bench Airline and Telecom with GPT-5.4 Nano: full SWO scores highest, and dropping failure analysis hurts most." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Component ablation on tau2-bench Airline and Telecom with GPT-5.4 Nano: full SWO scores highest, and dropping failure analysis hurts most.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06334" target="_blank" rel="noopener">arXiv 2612.06334, HTML figure component-analysis-airline.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1448" height="1086" alt="Figure 3: Optimization trajectories of full SWO and no-SWO on tau2-bench Airline; SWO switches to a routed architecture and ends higher after five iterations." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Optimization trajectories of full SWO and no-SWO on tau2-bench Airline; SWO switches to a routed architecture and ends higher after five iterations.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06334" target="_blank" rel="noopener">arXiv 2612.06334, HTML figure trajectory.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Improving a deployed agent means running an evaluation suite, reading failed trajectories, finding the root cause and editing the right component, which is slow by hand. A meta-agent doing this from a score and raw trajectories misattributes failures, over-edits prompts and repeats earlier fixes.</p>
+    <h3>Method</h3>
+    <ul><li>Map each benchmark&#39;s native failure categories onto three shared types: Action, State and Trajectory.</li><li>Cluster failures by normalized evaluator explanation, so the meta-agent does not infer the clustering from raw trajectories.</li><li>Have the meta-agent hypothesize a root cause per cluster, select a target surface and generate a localized repair.</li><li>Condition every repair on an optimization history made of a ledger, an evaluation design report and a revision log.</li><li>Stop when the budget runs out, no actionable failure remains, or Pass1 stalls for two consecutive iterations.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Telecom, GPT-5.4 Nano: Pass1 31.0 to 52.0 with SWO versus 31.0 to 35.6 without.</li><li>Retail, GPT-5.4 Nano: Pass1 43.6 to 59.4 with SWO versus 43.6 to 49.5 without.</li><li>VitaBench Delivery, GPT-5.4 Nano: baseline Pass1 fell from 16.7 to 11.0 while SWO reached 22.7.</li><li>Airline held-out test: trained on 30 tasks, held-out Pass1 rose from 0.283 to 0.383 on 20 unseen tasks.</li><li>Ablation: removing failure analysis caused the largest drop; removing history or surface guidance also lowered Pass1.</li></ul>
+    <div class="tbl"><table><caption>tau-bench Pass1 before and after optimization, GPT-5.4 Nano</caption><thead><tr><th>Domain</th><th>w/o SWO</th><th>w/ SWO</th></tr></thead><tbody><tr><td>Airline</td><td>50.0 to 51.2</td><td>50.0 to 54.0</td></tr><tr><td>Retail</td><td>43.6 to 49.5</td><td>43.6 to 59.4</td></tr><tr><td>Telecom</td><td>31.0 to 35.6</td><td>31.0 to 52.0</td></tr><tr><td>Banking-Knowledge</td><td>2.7 to 3.4</td><td>2.7 to 4.2</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Only two subject models (GPT-5.4 Nano, Kimi K2.6) and one meta-optimizer family were tested, and absolute Banking-Knowledge success stays low.</li><li>Localized repairs can hurt unseen cases; the generalization check used just 20 held-out tasks on a single Airline setup.</li><li>Most interventions landed on policy, prompt and routing surfaces, so the benefit of tool and code edits is barely tested.</li></ul>
+    <h3>Try this</h3>
+    <p>Run your agent&#39;s evaluator output through a failure-clustering step and keep a per-iteration ledger of edits and score changes before letting a meta-agent propose the next fix.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">SWO is a framework that lets an LLM meta-agent improve an agent workflow using structured context instead of raw trajectories and a score. It clusters evaluator failures into Action, State and Trajectory types, limits each repair to one of four editable surfaces, and keeps a ledger of past interventions. Tested on the tau-bench family and VitaBench with GPT-5.4 Nano and Kimi K2.6 as subject agents, it beat an unstructured meta-agent baseline on Pass1 in every reported setting. The biggest gain was on Telecom, where Pass1 went from 31.0 to 52.0 against 35.6 for the baseline. A held-out test showed that some localized repairs still regress on unseen tasks.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Reliable deployment of AI agents still requires substantial human effort to inspect failures, identify root causes, modify the appropriate workflow component, and repeatedly re-evaluate the system. This challenge becomes more severe as agent workflows grow more complex and failures can arise from prompts, tools, routing logic, workflow structure, or code. We introduce Structured Workflow Optimization (SWO), an evaluation-driven framework for iterative agent self-improvement. SWO provides the meta-optimizer with three forms of structured context: (1) structured failure evidence, (2) an explicit editable-surface representation over prompts, tools, workflow scaffolding, and executable code, and (3) cross-iteration optimization memory that records previous interventions and outcomes. This structure helps the optimizer diagnose failures, select appropriate intervention surfaces, and avoid redundant or regressive updates. Across the tau-bench benchmark family and VitaBench, SWO consistently improves task success and outperforms unconstrained native-agent self-optimization. SWO achieves up to a 21.0-point Pass^1 improvement on the tau-bench benchmark family and a 6.7-point improvement on VitaBench, while reducing optimization-token usage by approximately 17.4% and 27.3%, respectively. These results suggest that reliable agent self-improvement depends not only on stronger optimization models, but also on structuring the evidence, intervention space, and optimization history available to the optimizer.</p></div>
+</main>
+</body>
+</html>

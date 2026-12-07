@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit protocol shows agent harness settings hide behaviour · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.06911 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.06911/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Audit protocol shows agent harness settings hide behaviour</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.06911" target="_blank" rel="noopener">What Are We Actually Measuring? A Harness Sensitivity Audit (HSA) for Agent Benchmarks</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Rohith Nama et al. (Amazon)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.78/4</span><span>24-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.06911" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.06911v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/31" target="_blank" rel="noopener">GitHub Issue #31</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Report each benchmark success with its harness and evidence, because one success rate hides how the agent behaved.</li><li>Make your harness flag empty tool results as failures; agents re-query far more after an explicit error than a silent blank.</li><li>Match the fix to the fault: retry transient failures, and use a fallback or typed error for persistent ones.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>HSA changes one harness setting at a time, drawn from 19 changes in seven categories, and reads four behaviours beside the TSR.</li><li>Each change gets a per-model verdict: effect beyond rerun noise, equivalent within ±3pp, or inconclusive.</li><li>It runs on SOP-Bench&#39;s 1,938 deterministic-lookup tasks, so each success is checked against what the agent saw.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Whole-harness swaps on coding tasks move the TSR but cannot say which setting drives it; HSA isolates single settings.</li><li>Kraishan injects single tool faults; HSA spans seven categories of single-setting changes, judged against unchanged reruns.</li><li>Sethi et al. contrast errors with empty results and test a prompt fix; HSA also scores successes on what the agent saw.</li></ul><p class="cmp">Compared with: Zhang et al. (2026b), Li et al. (2026a), Kraishan (2026), Sethi et al. (2026)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Thirty look-alike tools after the real ones cost three of six battery models 5.8–9.1pp beyond their bands; Claude models keep their TSR.</li><li>Agents fill a required field they cannot know in 94–100% of runs, but only 10–14% when an UNKNOWN option exists.</li><li>A short re-query rule recovers 57–70% of TSR lost to transient blanks, though not clearly beyond noise for Qwen3 32B.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="1308" alt="Figure 1: Per-model task success rate and behaviour under three harness changes: 30 look-alike tools added, an unknowable required field, and a silent empty tool result, each against its comparison run." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Per-model task success rate and behaviour under three harness changes: 30 look-alike tools added, an unknowable required field, and a silent empty tool result, each against its comparison run.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06911" target="_blank" rel="noopener">arXiv 2612.06911, HTML figure fig1.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="910" alt="Figure 3: Every model re-queries far more after an explicit error than after a silent blank. Change in next-turn re-query rate versus the unchanged run, with 95% confidence intervals." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Every model re-queries far more after an explicit error than after a silent blank. Change in next-turn re-query rate versus the unchanged run, with 95% confidence intervals.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06911" target="_blank" rel="noopener">arXiv 2612.06911, HTML figure fig2.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="364" height="282" alt="Figure 4: Share of lost TSR won back by hidden retry, typed error and oracle fallback, for transient blanks, persistent blanks and persistent errors, across four models." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Share of lost TSR won back by hidden retry, typed error and oracle fallback, for transient blanks, persistent blanks and persistent errors, across four models.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.06911" target="_blank" rel="noopener">arXiv 2612.06911, HTML figure fig3.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A task success rate measures a model and its harness together, and the harness a team ships often differs from the benchmark&#39;s. The TSR also says nothing about whether a success rests on data the agent actually saw.</p>
+    <h3>Method</h3>
+    <ul><li>Rerun the unchanged harness to get a noise band, then change one setting at a time from a battery of 19 changes.</li><li>Pair each faulted call with a clean twin run, and fork stored runs at exact decision points.</li><li>Read route, grounding, verification and recovery from logs; score each run against the answer the agent&#39;s observed results imply.</li><li>Test each cell with a paired permutation test, Benjamini-Hochberg correction and equivalence tests within ±3pp.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Thirty look-alike tools listed after the real ones cost DeepSeek V3.2, GPT-oss 120B and Qwen3 32B 5.8–9.1pp beyond their bands.</li><li>Shuffled in among the real tools, the same look-alikes cost Qwen3 32B 24.3pp and GPT-oss 120B 16.9pp.</li><li>Agents fill a field they cannot know in 94–100% of runs; an UNKNOWN option cuts this to 10–14%.</li><li>After an explicit error, all ten models re-query 17–73pp more than after a silent blank.</li><li>A short re-query rule recovers 57–70% of TSR lost to transient blanks; harness changes reorder only models that are nearly tied.</li></ul>
+    <h3>Limitations</h3>
+    <ul><li>Whole-record blanks hit about 37% of calls, far above the 1.0% all-blank rate in unperturbed SOP-Bench calls.</li><li>The always-correct fallback is an upper bound, and behaviour coders were validated against other LLMs, not human annotators.</li><li>Prompt fixes were tested on only three core models, and faults touch only read-only lookups.</li></ul>
+    <h3>Try this</h3>
+    <p>Rerun your agent&#39;s benchmark with one added line that tells it to re-query empty or null tool results, and compare TSR against an unchanged rerun.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The paper proposes the Harness Sensitivity Audit (HSA), which changes one agent-harness setting at a time and reads route, grounding, verification and recovery next to task success rate. On SOP-Bench with 11 models, thirty look-alike tools cost some models up to 9pp, and agents fill fields they cannot know in 94-100% of runs. Models re-query far more after an explicit error than after a silent empty result. A short re-query rule recovers 57-70% of success lost to transient empty results. Effects differ by model and benchmark, so each deployment needs its own audit.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agents are judged by one task success rate (TSR) under one harness, the scaffold that sits around a model in an agent. Harnesses differ across deployments, and some choices decide whether answers rest on observed data and whether failed calls are retried. We propose the Harness Sensitivity Audit (HSA), a reusable protocol that changes one harness setting at a time (19 changes in seven categories) and reads the TSR alongside four behaviours: the tools the agent calls (route), whether its values come from data it saw (grounding), whether it re-checks failures (verification) and whether it gets missing data back (recovery). A change counts only if it moves the TSR beyond reruns of the unchanged harness. We run HSA on SOP-Bench across 11 models from five families and find that effect sizes differ by model. Listed after the real tools, thirty look-alike tools lower the TSR by up to 9pp (24pp when shuffled in), yet one model calls them in 40% of runs without TSR loss. Agents fill fields they cannot know in 94-100% of runs. Agents say an empty tool result lacks data yet answer; an explicit error makes every model on SOP-Bench re-query more often. A short re-query rule recovers 57-70% of success lost to transient empty results, beyond noise in two of three models; an abstain option cuts confident wrong answers when results stay empty, at a clean-run cost. On four more benchmarks and $\tau^2$-bench, effects depend on task and model. HSA-powered benchmarking exposes aspects of agent reliability that final-answer accuracy alone cannot capture.</p></div>
+</main>
+</body>
+</html>

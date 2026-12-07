@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding agents reuse their own verified repairs as lessons · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.07455 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.07455/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-07</div>
+  <h1>Coding agents reuse their own verified repairs as lessons</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.07455" target="_blank" rel="noopener">Verified Experience and Shared Skills for Safe, Speedy, Self-Evolving Coding Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Guangyuan Wang et al. (Mila, McGill, CMU, Columbia and others)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.26/4</span><span>57-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.07455" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.07455" target="_blank" rel="noopener">PDF</a><a href="https://github.com/sai-foundation/s-code" target="_blank" rel="noopener">Code</a><a href="https://al2wang.github.io/s-code/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/38" target="_blank" rel="noopener">GitHub Issue #38</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Log lessons only when the agent&#39;s own check fails then passes after an edit; no judge, label or gold patch is needed.</li><li>Expect gains where tasks recur: Experiences beat no memory by 10.6 and 12.0 points at two call budgets.</li><li>Expect little transfer: the gain over a summary memory falls from 8.3 points on near targets to 0.7 below on broad.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A repair, where a check fails then passes after an edit, yields a candidate Experience: a short lesson plus applicability statement.</li><li>Candidates stay quarantined until the owner approves; approved ones return as untrusted advisory context to the same actor and workspace.</li><li>An owner can publish a sanitized Skill, which reaches other agents only after two evaluators other than the publisher file qualifying receipts.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike ExpeL, ReasoningBank and SWE-Exp, which label trajectories by success signal, judge or ground truth, it uses the agent&#39;s own check.</li><li>SkillGen activates a skill after paired runs on its own construction data; S-Code requires receipts from two evaluators other than the publisher.</li><li>Voyager admits a skill once a critic confirms success; S-Code also scopes, encrypts and quarantines each lesson until approved.</li></ul><p class="cmp">Compared with: ExpeL, ReasoningBank, SWE-Exp, SkillGen, Voyager</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Experiences solved 116 of 216 task-store pairs at 24 calls, versus 93 for no memory and 106 for a summary memory.</li><li>Memory used 29.2 model calls per solved target at 24 calls, versus 37.8 for no memory and 32.2 for a summary memory.</li><li>Over a summary memory the gain was 6.9 points at 48 calls, which per-budget tests cannot separate from zero.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="871" alt="Figure 1: Private learning and controlled sharing: a failing-then-passing check yields a candidate Experience, approval admits it, and publication needs two independent evaluators." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Private learning and controlled sharing: a failing-then-passing check yields a candidate Experience, approval admits it, and publication needs two independent evaluators.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07455" target="_blank" rel="noopener">arXiv 2612.07455, HTML figure fig_lifecycle.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="364" alt="Figure 3: Same-agent reuse on the recurring suites: success of Base, Simple Memory and Memory, paired wins and losses, and net gains per frozen store." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Same-agent reuse on the recurring suites: success of Base, Simple Memory and Memory, paired wins and losses, and net gains per frozen store.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07455" target="_blank" rel="noopener">arXiv 2612.07455, HTML figure fig_recurring_transfer.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="682" alt="Figure 7: Frozen transfer: effects by benchmark and store, and gain at each transfer distance, which falls from near to broad targets." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 7 from the paper</span><span class="kind">result</span>Frozen transfer: effects by benchmark and store, and gain at each transfer distance, which falls from near to broad targets.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.07455" target="_blank" rel="noopener">arXiv 2612.07455, HTML figure fig_transfer_extent.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding agents meet similar failures across sessions, but a new session starts without what earlier ones learned. Trajectories also carry private and untrusted material, so a harness must decide which evidence becomes a lesson, who approves it and when it may reach other people.</p>
+    <h3>Method</h3>
+    <ul><li>Acquisition: when a turn&#39;s last check passes after an edit that followed its latest failure, one tool-free model call distills the bounded evidence into a lesson.</li><li>Evidence matching secret patterns produces no candidate; lessons are encrypted, scoped to actor and workspace, and expire after 90 days.</li><li>Promotion is manual by default; evaluated and automatic policies require an eligible held-out evaluation with a clean poisoning probe.</li><li>Retrieved lessons arrive as derived-untrusted context, so a stored instruction cannot change permissions.</li><li>Shared Skills pass a sanitizer, then a registry gate that needs two authoritative evaluators other than the publisher.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Over no memory, Experiences gained +10.6 pp at 24 calls and +12.0 pp at 48 calls, both significant after Holm correction.</li><li>Over a summary memory of the same source runs, gains were +4.6 and +6.9 pp (p=0.20 and 0.095), positive in all four suite-budget combinations.</li><li>A rerun-reminder source prompt raised approved Experiences from 37 to 66 of 144 sources.</li><li>Gain over the summary memory was +8.3 pp on near targets, +2.8 on adjacent and -0.7 on broad targets.</li><li>Verification admitted two of three Skills; on 72 consumer tasks, Skills solved 47 versus 43 for a summary and 41 for Base (p=0.52).</li></ul>
+    <div class="tbl"><table><caption>Target passes on the recurring suites (216 task-store pairs per budget)</caption><thead><tr><th>Setting</th><th>24 calls</th><th>48 calls</th></tr></thead><tbody><tr><td>Base</td><td>93/216</td><td>128/216</td></tr><tr><td>Simple Memory</td><td>106/216</td><td>139/216</td></tr><tr><td>Memory (Experiences)</td><td>116/216</td><td>154/216</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Value depends on nearness to the source: no measurable gain in a new environment, and two of nine benchmarks favored the summary memory.</li><li>All results use one model and one provider route; recurring suites were built for this study and benchmarks were sampled under adapted protocols.</li><li>Stores hold 2 to 10 owner-reviewed Experiences, and ablation, retrieval and accumulation success differences are smaller than the samples can resolve.</li></ul>
+    <h3>Try this</h3>
+    <p>Run the harness in observe mode on a recurring task set, review the candidate lessons by hand, then compare approved ones against a plain summary memory of the same runs.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">S-Code&#39;s self-evolution layer turns an agent&#39;s own failing-then-passing checks into short lessons called Experiences, with model weights and agent code fixed. Owners approve lessons before reuse, and shared Skills are verified only after two evaluators other than the publisher report qualifying results. On recurring coding and terminal tasks, Experiences raised success over no memory by 10.6 and 12.0 points at 24 and 48 calls, and beat a summary memory of the same source runs by 4.6 and 6.9 points, short of significance. Gains faded from near to broad targets. The registry verified two of three Skills.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Coding agents often meet similar failures across sessions, yet a new session usually starts without what earlier sessions learned. We present the self-evolution layer of S-Code, an open-source coding harness that turns an agent&#39;s verified repairs into short reusable lessons, called Experiences, while model weights and agent code stay fixed. The harness distills a candidate Experience when a failing check passes after an edit and admits it to later sessions only after approval; a published Skill reaches other agents once two evaluators other than its publisher report qualifying results. On recurring coding and terminal tasks, Experiences raised success over no memory by 10.6 and 12.0 percentage points at two call budgets, both significant after Holm correction, and used 22 to 23% fewer model calls per solved task. Their success also exceeded that of a summary memory built from the same source runs in every suite and at both budgets. Gains were largest on targets that share the source procedure and smaller on adapted subsets of nine public benchmarks. A coding agent&#39;s verified repairs can thus become lessons that it and its team reuse under explicit control. Project page: https://al2wang.github.io/s-code/</p></div>
+</main>
+</body>
+</html>
