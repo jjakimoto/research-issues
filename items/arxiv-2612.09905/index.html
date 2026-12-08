@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role-based persistent world makes AI research agents swappable and auditable · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.09905 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.09905/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-08</div>
+  <h1>Role-based persistent world makes AI research agents swappable and auditable</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.09905" target="_blank" rel="noopener">ResearchWorld: Evaluating and Improving AI Research Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jieke Wu et al. (KAUST)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-08</span><span>relevance 3.75/4</span><span>203-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.09905" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.09905" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/48" target="_blank" rel="noopener">GitHub Issue #48</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Treat PDF-only review as unreliable for research agents: Claude Code scored 6.92 against ResearchWorld&#39;s 6.77, yet code auditing reversed the ranking.</li><li>Persisting state in roles lets you swap one coding agent mid-project and measure its local and downstream effect.</li><li>Expect the validity gain to cost compute: ResearchWorld used 139.7M tokens per run versus 42.6M for Claude Code.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A persistent world holds artifacts and a ledger, and roles own state under fixed contracts.</li><li>Workers are coding agents with skill packages, rebound to a role from a checkpoint without restarting the project.</li><li>An optimizer distills inspectable Markdown skills from role benchmarks or recorded trajectories, without weight updates.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>AI Scientist-v3 and EvoScientist tie state transitions to a prescribed workflow; ResearchWorld binds persistent state to roles instead.</li><li>Claude Code as one continuous session lacks modular boundaries; ResearchWorld separates roles so individual agents can be evaluated.</li></ul><p class="cmp">Compared with: AI Scientist-v3, EvoScientist, Claude Code</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Under code auditing ResearchWorld beats Claude Code on 9 of 10 tasks, with one tie.</li><li>On the Stanford reviewer it scores 6.77 (1.08x source papers), above EvoScientist 6.45 and AI Scientist-v3 5.48.</li><li>It uses 139.7M tokens per run, versus 42.6M for Claude Code.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="667" height="453" alt="Figure 2: Eight persistent roles own state; a worker leases events under a contract; checkpoint branching swaps workers for evaluation; an optimizer revises a worker&#39;s skill package." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Eight persistent roles own state; a worker leases events under a contract; checkpoint branching swaps workers for evaluation; an optimizer revises a worker&#39;s skill package.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.09905" target="_blank" rel="noopener">arXiv PDF, page 3</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1374" height="406" alt="Figure 3: Per-task Stanford scores, code-audited verdicts against Claude Code, and tokens versus review score across the 10 tasks." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Per-task Stanford scores, code-audited verdicts against Claude Code, and tokens versus review score across the 10 tasks.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.09905" target="_blank" rel="noopener">arXiv PDF, page 5</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Automated research systems use fixed stage pipelines or single trajectories judged only on the final paper. Testing one changed component needs a full rerun and gives no credit assignment to individual roles.</p>
+    <h3>Method</h3>
+    <ul><li>Eight roles (idea, idea review, story, experiment, figure and table, paper, internal review, venue) own state across 15 collaboration edges.</li><li>Each worker is a coding agent plus role skill packages; an event queue and append-only ledger log every invocation.</li><li>Branching from a shared checkpoint with a swapped worker yields paired packages, scored by a local role judge and a downstream package judge.</li><li>An Opus 5.5 optimizer writes Markdown skills from single-role benchmarks or from recorded world trajectories and redeploys them.</li><li>Ten tasks come from withheld NeurIPS 2026 papers behind a proxy shield that blocks source-paper retrieval.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Code audit: ResearchWorld beats Claude Code on 9 of 10 tasks with one tie.</li><li>Stanford reviewer: 6.77 for ResearchWorld, 6.92 for Claude Code, 6.45 for EvoScientist, 5.48 for AI Scientist-v3.</li><li>Token use per run: 139.7M for ResearchWorld versus 42.6M for Claude Code, 22.2M for EvoScientist and 38.9M for AI Scientist-v3.</li><li>Equipped with benchmark-distilled skills in four roles, it reaches 7-1-2 win-tie-loss against default ResearchWorld across the 10 tasks.</li></ul>
+    <div class="tbl"><table><caption>End-to-end performance and effort across 10 tasks</caption><thead><tr><th>Method</th><th>Code audit W-T-L vs Claude Code</th><th>Solved</th><th>Stanford score</th><th>Tokens per run (M)</th></tr></thead><tbody><tr><td>ResearchWorld</td><td>9-1-0</td><td>10/10</td><td class="num">6.77</td><td class="num">139.7</td></tr><tr><td>Claude Code</td><td>ref.</td><td>10/10</td><td class="num">6.92</td><td class="num">42.6</td></tr><tr><td>EvoScientist</td><td>1-1-8</td><td>10/10</td><td class="num">6.45</td><td class="num">22.2</td></tr><tr><td>AI Scientist-v3</td><td>0-0-10</td><td>8/10</td><td class="num">5.48</td><td class="num">38.9</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Quality is judged by an automated reviewer and an auditing judge, not human experts.</li><li>Token spend is high and the authors say substantial room for reduction remains.</li><li>All 10 tasks are CPU machine-learning and statistics questions; GPU training and lab work are untested.</li></ul>
+    <h3>Try this</h3>
+    <p>Check your own research agent&#39;s output with a code-and-result-file audit instead of PDF review alone, and rerun only the role you change from a saved checkpoint.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">ResearchWorld splits an automated research project into a persistent world, eight state-owning roles and replaceable coding-agent workers. Checkpoints let a worker be swapped mid-project, so local role quality and downstream paper impact can be measured separately. An optimizer also distills Markdown skill packages from role benchmarks or recorded trajectories. On 10 contamination-shielded NeurIPS 2026 tasks it beats Claude Code on 9 under code auditing and scores 6.77 on the Stanford Agentic Reviewer. It spends 139.7M tokens per run, against 42.6M for Claude Code.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Autonomous research systems such as AI Scientist-v3 and EvoScientist, alongside general-purpose coding agents, now carry open scientific questions from literature review to finished manuscripts. Yet existing systems lock agents into fixed stage pipelines or single trajectories judged only on final papers. Modifying one component therefore requires a costly full rerun and obscures credit assignment. We introduce ResearchWorld, an environment that separates a persistent project world and state-owning roles from replaceable coding-agent workers. Checkpointed contracts, artifacts, and invocation receipts let workers be swapped mid-project to measure both local role and downstream paper impact. An optimizer also distills role skill packages from role benchmarks or world trajectories and redeploys them in place. Across 10 contamination-shielded NeurIPS 2026 tasks, ResearchWorld defeats Claude Code on 9 tasks (1 tie) under a code-and-trajectory auditing judge. On the Stanford Agentic Reviewer scale, ResearchWorld averages 1.08 times the source papers&#39; scores (6.77) and outperforms EvoScientist (6.45) and AI Scientist-v3 (5.48). Distilled skills raise quality further.</p></div>
+</main>
+</body>
+</html>

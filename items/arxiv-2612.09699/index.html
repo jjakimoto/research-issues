@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy-from-source decoding makes whole-file code edits cheap · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.09699 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.09699/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-08</div>
+  <h1>Copy-from-source decoding makes whole-file code edits cheap</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.09699" target="_blank" rel="noopener">Splice Editor: Co-Designing Inference and Training for Agents That Write Code in Edits</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Sachit Kuhar</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-08</span><span>relevance 3.64/4</span><span>31-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.09699" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.09699v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/52" target="_blank" rel="noopener">GitHub Issue #52</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Let the source file be the draft: off-the-shelf editors decode 2.4× to 3.9× faster with token-identical outputs.</li><li>Splice Training as a whole, GRPO with an edit-aware reward, lifted held-out pass@1 from 28.7 to 38.0 at temperature 1.</li><li>A small trained editor behind an agent’s edit tool kept resolves near 83 and cut the 79.4-minute run to 11.8 minutes.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>The Splice Decoder drafts from the source file, verifying long runs per pass and decoding token by token only at edits.</li><li>Splice Training fine-tunes on reference edits, then runs GRPO on the decoder’s own rewrites with a reward charging for unrequested hunks.</li><li>An edit tool lets a planner agent delegate edit(file, instruction) to the trained editor, which rewrites the whole file through the decoder.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike n-gram lookup and PLD+, which match anywhere in the text, the decoder re-aligns only at or after its cursor.</li><li>Unlike aggressive decoding, which is greedy-only, it preserves the sampling distribution and shares one first pass across an RL group.</li><li>Unlike NextCoder, SWE-RL and PRepair, which train for a given decoder, Splice Training trains on that decoder’s own rollouts.</li></ul><p class="cmp">Compared with: n-gram lookup, PLD+, aggressive decoding, NextCoder, SWE-RL, PRepair, SWE-Edit</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>In vLLM, rollouts run 4.4× faster than standard decoding, and single requests 19.2× faster on repetitive files.</li><li>Greedy held-out accuracy rises from 16.0% (untrained) to 38.3% (SFT start) and 41.3% with Splice Training; matched SFT reaches 42.4%.</li><li>When sampling, the trained editor commits 30.3 tokens per pass against 19.2 for its SFT start (1.58×).</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="720" alt="Figure 2: The Splice Decoder verifies long source runs in one pass, decodes one token per pass around each edit, and re-aligns its cursor once the output rejoins the source." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>The Splice Decoder verifies long source runs in one pass, decodes one token per pass around each edit, and re-aligns its cursor once the output rejoins the source.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.09699" target="_blank" rel="noopener">arXiv 2612.09699, HTML figure fig_hero_logging.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="818" alt="Figure 4: Median speedup over standard decoding by share of the file the edit changes: the smaller the edit, the larger the speedup, up to the copy limit." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Median speedup over standard decoding by share of the file the edit changes: the smaller the edit, the larger the speedup, up to the copy limit.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.09699" target="_blank" rel="noopener">arXiv 2612.09699, HTML figure chart_share.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="754" alt="Figure 5: Share of held-out edits still unfinished after a given number of sequential forward passes: Splice Training produces far fewer runaway outputs hitting the length limit." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Share of held-out edits still unfinished after a given number of sequential forward passes: Splice Training produces far fewer runaway outputs hitting the length limit.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.09699" target="_blank" rel="noopener">arXiv 2612.09699, HTML figure chart_decodetail_splice.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A coding agent’s edit must change what was asked and reproduce the rest of the file exactly. Targeted search-and-replace edits break on whitespace mismatches, while whole-file rewrites are robust but pay one sequential forward pass per unchanged token.</p>
+    <h3>Method</h3>
+    <ul><li>The decoder keeps a cursor in the source, verifies a long run of source tokens per forward pass, and decodes one token per pass only where the model disagrees.</li><li>After an edit it re-aligns when the last k0 generated tokens reappear in the source at or after the cursor; a floor lets a wrong jump be undone.</li><li>Speculative-sampling acceptance preserves the output distribution, so the same decoder serves requests and RL rollouts, with one shared prefill over the source per prompt group.</li><li>Training starts from Qwen2.5-Coder-1.5B-Instruct: SFT on whole-file commit edits, then GRPO with an AST-equality reward that charges for hunks away from the reference.</li><li>The trained editor sits behind an edit tool; a planner agent delegates file edits and gets the diff back.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Off-the-shelf editors decode 2.4× to 3.9× faster with token-identical outputs in all 1,260 runs.</li><li>Speedup falls from a median 8.8× when an edit changes under 5% of the file to 1.3× above 60%.</li><li>Splice Training raises held-out pass@1 from 28.7 to 38.0 at temperature 1, versus 32.8 for matched SFT.</li><li>Runaway outputs reaching the length limit: 5 for Splice Training against 21 for its SFT start and 25 for matched SFT.</li><li>Behind the agent, the Splice Editor resolves 83 tasks (83 when the planner edits alone) with the shortest run, 11.8 minutes against 79.4 for the untrained model.</li></ul>
+    <div class="tbl"><table><caption>Planner agent on a 100-task SWE-bench Verified subset, by editor behind the edit tool</caption><thead><tr><th>Editor</th><th>Resolved</th><th>Assigned</th><th>Merged (%)</th><th>Run (min)</th><th>Longest edit (s)</th></tr></thead><tbody><tr><td>None (native tools)</td><td class="num">83</td><td class="num">0</td><td>n/a</td><td class="num">33.4</td><td>n/a</td></tr><tr><td>Untrained model</td><td class="num">79</td><td class="num">97</td><td>72 (partial log)</td><td class="num">79.4</td><td>414 (partial log)</td></tr><tr><td>SFT start</td><td class="num">80</td><td class="num">106</td><td class="num">69</td><td class="num">25.0</td><td class="num">133</td></tr><tr><td>Matched SFT</td><td class="num">78</td><td class="num">107</td><td class="num">74</td><td class="num">14.0</td><td class="num">58</td></tr><tr><td>Splice Editor</td><td class="num">83</td><td class="num">111</td><td class="num">76</td><td class="num">11.8</td><td class="num">32</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Speedup depends on the edit: it shrinks to 1.3× when an edit changes over 60% of the file, and varies by file type.</li><li>Under greedy decoding matched SFT scores 42.4% against 41.3% for Splice Training; the RL lead is on outside benchmarks and at higher temperature.</li><li>The agent test uses one planner and a 100-task subset of SWE-bench Verified, so resolve counts of 78 to 83 are not clearly different; training data is Python only.</li></ul>
+    <h3>Try this</h3>
+    <p>If you serve an edit-tuned model that rewrites whole files, add a source-cursor drafter in vLLM and check that greedy outputs stay token-identical before measuring speedup.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Splice Editor treats a code edit as two jobs, changing what was asked and reproducing the rest of the file, and hands the second job to the source file. Its decoder copies unchanged code many tokens per forward pass and decodes token by token only at edits, with the output distribution preserved. Training then runs GRPO on the decoder’s own rewrites with a reward that charges for unrequested changes. Off-the-shelf editors decode 2.4× to 3.9× faster with identical outputs, and RL rollouts run 4.4× faster. Behind an agent’s edit tool, a trained 1.5B editor keeps the resolve rate and finishes tasks 3.4× sooner than the untrained model.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Long-horizon coding agents spend much of a run writing files, and every edit is two jobs: change what was asked, and reproduce the rest of the file exactly. Targeted edits skip the second job but break when their search strings fail to match; a whole-file rewrite is robust but pays one sequential forward pass per reproduced token. We present Splice Editor, which gives the second job to the source file, at inference and in training. The Splice Decoder copies unchanged code many tokens per forward pass, writes token by token only where the model departs from the source, and resumes copying when the output rejoins it, without being told where the edits are; because it preserves the output distribution, it serves edit requests and generates RL rollouts alike. Splice Training teaches the editing task from reference edits, then trains the model on its own rewrites, generated by the decoder, with a reward that pays for the requested change and charges for any other change. The Splice Editor serves the trained model through the decoder as an agent’s edit tool. The Splice Decoder makes off-the-shelf editors up to 3.9× faster with the same outputs and generates RL rollouts 4.4× faster than standard decoding. Splice Training raises accuracy on held-out edits from 16% (untrained) to 41% and makes the editor cheaper to decode, with far fewer outputs that never finish. Behind an agent’s edit tool, the Splice Editor keeps the resolve rate on SWE-bench Verified, and the agent finishes its tasks 3.4× sooner than with the untrained model behind the same tool.</p></div>
+</main>
+</body>
+</html>

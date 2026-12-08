@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning GitHub repos into verifiable long-horizon coding training environments · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.03336 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.03336/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-08</div>
+  <h1>Turning GitHub repos into verifiable long-horizon coding training environments</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.03336" target="_blank" rel="noopener">ProgramGen: Scalable Environment Construction for Long-Horizon Coding Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>ProgramGen authors (arXiv)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-02</span><span>relevance 3.38/4</span><span>27-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.03336" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.03336" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/54" target="_blank" rel="noopener">GitHub Issue #54</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Mix forward and reverse trajectories: an equal mixture reached 47.9% on NL2Repo, versus 42.6% forward-only and 40.2% reverse-only.</li><li>Training only on from-scratch tasks lifted DeepSWE resolve rate from 41.6% to 60.2%, so such data can help general agent training.</li><li>Treat reverse-mode verifiers cautiously: they detect only 31.7% of injected faults overall, versus 58.6% for forward mode.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Forward mode hides the repository&#39;s own tests as the verifier and writes a specification of what those tests check.</li><li>Reverse mode keeps a reference executable in a separate container; the agent gets only a query client and writes its own.</li><li>A teacher agent&#39;s 2,585 trajectories from both modes fine-tune Qwen3.8-27B into ProgramGen-27B.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>DeNovoSWE rebuilds repositories from specifications only; ProgramGen adds a reverse mode with query-only reference access.</li><li>MindForge and ProgramGym cover reference-guided reproduction only; ProgramGen builds both kinds of task in one pipeline.</li><li>ProgramGym spends about 83M construction tokens per environment; ProgramGen needs 3.0M (forward) or 29M (reverse), rejected candidates included.</li></ul><p class="cmp">Compared with: DeNovoSWE, MindForge, ProgramGym</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>The fine-tuned model reaches 46.6% on NL2Repo and 61.0% on ProgramBench, gains of 7.3 and 13.0 points over the base model.</li><li>Transfer: Terminal-Bench 2.1 median rose from 60.7% to 70.8%, and SWE-bench Pro V2 Hard from 76.5% to 84.3%.</li><li>Just 500 reverse-mode trajectories lifted ProgramBench from 48.0% to 61.7%; 2,000 reached 63.1%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="628" alt="Figure 3: Overview of ProgramGen: from a repository snapshot each mode builds the task materials in three steps; forward keeps repository tests as hidden verifier, reverse generates tests from a query-only reference." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Overview of ProgramGen: from a repository snapshot each mode builds the task materials in three steps; forward keeps repository tests as hidden verifier, reverse generates tests from a query-only reference.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.03336" target="_blank" rel="noopener">arXiv 2612.03336, HTML figure programgen_modes.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="775" alt="Figure 1: Performance gain from SFT of Qwen3.8-27B on ProgramGen trajectories across reconstruction and SWE-related benchmarks." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Performance gain from SFT of Qwen3.8-27B on ProgramGen trajectories across reconstruction and SWE-related benchmarks.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.03336" target="_blank" rel="noopener">arXiv 2612.03336, HTML figure programgen_scores.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding agents are moving from issue-level fixes to long-horizon development, but verifiable from-scratch training environments are scarce. A repository supplies both the software to rebuild and evidence for grading, but turning it into a task needs clear goals, a runnable workspace and a hidden verifier that does not leak the source.</p>
+    <h3>Method</h3>
+    <ul><li>Build and pin each candidate repository before synthesis, so repositories that fail to build never reach the costly stage.</li><li>Forward mode keeps the repository tests as hidden verifier; agents draft the specification and a rule-based program checks it names every tested interface.</li><li>Reverse mode generates behavioral tests against a query-only reference and keeps only tests that pass two reference runs and reject eight dummy programs.</li><li>Every task is replayed offline in fresh containers with isolation checks; failed parts alone are repaired, not regenerated.</li><li>A teacher agent solves accepted tasks; audited trajectories are used for full-parameter SFT with loss masked on flagged turns.</li></ul>
+    <h3>Results</h3>
+    <ul><li>The production run processed 98,000 forward and 88,000 reverse repositories and accepted 6.0% and 9.2%; 6,122 environments are released.</li><li>Cost per accepted environment, rejected candidates included: 3.0M synthesis tokens forward and 29M reverse, versus about 83M for ProgramGym.</li><li>ProgramGen-27B: ProgramBench 48.0% to 61.0%, NL2Repo 39.3% to 46.6%, DeepSWE 41.6% to 60.2%.</li><li>Terminal-Bench 2.1 rose from 60.7% to 70.8% and SWE-bench Pro V2 Hard from 76.5% to 84.3%.</li><li>Loss masking cut flagged turns from 10.8 to 4.4 per 1,000 with benchmark scores within one point.</li></ul>
+    <div class="tbl"><table><caption>Qwen3.8-27B before and after ProgramGen fine-tuning (%)</caption><thead><tr><th>Model</th><th>ProgramBench Avg.</th><th>NL2Repo Pass</th><th>DeepSWE</th><th>Terminal-Bench 2.1</th><th>SWE-bench Pro V2 Hard</th></tr></thead><tbody><tr><td>Qwen3.8-27B</td><td class="num">48.0</td><td class="num">39.3</td><td class="num">41.6</td><td class="num">60.7</td><td class="num">76.5</td></tr><tr><td>ProgramGen-27B</td><td class="num">61.0</td><td class="num">46.6</td><td class="num">60.2</td><td class="num">70.8</td><td class="num">84.3</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Reverse-mode verifiers detect only 31.7% of injected faults overall and reach little code in large programs (median coverage 3% in the largest third).</li><li>Yield is low: only 6.0% of forward and 9.2% of reverse candidates become environments, mostly lost at the build stage.</li><li>Evidence is supervised fine-tuning of one base model with one teacher; no reinforcement learning results are reported.</li></ul>
+    <h3>Try this</h3>
+    <p>Download the released environments and fine-tune a small coding model on a balanced forward and reverse trajectory mix, then check NL2Repo and ProgramBench against the base.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">ProgramGen is a pipeline that converts real GitHub repositories into verifiable training environments for long-horizon coding agents. Forward mode has the agent rebuild a repository from a specification graded by hidden repository tests. Reverse mode has it reimplement a program by querying a reference executable, graded by generated tests. Fine-tuning Qwen3.8-27B on 2,585 teacher trajectories raised ProgramBench from 48.0% to 61.0% and DeepSWE from 41.6% to 60.2%. An equal mix of both modes beat either alone on NL2Repo.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Coding agents are moving from issue-level fixes to long-horizon development, but training environments with real-project complexity, clear goals, runnable workspaces, and reliable evaluation remain scarce. We introduce ProgramGen, a scalable and efficient pipeline that turns real repositories into such environments, where coding agents learn forward and reverse engineering. In forward mode, the agent implements a repository from a specification, and the repository tests grade the result. In reverse mode, the agent reimplements a reference program without seeing the source code, and tests generated by the proposed pipeline grade the result. ProgramGen constructs both modes in three steps: building the repository, generating the task, and validating the result. To keep the cost low, ProgramGen regenerates only the parts of a task that fail validation and uses rule-based programs to install dependencies, extract interfaces, and run the checks. Empirically, we show that with merely 2,585 trajectories, the mean pass rates of Qwen3.8-27B can be effectively boosted, i.e., 39.3% rightarrow 46.6% on NL2Repo and 48.0% rightarrow 61.0% on ProgramBench, respectively. The model also exhibits good generalization on SWE-related benchmarks, e.g., 41.6% rightarrow 60.2% on DeepSWE, 60.7% rightarrow 70.8% on Terminal-Bench 2.1, and 76.5% rightarrow 84.3% on SWE-bench Pro V2 Hard. We open source the tasks, trajectories, model, and code for community research.</p></div>
+</main>
+</body>
+</html>
