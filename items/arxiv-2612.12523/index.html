@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool-Prune trims agent tool schemas, halving cached session cost · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.12523 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.12523/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-09</div>
+  <h1>Tool-Prune trims agent tool schemas, halving cached session cost</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.12523" target="_blank" rel="noopener">Tool-Prune: Calibrated Schema Pruning, Sub-Millisecond Offline Quantized Retrieval, and Confidence-Gated Tool Routing for AI Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Hemanth HM (h3manth.com)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-09</span><span>relevance 3.53/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.12523" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.12523" target="_blank" rel="noopener">PDF</a><a href="https://github.com/hemanth/tool-prune" target="_blank" rel="noopener">Code</a><a href="https://hemanth.github.io/tool-prune/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/67" target="_blank" rel="noopener">GitHub Issue #67</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not prune the tool list per query inside prefix-cached agents; it raised cost from $0.041 to $0.101 per task.</li><li>For very large catalogs, prune before deferral: Top-5 cut warm-cache cost from $0.042 to $0.022 per task.</li><li>Pruning rescues small local models: Gemma 3 1B went from 15.2% to 68.4% accuracy with offline TurboQuant.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Tool-Prune is a JavaScript and Python library that normalizes MCP, Anthropic and OpenAI tool schemas and prunes them before the LLM call.</li><li>TurboQuant, the offline retriever, combines feature sketching, Hadamard rotation, 4-bit quantization and 1-bit residual sign correction, with no network calls.</li><li>Confidence-gated dispatch() skips the LLM entirely when top-tool confidence reaches 0.85, routing by tool name only.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike identifier-aware BM25, TurboQuant adds stemming, negation cues and typed literals such as URIs and dates, still fully offline.</li><li>Versus dense passage retrieval, it ships no weights; dense retrievers need 100+ MB checkpoints that hinder zero-install use.</li><li>ToolLLM shortlists APIs with a fine-tuned dense retriever; Tool-Prune adds a zero-dependency offline retriever plus on-device and cloud tiers.</li></ul><p class="cmp">Compared with: BM25, Dense passage retrieval, ToolLLM</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On the 443-tool BFCL pool, offline TurboQuant reaches 96.5%–97.5% Top-5 recall versus 93.5% for identifier-split BM25.</li><li>On Haiku 5.5, TurboQuant Top-5 cut tokens 87% to 270 per turn at 93.7% accuracy; all 60 tools gave 97.5%.</li><li>Jev Top-3 pruning lifted Gemma 3 1B to 87.3% accuracy (+72.1 pp), and direct dispatch reached 96.2%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="613" alt="Figure 1: Three-tier architecture: schemas are normalized, then routed to offline TurboQuant, on-device models or cloud Jev, followed by pruning or zero-turn direct dispatch." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Three-tier architecture: schemas are normalized, then routed to offline TurboQuant, on-device models or cloud Jev, followed by pruning or zero-turn direct dispatch.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12523" target="_blank" rel="noopener">arXiv 2612.12523, HTML figure fig1_tool_prune_architecture.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="613" alt="Figure 2: TurboQuant pipeline: Count-Sketch features, Hadamard rotation, parallel PolarQuant and QJL scoring, then calibration and drop-off selection." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>TurboQuant pipeline: Count-Sketch features, Hadamard rotation, parallel PolarQuant and QJL scoring, then calibration and drop-off selection.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12523" target="_blank" rel="noopener">arXiv 2612.12523, HTML figure fig2_turboquant_conformal_pipeline.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="570" alt="Figure 3: Live Claude Code trade-offs: upfront pruning breaks caching and raises cost, while deferred Jev Top-5 on 443 tools halves cost." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Live Claude Code trade-offs: upfront pruning breaks caching and raises cost, while deferred Jev Top-5 on 443 tools halves cost.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12523" target="_blank" rel="noopener">arXiv 2612.12523, HTML figure fig3_caching_and_scaling_tradeoffs.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Attaching hundreds of MCP or SDK tool schemas to an agent inflates prompts, confuses small local models, and either needs slow multi-turn tool discovery or heavy neural retrievers. Rewriting the tool list every turn can also break provider prefix caching.</p>
+    <h3>Method</h3>
+    <ul><li>normalizeTools() keeps the caller&#39;s raw tool objects and builds a short text descriptor per tool, so pruned arrays drop straight into llm.chat.</li><li>TurboQuant hashes schema-weighted stem, negation and literal features into a Count-Sketch, rotates with a Hadamard transform, and scores with 4-bit PolarQuant plus a 1-bit QJL residual.</li><li>Optional tiers are on-device WebGPU/WASM decision models and cloud TypeSafe Jev, which shortlists with TurboQuant Top-200 when a catalog exceeds 250 tools.</li><li>autoSelectCandidates() sizes the pruned set up to 5 tools from score drop-offs and returns an empty list on out-of-domain chat.</li><li>dispatch() calls a handler directly with zero LLM turns when confidence is at least 0.85.</li></ul>
+    <h3>Results</h3>
+    <ul><li>BFCL_v3_multiple, 200 queries: TurboQuant 99.0% local Top-1 versus 94.5% for BM25; two-stage Jev 99.5% local Top-1.</li><li>Pure JS search over 100 tools takes 0.106 ms; Rust SIMD takes 0.040 ms; BM25 takes 0.044 ms.</li><li>60-tool benchmark on Haiku 5.5: Jev Top-3 keeps 97.5% accuracy at -71% tokens; direct dispatch handles 93.7% of queries at 105 ms P50.</li><li>Live Claude Code, 443 tools: Jev Top-5 deferred scores 90% versus 88% for stock, at 64,186 versus 86,454 tokens per task.</li></ul>
+    <div class="tbl"><table><caption>Live Claude Code, 443 BFCL tools (Sonnet 5.5)</caption><thead><tr><th>Setup</th><th>Accuracy</th><th>Tok/Task</th><th>Cost/Task</th></tr></thead><tbody><tr><td>Stock Claude Code (ToolSearch deferral)</td><td class="num">88%</td><td class="num">86,454</td><td class="num">$0.042</td></tr><tr><td>All 443 schemas upfront</td><td class="num">86%</td><td class="num">247,963</td><td class="num">$0.037</td></tr><tr><td>Tool-Prune Jev Top-5, deferred</td><td class="num">90%</td><td class="num">64,186</td><td class="num">$0.022</td></tr><tr><td>Tool-Prune Jev Top-5, upfront</td><td class="num">89%</td><td class="num">80,695</td><td class="num">$0.108</td></tr><tr><td>Tool-Prune TurboQuant Top-5, upfront</td><td class="num">88%</td><td class="num">79,881</td><td class="num">$0.108</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Upfront per-query pruning breaks prefix caching, and on 60 tools with deferral pruning bought nothing; TurboQuant misses purely semantic paraphrases the LLM cannot recover.</li><li>Direct dispatch picks only the tool name, not arguments, so its latency and accuracy numbers flatter it against full agent turns.</li><li>Benchmarks measure single-call routing; near-duplicate tool names capped all 443-tool setups at 86%-90% with overlapping confidence intervals. Single author, library self-evaluation.</li></ul>
+    <h3>Try this</h3>
+    <p>Run Tool-Prune&#39;s offline TurboQuant on your own tool catalog and measure Top-5 recall against a BM25 baseline before wiring it into an agent.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Tool-Prune is an open-source JavaScript and Python library that prunes large tool catalogs before they reach an LLM agent. Its offline TurboQuant retriever reaches 96.5%–97.5% Top-5 recall on 443 BFCL tools, ahead of 93.5% for identifier-split BM25. On a 60-tool benchmark it cuts prompt tokens by 87% on Claude Haiku 5.5, and lifts Gemma 3 1B from 15.2% to 87.3% with the cloud Jev tier. In 1,610 live Claude Code sessions, upfront per-query pruning raised cost from $0.041 to $0.101 per task by breaking prompt caching. Deferred Jev Top-5 pruning on 443 schemas halved warm-cache cost from $0.042 to $0.022 per task.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Attaching large Model Context Protocol (MCP) or SDK tool catalogs (60-443+ schemas) directly to LLM agents inflates prompt length by up to 124k tokens per request, collapses tool selection accuracy on compact local models, and can break provider prefix caching when mutated per turn. We present Tool-Prune (v0.4.0), an open-source JavaScript and Python library for calibrated tool selection and schema pruning unifying three execution tiers: (1) TurboQuant, a zero-dependency offline 1024-dimensional retriever combining schema-weighted feature extraction, corpus-IDF Count-Sketch, Fast Walsh-Hadamard rotation, 4-bit symmetric PolarQuant, and 1024-bit branchless SWAR Quantized Johnson-Lindenstrauss (QJL) residual correction (0.040 ms in Rust SIMD, 0.106 ms in pure JS, 0.93-1.45 ms in pure Python on 100 tools); (2) pluggable on-device WebGPU/WASM decision models (webml-kit); and (3) cloud TypeSafe System One (Jev) with calibrated choice probabilities and two-stage TurboQuant Top-200 shortlisting. An uncertainty-aware drop-off filter dynamically sizes the candidate set (returning empty on out-of-domain chat), while confidence-gated dispatch bypasses the LLM when confidence clears tau = 0.85. Across all 200 single-target queries and 443 unique tools of Gorilla BFCL_v3_multiple, offline TurboQuant achieves 99.0% local Top-1, 99.0% 100-tool Top-5, and 96.5-97.5% 443-tool Top-5 recall (outperforming identifier-split BM25), while two-stage Jev reaches 99.5% / 100.0% / 99.5%. On a 60-tool, 79-query benchmark across seven LLMs, TurboQuant cuts prompt tokens by 87% on Claude Haiku 5.5, Jev Top-3 preserves 97.5% accuracy at -71% tokens, direct dispatch routes 93.7% of queries at 105 ms P50 with zero LLM turns, and pruning lifts local Gemma 3 1B from 15.2% to 96.2%. Across 1,610 live Claude Code sessions, deferred Jev Top-5 pruning on 443 schemas halves warm-cache cost (USD 0.042 to USD 0.022/task).</p></div>
+</main>
+</body>
+</html>

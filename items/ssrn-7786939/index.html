@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey and benchmark of agent harness optimizers · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7786939 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7786939/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-09</div>
+  <h1>Survey and benchmark of agent harness optimizers</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7786939" target="_blank" rel="noopener">Adaptive Search Control for LLM-Driven Optimization: A Survey and Empirical Comparison on Agent Harnesses</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zhan et al. (Columbia University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/survey</span><span>2026-12-08</span><span>relevance 3.74/4</span><span>31-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7786939" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/StephenZhan1112/llm-agent-harness-survey" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/64" target="_blank" rel="noopener">GitHub Issue #64</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Before adopting an adaptive search loop, measure how often the start fails and how much repeated evaluations of a candidate vary.</li><li>Do not assume a bigger budget cap buys better harnesses; delivered quality did not consistently improve with higher caps.</li><li>Report model roles, starting harnesses and evaluation setting with any optimizer result, because rankings change across complete model stacks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🗺️ Map</div><div class="sv"><ul><li>Five decisions structure the search loop: generation condition, candidate admission, evaluation allocation, state update and final recommendation.</li><li>BO, bandits, racing, MCTS and evolutionary search each contribute rules, and one family can serve several decisions.</li><li>Search data guide the loop, selection data pick the winner, and held-out independent assessment data score the frozen recommendation.</li></ul></div></div>
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Adaptive loops won where evaluation was exact or granular and headroom remained, per the surveyed ablations.</li><li>In AIME scaffold work, ten re-evaluations erased the measured gap between ShinkaEvolve and independent random sampling.</li><li>Choosing the final node on test rather than validation data inflates reported medal rates in AIRA-dojo.</li></ul></div></div>
+    <div class="row"><div class="lab">🧭 Open problems</div><div class="sv"><ul><li>Uncertainty signals mostly lack calibration tests, so end-to-end gains do not show they identify promising candidates.</li><li>Decision rules should be varied one at a time on a shared generator and evaluator to separate their contributions.</li><li>Pool-first allocation and adaptive generation have not been compared under equal cost budgets.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: Five numbered decisions control an iterative search: generation condition, candidate admission, evaluation allocation, state update and final recommendation, followed by independent assessment." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Five numbered decisions control an iterative search: generation condition, candidate admission, evaluation allocation, state update and final recommendation, followed by independent assessment.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7786939" target="_blank" rel="noopener">SSRN PDF, page 4</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 3: Claude results by budget cap on AppWorld, ScienceWorld and 𝜏 2 -bench: mean test scores and paired gains over each method&#39;s start for eight optimizers." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 3 from the paper</span><span class="kind">result</span>Claude results by budget cap on AppWorld, ScienceWorld and 𝜏 2 -bench: mean test scores and paired gains over each method&#39;s start for eight optimizers.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7786939" target="_blank" rel="noopener">SSRN PDF, page 13</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1020" height="1320" alt="Table 4: Model configurations (Claude, GPT-5.6, Qwen3) on 𝜏 2 -bench at the $160 cap: scores and mean paired gains over each start for eight methods." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 from the paper</span><span class="kind">result</span>Model configurations (Claude, GPT-5.6, Qwen3) on 𝜏 2 -bench at the $160 cap: scores and mean paired gains over each start for eight methods.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7786939" target="_blank" rel="noopener">SSRN PDF, page 15</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent harness optimization changes the code and context around an LLM, but each candidate needs costly agent episodes. The paper asks how feedback should direct a limited evaluation budget across generating, admitting, evaluating, retaining and recommending candidates.</p>
+    <h3>Method</h3>
+    <ul><li>Defines five control decisions in the search loop and compares published optimizers decision by decision (Table 2 in the paper).</li><li>Separates search, selection (V) and test (T) panels so a recommendation is assessed on evidence held out from its choice.</li><li>Runs eight optimizers (GEPA, MIPROv2, OPRO, ProTeGi, PromptAgent, ACE, ShinkaEvolve, Meta-Harness) on AppWorld, ScienceWorld and 𝜏 2 -bench.</li><li>Uses per-run caps of $20, $40 and $80 on AppWorld and ScienceWorld and $80, $160 and $320 on 𝜏 2 -bench, with 264 main runs.</li><li>Measures gain as the mean test score minus the matching start&#39;s mean, using paired episodes that share task, repetition and trial seed.</li></ul>
+    <h3>Results</h3>
+    <ul><li>With Claude, all eight methods gain on ScienceWorld and 𝜏 2 -bench at every cap; OPRO&#39;s medium-cap gains are 1.8 and 2.7 points.</li><li>MIPROv2&#39;s 𝜏 2 -bench means fall from 93.8 to 88.5 to 85.8 points as caps rise.</li><li>Twenty GEPA and PromptAgent AppWorld runs return the unchanged start because it solves all 12 selection tasks and ties favor it.</li><li>With Qwen3 at the $160 cap, 20 of 40 runs end below their start; with GPT-5.6 every method except ACE gains at least 28.1 points.</li></ul>
+    <div class="tbl"><table><caption>Mean paired gain (points) on 𝜏 2 -bench at the $160 cap, by model configuration</caption><thead><tr><th>Method</th><th>Claude</th><th>GPT-5.6</th><th>Qwen3</th></tr></thead><tbody><tr><td>GEPA</td><td class="num">+28.5</td><td class="num">+40.2</td><td class="num">-0.2</td></tr><tr><td>OPRO</td><td class="num">+2.7</td><td class="num">+31.5</td><td class="num">+1.9</td></tr><tr><td>ProTeGi</td><td class="num">+25.4</td><td class="num">+34.8</td><td class="num">+1.9</td></tr><tr><td>PromptAgent</td><td class="num">+26.2</td><td class="num">+28.1</td><td class="num">-6.7</td></tr><tr><td>MIPROv2</td><td class="num">+35.2</td><td class="num">+35.0</td><td class="num">+0.8</td></tr><tr><td>ACE</td><td class="num">+29.2</td><td class="num">+1.9</td><td class="num">-2.5</td></tr><tr><td>ShinkaEvolve</td><td class="num">+24.2</td><td class="num">+42.7</td><td class="num">-2.7</td></tr><tr><td>Meta-Harness</td><td class="num">+25.4</td><td class="num">+34.0</td><td class="num">-1.0</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Complete configurations are compared, so individual decision rules are not isolated and effects cannot be attributed to one rule.</li><li>The model-configuration sweep covers only 𝜏 2 -bench at the $160 cap, and each configuration changes executor, optimizer and user simulator at once.</li><li>Surveyed evidence comes from studies with different budgets and candidate conditions, and some ablations change retention and parent choice together.</li></ul>
+    <h3>Try this</h3>
+    <p>On your own harness, run a simple baseline on the same search space and re-evaluate the start several times to see whether adaptive search has headroom to pay.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">This survey frames agent-harness optimization as five search decisions: generation condition, candidate admission, evaluation allocation, state update and final recommendation. It compares methods such as GEPA, DGM and Meta-Harness decision by decision, using Bayesian optimization as a running example. An empirical study runs eight optimizers on AppWorld, ScienceWorld and 𝜏 2 -bench across 264 main runs. With Claude, all eight methods gain on ScienceWorld and 𝜏 2 -bench at every cap, yet larger caps did not consistently raise quality, and with Qwen3 20 of 40 runs ended below their start. Saturated selection panels, where the common start solves all 12 AppWorld selection tasks, kept GEPA and PromptAgent at the unchanged start.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Optimizing agent harnesses around large language models (LLMs) requires turning a limited evaluation budget into reliable improvements. We survey adaptive search control with harness optimization as the main application, drawing on mechanisms developed across related optimization settings. Bayesian optimization (BO) provides a running example. Our comparison covers: i) generation condition selection, ii) candidate admission, iii) evaluation allocation, iv) search state update and v) final recommendation. It examines how each stage uses history and uncertainty, what evidence supports it and when it applies. Our empirical study compares harness optimizers across different agent benchmarks (such as AppWorld, ScienceWorld, 𝜏 2 -bench), budgets and model configurations. We observed that the delivered quality and improvement over each method’s start can favor different configurations. In addition, larger budget caps do not consistently increase the observed quality, and the gains vary across model configurations. The search records are used to relate these patterns to candidate coverage, repeated evaluation and the evidence used for recommendation. Moreover, saturated selection panels can prevent improved candidates from being recommended.</p></div>
+</main>
+</body>
+</html>

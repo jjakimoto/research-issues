@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When LLM self-rewriting of evaluation policy actually pays off · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.13251 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.13251/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-09</div>
+  <h1>When LLM self-rewriting of evaluation policy actually pays off</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.13251" target="_blank" rel="noopener">When Does Evaluation-Policy Self-Rewriting Pay Off? Scheduling Dominance, Structural-Prior Erosion, and Guarded Code Adaptation</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Hanrui Wang (Institute of Geology and Geophysics, Chinese Academy of Sciences)</span><span class="chip">Autonomous research</span><span class="chip t">paper/analysis</span><span>2026-12-09</span><span>relevance 3.63/4</span><span>29-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.13251" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.13251" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/63" target="_blank" rel="noopener">GitHub Issue #63</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Build deterministic shortlist-confirmation scheduling first: it gains +12.5 to +29.2 pp over flat screening at zero LLM cost.</li><li>Never let an LLM rewrite evaluation control flow unguarded: free-form code cost -12.5 to -27.1 pp despite zero runtime errors.</li><li>Use guarded code rewriting only with tight sub-coverage (≤45%), orthogonal drift and multi-round deployment (T≥2); else keep deterministic rules.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Scalar self-rewriting loses to a zero-LLM baseline at every cost tier, including zero cost (-4.17 to -16.67 pp).</li><li>Unconstrained Python stops early in up to 50.0% of episodes and delivers candidates missing a test regime in up to 35.4%.</li><li>The host feasibility mask is necessary but not sufficient: under loose coverage, guarded code still trails the frozen scheduler.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Five blind-isolated studies on 2D diffusion-inversion PDEs and 20,640-row California Housing ML, using two frontier model families.</li><li>Metric is blind Top-1 qualification on a sealed holdout; paired CIs use 10,000 chain-level bootstrap resamples.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>At T=3 after rewrite costs, guarded hooks beat frozen scheduling by +70.83 pp (gpt-6.2-sol) and +64.58 pp (deepseek-flash).</li><li>Versus the zero-LLM online baseline, gpt-6.2-sol gains +12.50 pp (95% CI [+2.08, +22.92]); deepseek-flash&#39;s +6.25 pp is not significant.</li><li>Amortization matters: with a single round (T1), both guarded models trail the online baseline (-6.25 pp and -43.75 pp).</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="894" alt="Figure 1: Two-sided phase diagram: paired blind Top-1 gain over frozen scheduling. Guarded code hooks lose under loose coverage and win under tight sub-coverage with orthogonal drift." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Two-sided phase diagram: paired blind Top-1 gain over frozen scheduling. Guarded code hooks lose under loose coverage and win under tight sub-coverage with orthogonal drift.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.13251" target="_blank" rel="noopener">arXiv 2612.13251, HTML figure fig1_phase_diagram_overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="634" alt="Figure 3: Unconstrained Python erodes budget use, screening breadth and regime coverage; locking these invariants in the host rescues +14.6 pp under loose drift and about +29 to +31 pp under tight drift." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Unconstrained Python erodes budget use, screening breadth and regime coverage; locking these invariants in the host rescues +14.6 pp under loose drift and about +29 to +31 pp under tight drift.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.13251" target="_blank" rel="noopener">arXiv 2612.13251, HTML figure fig3_structural_prior_erosion_causal_rescue.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="635" alt="Figure 4: Amortization horizon crossover in Study 5: guarded hooks lose at T1 and cross into net gain over the online baseline by T3, with per-round blind Top-1." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Amortization horizon crossover in Study 5: guarded hooks lose at T1 and cross into net gain over the online baseline by T3, with per-round blind Top-1.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.13251" target="_blank" rel="noopener">arXiv 2612.13251, HTML figure fig4_horizon_crossover_and_per_round.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Self-improving agents can rewrite the policy that spends their limited testing budget across heterogeneous regimes. Rewriting costs budget, learns from sparse feedback and widens the policy class. It was unclear when this pays back against deterministic schedulers.</p>
+    <h3>Method</h3>
+    <ul><li>Compare policy classes: flat screening, a deterministic three-phase shortlist-and-confirm schedule, a 12-parameter scalar DSL, and free-form sandboxed Python.</li><li>Add a host-side feasibility mask that guarantees full candidate breadth, full regime coverage on delivery and no early stop.</li><li>Charge rewrite cost amortized over horizons T of 1, 2, 3 and infinity; settle deliveries on a sealed blind holdout.</li><li>Study 5 builds tight 40% coverage with an orthogonal income-extrapolation regime on real Census rows.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Shortlist scheduling over flat screening: +29.17 pp on PDE, +12.50 pp on tabular ML.</li><li>Unconstrained code: -12.50 to -27.08 pp versus deterministic baselines with zero runtime failures.</li><li>Guarded hooks at T3 reach 81.25% (gpt-6.2-sol) and 75.00% (deepseek-flash) versus 68.75% for the online baseline and 10.42% for frozen scheduling.</li><li>Mask rescue over unconstrained code: +29.17 pp and +31.25 pp under tight drift.</li></ul>
+    <div class="tbl"><table><caption>Study 5 blind Top-1 (%), tight 40% coverage with orthogonal drift</caption><thead><tr><th>Policy arm</th><th>T1</th><th>T3</th><th>T-inf</th></tr></thead><tbody><tr><td>Frozen scheduler (1a)</td><td class="num">31.25</td><td class="num">10.42</td><td class="num">10.42</td></tr><tr><td>Online code baseline (1b)</td><td class="num">81.25</td><td class="num">68.75</td><td class="num">68.75</td></tr><tr><td>gpt-6.2-sol unconstrained code (3b)</td><td class="num">81.25</td><td class="num">52.08</td><td class="num">54.17</td></tr><tr><td>gpt-6.2-sol guarded code (3c)</td><td class="num">75.00</td><td class="num">81.25</td><td class="num">81.25</td></tr><tr><td>deepseek-flash unconstrained code (3b)</td><td class="num">37.50</td><td class="num">43.75</td><td class="num">41.67</td></tr><tr><td>deepseek-flash guarded code (3c)</td><td class="num">37.50</td><td class="num">75.00</td><td class="num">72.92</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Claims cover low-budget, short-horizon (T≤3) evaluation-policy rewriting, not open-ended multi-generation codebase evolution.</li><li>The tight-coverage crossover is validated on one real domain, California Housing; a second domain is left to future work.</li><li>Wall-time and token comparisons between the two model APIs are descriptive, not hardware-normalized.</li></ul>
+    <h3>Try this</h3>
+    <p>Switch flat screening to a shortlist-and-confirm schedule, and if you let an LLM write allocation code, enforce a host-side coverage and budget mask.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">This study asks when letting an LLM rewrite its own evaluation policy, which allocates scarce testing budget across regimes, pays back its overhead. Across PDE and California Housing tabular ML experiments with two model families, deterministic shortlist-confirmation scheduling beats flat screening, while scalar or free-form code rewriting loses to deterministic baselines in stationary or loose-coverage settings. Free-form Python silently breaks screening breadth, regime coverage and budget use. A host-side feasibility mask restores those invariants. Only under tight 40% coverage, orthogonal drift and multiple rounds do guarded code hooks win, beating the zero-LLM online baseline by +12.50 pp for gpt-6.2-sol.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Self-improving agents increasingly rewrite not only candidate solutions, but also the evaluation policies allocating scarce testing budgets across heterogeneous regimes. Whether evaluation-policy self-rewriting pays back its meta-overhead remains unclear. We map a theoretical and empirical phase diagram across two domains---2D diffusion-inversion PDEs (7,056 solves) and real 20,640-row tabular ML under distribution shift (68,308 fits across four blind studies)---two model families (gpt-6.2-sol, deepseek-flash), three policy classes (scalar DSL, unconstrained Python, host-guarded code hooks), and four horizons ($T \in \{1, 2, 3, \infty\}$) under blind isolation. First, under sub-coverage ($B &lt; NG$), shortlist-confirmation scheduling dominates flat screening (+29.17 pp on PDE, +12.50 pp on ML). Second, under stationary or loose-coverage regimes with weak mismatch, scalar rewriting (-4.17 to -16.67 pp) and unconstrained code (-12.50 to -27.08 pp) lose to deterministic baselines even at zero rewrite cost and zero runtime crashes due to structural-prior erosion: free-form Python breaks screening breadth, multi-regime coverage, and budget-exhaustion invariants. Third, an exact host feasibility mask $L(s)$ enforces these invariants and rescues code collapse (+14.58 pp under loose drift; +29.17 to +31.25 pp under tight drift), proving necessary but insufficient under weak mismatch. When tight sub-coverage (40% coverage) with orthogonal drift ($\rho = -0.47$), multi-round amortization ($T \ge 2$), and host masking align, guarded code hooks cross into positive net gain, beating frozen scheduling by +64.58 to +70.83 pp, scalar rewriting by +52.08 to +66.67 pp, unconstrained code by +29.17 to +31.25 pp, and a strong zero-LLM online baseline after rewrite costs (+12.50 pp, 95% CI [+2.08, +22.92] pp for gpt-6.2-sol).</p></div>
+</main>
+</body>
+</html>

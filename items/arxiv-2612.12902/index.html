@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning verifiers from post-commit evidence recovers missed agent accuracy · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.12902 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.12902/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-09</div>
+  <h1>Learning verifiers from post-commit evidence recovers missed agent accuracy</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.12902" target="_blank" rel="noopener">When Solver Progress Outruns Selection in Self-Evolving Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>ZhenDong Zhang et al. (Phancy Group)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-09</span><span>relevance 3.67/4</span><span>22-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.12902" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.12902" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/65" target="_blank" rel="noopener">GitHub Issue #65</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Report coverage and realized accuracy together; evolving the solver can widen the gap between them, from 8.7 to 23.8 points on AppWorld.</li><li>If pools hold missed correct candidates, train a lightweight verifier on post-commit evidence; it beat a prompted selector by 4.7 and 4.1.</li><li>Evolve the solver and the verifier together: GEPA plus RVD gave the highest realized accuracy on all three benchmarks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>RVD labels each candidate from post-commit execution, test, state and tool records, and abstains when the evidence is ambiguous.</li><li>Labeled candidates from one pool form preference pairs that train a lightweight verifier while the solver stays frozen.</li><li>A one-use gate slice accepts a verifier update only when its improvement is statistically supported.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Weaver measures the generation-verification gap; this work tracks it across solver-evolution rounds and attributes recovery on immutable replayed pools.</li><li>LEVER reads execution results at selection time; RVD scores only the pre-commit transcript and uses post-commit evidence just for labels.</li><li>SWE-Gym trains verifiers from task-outcome labels; RVD labels claims, so pools where all candidates pass or all fail can still yield pairs.</li></ul><p class="cmp">Compared with: Weaver, LEVER, SWE-Gym, V-STaR, Pairwise Validator</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On identical frozen pools RVD averages 47.4 across three benchmarks, against 44.2 for the pairwise prompted selector.</li><li>Gains are significant on AppWorld (4.7) and LiveCodeBench (4.1) but only 0.8 on SWE-bench Verified, where few candidates get labels.</li><li>The gain from RVD grows once the solver evolves, from 4.5 to 10.9 points on AppWorld.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="840" height="424" alt="Figure 2: The RVD development loop: the current verifier commits to one candidate before outcomes are visible; post-commit evidence labels candidates, trains a candidate verifier, and a one-use gate slice decides whether it replaces the current one." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>The RVD development loop: the current verifier commits to one candidate before outcomes are visible; post-commit evidence labels candidates, trains a candidate verifier, and a one-use gate slice decides whether it replaces the current one.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12902" target="_blank" rel="noopener">arXiv 2612.12902, HTML figure fig02_rvd_development_loop.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="367" alt="Figure 3: Solver evolution on pilot development tasks raises coverage faster than realized accuracy; shading marks the verification gap, bands show one standard deviation over five seeds." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Solver evolution on pilot development tasks raises coverage faster than realized accuracy; shading marks the verification gap, bands show one standard deviation over five seeds.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12902" target="_blank" rel="noopener">arXiv 2612.12902, HTML figure fig03_pilot.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="408" alt="Figure 4: Solver-by-verifier interaction on the diagnostic replay subset: realized accuracy per verifier against solver coverage, and RVD&#39;s gain over the initial verifier." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Solver-by-verifier interaction on the diagnostic replay subset: realized accuracy per verifier against solver coverage, and RVD&#39;s gain over the initial verifier.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12902" target="_blank" rel="noopener">arXiv 2612.12902, HTML figure fig04_causal_2x2.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Self-evolving agents mostly improve candidate generation, so a correct trajectory can sit in the pool and still be discarded by a fixed selector. End-to-end success mixes coverage (some candidate is correct) with realized accuracy (the selected one is correct), hiding this loss.</p>
+    <h3>Method</h3>
+    <ul><li>Frozen-pool replay holds saved candidate pools, labels and coverage fixed and swaps only the verifier, so any change in accuracy is attributable to selection.</li><li>An evidence policy labels each candidate 1, 0 or abstain from audited execution, test, state and tool records, judging the claim the candidate commits to.</li><li>Within-pool pairs of a 1 and a 0 candidate train a LoRA verifier adapter with a pairwise ranking loss on the pre-commit transcript only.</li><li>Each update is evaluated once on a fresh gate slice of 40 labeled development tasks and accepted only if the bootstrap lower bound of its gain is positive.</li></ul>
+    <h3>Results</h3>
+    <ul><li>AppWorld coverage rises from 39.0 to 57.6 while realized accuracy moves from 30.3 to 33.8 over ten GEPA rounds on a Qwen3-8B solver.</li><li>RVD reaches 44.8 on AppWorld and 63.0 on LiveCodeBench against 40.1 and 58.9 for the pairwise prompted selector.</li><li>RVD comes within 0.6 to 1.2 points of a closed GPT-5.5 judge, not significant, using a 38M-parameter adapter.</li><li>Removing abstention raises label yield from 46.0 to 91.0% but lowers precision from 95.5 to 84.2% and accuracy to 43.3.</li><li>A routing rule on headroom and label yield picked the better route (verifier or solver) in 8 of 9 prospective cells.</li></ul>
+    <div class="tbl"><table><caption>Realized accuracy (%) on identical frozen pools</caption><thead><tr><th>Selector</th><th>AppWorld</th><th>LiveCodeBench</th><th>SWE-bench Verified</th><th>Average</th></tr></thead><tbody><tr><td>Static self-verifier</td><td class="num">34.3</td><td class="num">52.6</td><td class="num">28.7</td><td class="num">38.6</td></tr><tr><td>Weaver</td><td class="num">38.9</td><td class="num">57.7</td><td class="num">32.1</td><td class="num">42.9</td></tr><tr><td>V-STaR</td><td class="num">39.2</td><td class="num">58.4</td><td class="num">31.8</td><td class="num">43.1</td></tr><tr><td>Pairwise prompted selector</td><td class="num">40.1</td><td class="num">58.9</td><td class="num">33.6</td><td class="num">44.2</td></tr><tr><td>RVD</td><td class="num">44.8</td><td class="num">63.0</td><td class="num">34.4</td><td class="num">47.4</td></tr><tr><td>GPT-5.5 judge</td><td class="num">45.4</td><td class="num">63.9</td><td class="num">35.6</td><td class="num">48.3</td></tr><tr><td>Oracle coverage</td><td class="num">57.1</td><td class="num">70.1</td><td class="num">45.4</td><td class="num">57.5</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>RVD recovers missed candidates but cannot create absent ones, so it needs pools with headroom and evidence that transfers to later tasks.</li><li>Feedback without an auditable signal, such as subjective quality, is out of scope, and each benchmark needs its own frozen evidence policy.</li><li>The SWE-bench Verified gain is not significant, and the routing test covers only three benchmarks at three budgets.</li></ul>
+    <h3>Try this</h3>
+    <p>Log coverage and selected-candidate accuracy together for your agent, and if the gap is large and checks are auditable, try ranking-trained verification.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Evolving a solver can raise how often a correct trajectory is in the pool without raising how often it is selected: on AppWorld the gap grew from 8.7 to 23.8 points. Replaying saved pools through different verifiers shows the loss is in selection. Retrospective Verifier Distillation labels candidates from post-commit execution and test evidence and trains a lightweight ranking verifier while the solver stays frozen. It beats a pairwise prompted selector by 4.7 points on AppWorld and 4.1 on LiveCodeBench, but only 0.8 on SWE-bench Verified. It needs selection headroom and auditable evidence.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Self-evolving agents improve by rewriting the skills, prompts, memories, and workflows of the solver that generates candidate trajectories. On multi-candidate tasks with auditable environment feedback, we identify a Verification Plateau, in which oracle coverage keeps rising during solver evolution while realized accuracy lags behind. On AppWorld, the gap between them widens from 8.7 to 23.8 points over ten rounds. Replaying identical saved candidate pools through different verifiers traces this loss to correct trajectories that a fixed verifier passes over and measures how much of it is recoverable. We propose Retrospective Verifier Distillation (RVD), which turns post-commit execution, test, state, and tool evidence into within-pool ranking supervision for a lightweight verifier. The solver stays frozen, ambiguous evidence is left unlabeled, and every verifier update must pass a one-use gate slice. On identical pools, RVD improves realized accuracy over a pairwise prompted selector by a significant 4.7 points on AppWorld and 4.1 points on LiveCodeBench. Its gain over a fixed self-verifier grows after the solver evolves, and pairing RVD with solver evolution gives the highest realized accuracy on all three benchmarks, including SWE-bench Verified. Recovery increases with both the initial headroom and the fraction of evidence available for labeling candidates.</p></div>
+</main>
+</body>
+</html>

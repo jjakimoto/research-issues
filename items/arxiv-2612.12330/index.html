@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed agent grows by learned guidance and invention, not testing · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.12330 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.12330/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-09</div>
+  <h1>Seed agent grows by learned guidance and invention, not testing</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.12330" target="_blank" rel="noopener">A Seed Agent That Improves Its Own State: Guidance and Invention Across Seven Areas, with a Ten-Seed Replication and Preregistered Ablations</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Maureese Williams (GWU)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-09</span><span>relevance 3.67/4</span><span>75-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.12330" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.12330" target="_blank" rel="noopener">PDF</a><a href="https://github.com/MMWilliams/rsi" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/61" target="_blank" rel="noopener">GitHub Issue #61</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Learned search guidance and primitive invention drive the growth; without them only 2% and 64% of it remains over ten seeds.</li><li>Skip the acceptance test for growth per scan; keep it to avoid harmful changes (10 of 117 versus 58 of 210).</li><li>Discount the headline gains: a start with nothing withheld already reaches 30% to 44% of the full agent&#39;s growth.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>One persistent agent carries experience, search-guidance models and invented primitives across areas, fixing out-of-budget candidates and inexpressible rules.</li><li>A change is kept only if its paired 95% held-out bootstrap interval is above zero and other areas stay within 2%.</li><li>The agent also tests changes to six settings of its own improver on forked branches.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>DreamCoder grows its library from programs it solved; here primitives are proposed from what recurs in tasks the agent could not solve.</li><li>DeepCoder and RobustFill predict program contents from examples; here guidance is fitted only from the agent&#39;s own submissions, with no correctness labels.</li><li>The Darwin Gödel Machine and Gödel Agent rewrite far more of their procedure; here changes are confined to a fixed settings menu.</li></ul><p class="cmp">Compared with: DreamCoder, DeepCoder, RobustFill, Darwin Gödel Machine, Gödel Agent</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Nine of ten sealed seeds passed all four gates; the failure was a +5% rise in one area against a 15% requirement.</li><li>No-guidance reached G of 0.016 against the full agent&#39;s 0.721; no-invention was behind by 0.269, at 64% of full growth.</li><li>Keeping every change while spending the test&#39;s scans on experience beat the full agent by 0.111 [0.042, 0.190].</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1344" height="802" alt="Figure 1: One cycle of the seed agent: collect experience in fresh worlds, propose three kinds of update, test on held-out worlds, and carry the retained state into the next cycle." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>One cycle of the seed agent: collect experience in fresh worlds, propose three kinds of update, test on held-out worlds, and carry the retained state into the next cycle.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12330" target="_blank" rel="noopener">arXiv 2612.12330, HTML figure fig-seed-life.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1280" height="1040" alt="Figure 2: Held-out share of tasks solved at budget 1,024: starting versus retained state, one point per agent instance and area; points above the diagonal improved." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Held-out share of tasks solved at budget 1,024: starting versus retained state, one point per agent instance and area; points above the diagonal improved.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.12330" target="_blank" rel="noopener">arXiv 2612.12330, HTML figure fig-seed-growth.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>An agent can fail a rule-inference task because the right candidate lies outside its budgeted catalog scan, or because its primitives cannot express the rule. The paper asks whether one agent can improve its own persistent state (experience, search models, primitives) across areas with different structure, and which part of the machinery earns the growth.</p>
+    <h3>Method</h3>
+    <ul><li>Live: solve 100-task streams in fresh worlds at a budget of 1,024 scans per task, with no correctness feedback.</li><li>Reflect: fit a per-area world and self model by expectation-maximization to reorder the search.</li><li>Extend and prune: propose primitives that fit at least two uncovered tasks, and remove unused invented ones.</li><li>Prove: accept a combined change only if a paired held-out interval is above zero and other areas stay within 2%.</li><li>Mutate (version 11): vote on and test changes to six settings of the improver on forked branches.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Ten sealed seeds: every area and pool rose on every seed, with area medians from +32% to +431%; nine seeds passed all four gates.</li><li>Without learned guidance the agent reached 2% of full growth; without invention 64%, both intervals below zero.</li><li>Keeping every proposal tied the full agent (+0.025 [-0.042, +0.097]); matched spending beat it by 0.111 [0.042, 0.190].</li><li>Harmful kept changes: 10 of 117 with the test, 58 of 210 keep-all and 42 of 194 point rule.</li><li>Of 13 adopted procedure changes, twelve came from tests in which the change altered no outcome.</li></ul>
+    <div class="tbl"><table><caption>Arms on ten seeds (G = mean log growth; difference from full on the seven new seeds)</caption><thead><tr><th>Arm</th><th>G</th><th>Difference from full</th><th>Verdict</th></tr></thead><tbody><tr><td>full</td><td class="num">0.721</td><td>-</td><td>-</td></tr><tr><td>accept-all</td><td class="num">0.737</td><td>+0.025 [-0.042, +0.097]</td><td>tie</td></tr><tr><td>point</td><td class="num">0.768</td><td>+0.063 [-0.005, +0.145]</td><td>tie</td></tr><tr><td>matched</td><td class="num">0.827</td><td>+0.111 [+0.042, +0.190]</td><td>ahead</td></tr><tr><td>no-guidance</td><td class="num">0.016</td><td>-0.728 [-0.837, -0.596]</td><td>behind</td></tr><tr><td>frequency</td><td class="num">0.533</td><td>-0.190 [-0.254, -0.123]</td><td>behind</td></tr><tr><td>no-invention</td><td class="num">0.459</td><td>-0.269 [-0.390, -0.149]</td><td>behind</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Every area is a synthetic rule-inference task on seven fixed structures; no practical domain was tested, and the start is handicapped by design.</li><li>Results rest on one evaluation draw per seed; a second draw moved single areas by tens of points, and the metric areas are small.</li><li>Procedure self-improvement is narrow: the agent chooses among six given settings and writes no new procedure.</li></ul>
+    <h3>Try this</h3>
+    <p>If you accumulate state across tasks, ablate each component against a keep-everything baseline with the same compute before building an acceptance test.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">A single persistent seed agent improves the state a fixed learner works on: experience, search-guidance models and invented primitives, across seven synthetic rule-inference areas. A change is kept only when a paired held-out interval is above zero. On ten sealed seeds every area rose, and nine seeds passed all four gates. Preregistered ablations show guidance and invention carry the growth (2% and 64% of it remain without them), while the acceptance test added no growth and only cut harmful changes (10 of 117 kept versus 58 of 210 without it). A start with nothing withheld already reaches about a third of the growth.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>This paper studies a narrow form of self-improvement: can one persistent agent improve the state on which a fixed learning procedure operates (its experience, the models that guide its search, and its primitives) and carry that state across settings with different structure? The agent solves rule-inference tasks by searching a catalog under a scan budget; learned search guidance addresses candidates outside the budget, and invention of primitives addresses rules it cannot express. A change is kept only when a paired interval on held-out worlds is above zero, and a change to shared primitives must also leave other settings within a tolerance. The final protocol (v11.1) was frozen with file hashes, pre-stated gates and a committed forecast, and run on ten sealed random seeds over seven areas in two task forms. On held-out draws never used for acceptance, every area and pool rose on every seed (area medians +32% to +431%); nine of ten seeds passed all four gates. Preregistered ablations show that without learned guidance the agent reached 2% of the full agent&#39;s growth and without invention 64%, both intervals below zero. The acceptance test did not earn its cost in growth: keeping every proposal grew as much, and spending the test&#39;s scans on more experience grew more, by 0.111 [0.042, 0.190]; the claim that the test drives growth is withdrawn. What it bought was fewer harmful changes: 10 of 117 kept changes lowered their own area, against 58 of 210 and 42 of 194 under cheaper rules. A start with nothing withheld reaches about a third of the full agent&#39;s growth. The agent may also change six settings of its own improver; nine seeds adopted 13 such changes, twelve from tests in which the change altered no outcome. The paper ends with a table of supported, withdrawn and unshown claims, and the limitations found by an audit of its own repository.</p></div>
+</main>
+</body>
+</html>
