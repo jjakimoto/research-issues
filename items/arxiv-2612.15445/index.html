@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning papers into rubric-rewarded research-decision tasks for RL · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.15445 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.15445/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-10</div>
+  <h1>Turning papers into rubric-rewarded research-decision tasks for RL</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">Training LLMs to Guide Research by Studying AI Research Papers</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yuxiao Qu et al. (Carnegie Mellon University, NVIDIA)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-10</span><span>relevance 3.27/4</span><span>36-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.15445" target="_blank" rel="noopener">PDF</a><a href="https://cohenqu.github.io/pesto.github.io/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/77" target="_blank" rel="noopener">GitHub Issue #77</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Rubric-guided RL on paper-derived tasks raised held-out research-question scores from 41.02% to 54.02% over the Qwen base model.</li><li>When Codex implemented its proposals, PESTO&#39;s GRPO ideas averaged 45.80% held-out accuracy versus 38.23% for the base model.</li><li>Treat the rubric reward cautiously: an audit passed all three validity conditions on only 71 of 100 questions.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each paper becomes a dependency graph; graph nodes are rewritten into self-contained questions about gaps, methods, experiments and results.</li><li>Rubrics are refined against several models&#39; answers, and the RL reward is the fraction of criteria a response satisfies.</li><li>Two stages from Qwen3.6-27B: SFT on one half of the training papers, then rubric-guided RL on the other half.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>PaperGym trains on complete research plans from a paper&#39;s goals; PESTO builds tasks around each main research question from the graph.</li><li>Goel et al. extract goals and grading criteria for plan generation; PESTO adds decision-level tasks and checks proposals by executing them.</li><li>GIANTS trains models to anticipate a paper&#39;s core insight from parent papers; PESTO covers gaps, methods, experiments and analysis.</li></ul><p class="cmp">Compared with: PaperGym, Goel et al., GIANTS</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>At matched compute, PESTO&#39;s mean rubric score is 54.02% versus 48.75% for RL on PaperGym data.</li><li>On nanoGPT, mean validation loss of proposals fell from 3.4431 to 3.2691 and best loss from 3.2532 to 3.2373 versus base.</li><li>On the AI Engram extension, best-of-eight overall score rose from 0.8137 (reproduced baseline) to 0.8396 and privacy from 0.6404 to 0.6915.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="570" alt="Figure 2: PESTO pipeline: papers become research graphs, selected nodes become self-contained research-decision tasks, and reference answers become rubrics refined with several models&#39; responses to supply RL rewards." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>PESTO pipeline: papers become research graphs, selected nodes become self-contained research-decision tasks, and reference answers become rubrics refined with several models&#39; responses to supply RL rewards.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">arXiv 2612.15445, HTML figure teaser_full.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="537" alt="Figure 7: Performance on MLS-Bench and NatureBench tasks: mean (light) and maximum (dark) scores over eight proposals per model; the NatureBench dashed line at 1.0 marks the paper-reported reference." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 7 from the paper</span><span class="kind">result</span>Performance on MLS-Bench and NatureBench tasks: mean (light) and maximum (dark) scores over eight proposals per model; the NatureBench dashed line at 1.0 marks the paper-reported reference.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">arXiv 2612.15445, HTML figure mlsbench_naturebench_performance.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1600" height="583" alt="Figure 8: Best@k proposal performance on nanoGPT and GRPO: average best score over size-k subsets of eight independent proposals per model, with k=1 the mean and k=8 the best observed." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 8 from the paper</span><span class="kind">result</span>Best@k proposal performance on nanoGPT and GRPO: average best score over size-k subsets of eight independent proposals per model, with k=1 the mean and k=8 the best observed.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15445" target="_blank" rel="noopener">arXiv 2612.15445, HTML figure pesto_best_at_k.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Research feedback is slow, noisy and hard to attribute to single decisions, while hand-written step rewards risk being too prescriptive. The authors want scalable supervision for individual research decisions that does not require executing every idea.</p>
+    <h3>Method</h3>
+    <ul><li>Parse each paper into a DAG of sections labelled by role (motivation, method, result, limitation) with dependency edges.</li><li>Deterministic rules pick context and answer nodes, such as literature to gap or method to experiments, and an LLM rewrites them as self-contained questions.</li><li>Generate ten binary criteria per reference answer, then refine them using three frontier models&#39; responses to drop trivial or brittle criteria.</li><li>Train Qwen3.6-27B with SFT on half the papers, then asynchronous CISPO RL with a gpt-oss-20B judge on the other half.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Mean held-out rubric score rises from 41.02% (base) to 54.02%; SFT-only variants fall below base and continued pretraining reaches 40.30%.</li><li>Compute-matched RL-only reaches 50.97% and data-matched RL-only 53.66%, versus 54.02% for the two-stage recipe.</li><li>GRPO proposals: mean accuracy 45.80% versus 41.10% for data-matched RL-only and 38.23% for base; best 48.4% versus 47.6% for base.</li><li>On four execution tasks PESTO beats the PaperGym-data baseline, for example 0.15439 versus 0.03426 on discrete RL value estimation.</li><li>Four evaluators (two PhD students, GPT-5.5, Claude Opus-5) preferred PESTO over base 56.25% to 70.83% of the time on 48 questions.</li></ul>
+    <div class="tbl"><table><caption>Mean rubric score on held-out ICLR 2026 oral questions (Table 3)</caption><thead><tr><th>Model</th><th>Avg. rubric score (%)</th></tr></thead><tbody><tr><td>Qwen3.6-27B base</td><td class="num">41.02</td></tr><tr><td>CPT on paper text</td><td class="num">40.30</td></tr><tr><td>SFT + RL (PaperGym RL data)</td><td class="num">48.75</td></tr><tr><td>RL only (PESTO data, compute-matched)</td><td class="num">50.97</td></tr><tr><td>RL only (PESTO data, data-matched)</td><td class="num">53.66</td></tr><tr><td>PESTO</td><td class="num">54.02</td></tr><tr><td>Claude Opus 4.8</td><td class="num">52.71</td></tr><tr><td>GPT-5.5</td><td class="num">52.65</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The Engram case study reports the best of eight trajectories for one paper, and the bootstrap interval is conditional on that trajectory.</li><li>Rubric audit: 16 of 100 invalid controls scored above 0.1, so the reward can still pay for wrong answers.</li><li>Diversity evidence is qualitative from eight sampled proposals per task, and the main RL run took about two weeks on 16 GPU nodes.</li></ul>
+    <h3>Try this</h3>
+    <p>Take a few papers from your own area, split them into gap, method and experiment questions with reference-derived rubrics, and score your current model on them before any training.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">PESTO converts each AI paper into a dependency graph and cuts it into short research-decision tasks (gap, method, experiment, analysis) scored by refined binary rubrics. A Qwen3.6-27B model trained with SFT then rubric-reward RL lifts held-out rubric scores from 41.02% to 54.02%. When its proposals are implemented by Codex, mean GRPO held-out accuracy rises from 38.23% to 45.80%. In a case study it improves a reproduced ICML 2026 oral baseline, with Overall 0.8396 versus 0.8137. Rubric validity is only partly confirmed, and results use best-of-eight trajectories.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Training language models to make progress on open-ended research problems is difficult because useful feedback is hard to predictably attribute to individual research decisions, such as proposing an idea, developing a method, or designing an experiment. Directly specifying rewards for such intermediate decisions can also become overly prescriptive, narrowing what counts as a promising strategy to make progress. In AI research, even obtaining sufficient reliable, not noisy feedback is quite expensive. We introduce PESTO, or “Paper-Extracted Surrogate Task Optimization,” an approach for improving a model’s ability to provide research guidance by learning from focused research tasks from scientific papers. We decompose papers into connected decisions such as identifying literature gaps, proposing methods, designing experiments, and interpreting results, and turn them into shorter-horizon problems with criterion-level rubric rewards. Applying this construction across many papers makes individual decisions easier to evaluate while drawing supervision from a broad range of published research approaches. We train a 27B-parameter model with SFT followed by RL on tasks derived from ICML, ICLR, NeurIPS, and arXiv papers on AI/ML. Training improves performance on held-out research tasks and transfers to more open-ended settings where proposed ideas need to be implemented and evaluated. PESTO improves downstream research outcomes and shows qualitative evidence of broader exploration. In a case study, it develops an extension that improves upon the reproduced baseline of an ICML 2026 oral paper excluded from our training corpus.</p></div>
+</main>
+</body>
+</html>

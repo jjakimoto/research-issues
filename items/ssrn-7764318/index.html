@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine-level evidence scale for backtests, calibrated on known-truth cases · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7764318 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7764318/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-10</div>
+  <h1>Nine-level evidence scale for backtests, calibrated on known-truth cases</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7764318" target="_blank" rel="noopener">The Alpha Readiness Level: A Calibrated Evidence Scale for Trading-strategy Backtests</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Rostyslav Shcherbyna (Independent researcher)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-09</span><span>relevance 3.05/4</span><span>42-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7764318" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/NeoZorK/Monte-Neo" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/78" target="_blank" rel="noopener">GitHub Issue #78</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Record every search variant while researching; one backtest result cannot reveal hidden attempts.</li><li>Treat an ARL level as conditional on declarations: trap promotion rose from 0.80 % to 8.29 % once traps declared evidence.</li><li>A level below 6 on a short backtest often reflects the sample, not the edge; collect more data.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>ARL orders a sceptical reviewer&#39;s questions about a backtest into nine levels, each with software-checkable requirements.</li><li>A level counts only if all lower levels pass, and missing evidence is never counted as passed.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Deflated Sharpe ratio and similar tests need an analyst-reported trial count; ARL arranges such tools into ordered, checkable claims.</li><li>Technology readiness levels for machine-learning systems exist; ARL applies the readiness idea to backtests and calibrates it on known-truth cases.</li><li>Fabozzi and Lopez de Prado propose a template for disclosing the number of tests; ARL turns disclosure into graded levels.</li></ul><p class="cmp">Compared with: Bailey and López de Prado, Lavin et al., Fabozzi and López de Prado</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On new cases with rules frozen in advance, no-edge strategies exceeded their maximum level in 0.82 % of cases, matching development.</li><li>A true Sharpe of 2 reaches level 6 in 99.6 % of ten-year samples but only 8.0 % of one-year samples.</li><li>In the parity arm the hidden-trials trap supplies 4,177 of 6,962 false promotions; without it the rate is 3.71 %.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Table 2 (page 7): The nine ARL levels, each a named claim with the question it answers, from idea on clean data to confirmed live." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 2 (page 7) from the paper</span><span class="kind">method</span>The nine ARL levels, each a named claim with the question it answers, from idea on clean data to confirmed live.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7764318" target="_blank" rel="noopener">SSRN PDF, page 7</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 4 (page 12): Five executed worked examples on artificial data, showing Sharpe ratio, deflated Sharpe ratio, trials declared, resulting ARL and depth, and why each stops." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 (page 12) from the paper</span><span class="kind">result</span>Five executed worked examples on artificial data, showing Sharpe ratio, deflated Sharpe ratio, trials declared, resulting ARL and depth, and why each stops.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7764318" target="_blank" rel="noopener">SSRN PDF, page 12</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1020" height="1320" alt="Table 6 (page 18): Frozen final rules on development and new cases, silent versus parity arm, with Wilson 95 % intervals." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 6 (page 18) from the paper</span><span class="kind">result</span>Frozen final rules on development and new cases, silent versus parity arm, with Wilson 95 % intervals.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7764318" target="_blank" rel="noopener">SSRN PDF, page 18</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A backtest&#39;s headline Sharpe ratio hides how much evidence supports it: the best of many tried variants looks the same as one pre-fixed, costed, live-confirmed strategy. Existing remedies are scattered, and a reader rarely knows which were applied.</p>
+    <h3>Method</h3>
+    <ul><li>Nine ordered levels, from idea on clean data to confirmed live, each requiring named automated checks; a level needs all lower levels met.</li><li>Ceilings (for example no trial evidence) and blockers cap the level, and a 0-4 depth score shows how firmly the claim holds.</li><li>Calibration on traps with known maximum level, no-edge strategies, and planted edges of controlled size, 350,000 cases per run.</li><li>A frozen-rules confirmatory run on 350,000 new cases with four pre-registered predictions, in a silent and a parity declaration arm.</li><li>Rules are one JSON file read by the open-source Monte-Neo verifier.</li></ul>
+    <h3>Results</h3>
+    <ul><li>No-edge strategies exceeded their maximum level in 0.82 % of new cases (1.81 % on real bars), versus 0.77 % in development.</li><li>Trap false promotion was 0.80 % in the silent arm but 8.29 % in the parity arm; hidden-trials traps reached level 4 or above in 46.9 %.</li><li>Planted single-asset and cross-sectional edges reached level 6 in 29.0 % and 52.8 % of cases.</li><li>Power depends on data: Sharpe 2 reaches level 6 in 99.6 % of ten-year but 8.0 % of one-year samples.</li></ul>
+    <div class="tbl"><table><caption>Frozen final rules: development versus new cases (false promotion and power)</caption><thead><tr><th>Measure</th><th>Development</th><th>Confirmatory, silent</th><th>Confirmatory, parity</th></tr></thead><tbody><tr><td>False promotion, traps</td><td>0.74 %</td><td>0.80 %</td><td>8.29 %</td></tr><tr><td>False promotion, no edge</td><td>0.77 %</td><td>0.82 %</td><td>0.82 %</td></tr><tr><td>Hidden-trials trap at level 4 or above</td><td>0 %</td><td>0 %</td><td>46.9 %</td></tr><tr><td>Planted single-asset edge, level 6 or above</td><td>28.9 %</td><td>29.0 %</td><td>29.0 %</td></tr><tr><td>Planted cross-sectional edge, level 6 or above</td><td>52.8 %</td><td>52.8 %</td><td>52.8 %</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Data are mostly synthetic and the traps are author-chosen; the author wrote both verifier and traps, and no independent party has tested the scale.</li><li>Declarations are unverified: any intact trial ledger counts, even one opened after the search, and a membership file is accepted as written.</li><li>Depth is not calibrated and no case reached level 9, so the live requirements are untested.</li></ul>
+    <h3>Try this</h3>
+    <p>Open a trial ledger before your next backtest, record every variant, and run the open-source Monte-Neo verifier to see which level your evidence supports.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The paper proposes the Alpha Readiness Level, a nine-level ordinal scale that grades how much evidence stands behind a trading-strategy backtest. Each level is a named claim with software-checkable requirements, and a level counts only if all lower levels are met. Calibration on 350,000 cases of known truth exposed two structural failures, hidden trials and no path for single-asset edges, which were repaired. On 350,000 new cases, no-edge strategies exceeded their maximum level in 0.82 % of cases, and all four pre-registered predictions were met. But when traps declared what honest cases declare, false promotion rose from 0.80 % to 8.29 %, so a level is only as trustworthy as its declarations.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>A backtest shows how a trading strategy would have performed on past data. Its headline number, usually the Sharpe ratio, says how good the result looked, but not how much evidence stands behind it. This paper proposes the Alpha Readiness Level (ARL), an ordinal scale from 1 to 9 modelled on technology readiness levels. Each level is a named claim, such as &#34;it earns after costs&#34; or &#34;it survives the search&#34;, with requirements that software can check. A level counts only if every level below it is met. I calibrate the scale on cases whose truth is known: deliberate traps, strategies with no edge, and strategies with an edge of controlled size. Development on 350,000 cases exposed two structural failures: the best of 100 or 1,000 random strategies, reported as a single attempt, reached level 4 in 93 % of cases, and no strategy with a real single-asset edge could reach level 5. I then froze the revised rules, pre-registered four predictions and ran 350,000 new cases; all four were met. Strategies with no edge exceeded their maximum level in 0.82 % of cases (95 % interval 0.76-0.89; 1.81 % on real market bars), and real single-asset and crosssectional edges reached level 6 in 29.0 % and 52.8 % of cases. The share of traps promoted too far depends on what the user declares: 0.80 % when traps that hide trials keep no record of them and cross-sectional traps are given no added universe file, but 8.29 % (8.10-8.48) when every trap that can take them is given a new trial record and, if cross-sectional, a universe declaration. A new record that omits the search lets the hidden-trials trap reach level 4 or above in 46.9 % of cases. An ARL level is therefore evidence on the condition that the declarations behind it are truthful. The rules and the verification software are open source.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World model previews harness edits, cutting self-improvement cost · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.15249 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.15249/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-10</div>
+  <h1>World model previews harness edits, cutting self-improvement cost</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.15249" target="_blank" rel="noopener">HarnessWorld: Learning to Look Ahead for Efficient Recursive Self-Improvement of Agent Harnesses</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jiakang Yu et al. (SUSTech)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-10</span><span>relevance 3.89/4</span><span>22-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.15249" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.15249" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/71" target="_blank" rel="noopener">GitHub Issue #71</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Previewing edits with a learned world model can cut harness-search cost: 62.5% fewer scored executions and 44.2% fewer GPU hours on AppWorld.</li><li>Condition the world model on a behavior summary; removing it from the input cut overall AppWorld TGC from 63.6% to 54.4%.</li><li>Expect a generalization gap: held-out TGC was slightly lower than Full Evaluation, so keep a held-out acceptance check.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each harness edit is modeled as a state transition; a world model predicts agent behavior and task score before any real run.</li><li>Lookahead ranks edit paths by weighted average predicted score, and only the best path&#39;s first edit runs for real.</li><li>The world model is a LoRA adapter, updated online on observed transitions from both accepted and rejected edits.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Full Evaluation runs every candidate on real tasks; HarnessWorld runs only one per round, chosen by predicted path value.</li><li>Online WM (Single-Step) ranks by first-step predictions; HarnessWorld scores multi-step paths, catching edits that enable later gains.</li><li>In-Context Memory WM keeps parameters fixed and adds feedback to context; HarnessWorld updates its adapter online from observed edits.</li></ul><p class="cmp">Compared with: Full Evaluation, Online WM (Single-Step), Frozen WM (Multi-Step), In-Context Memory WM</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>AppWorld overall TGC reaches 63.6% versus 61.9% for Full Evaluation and 33.0% for the initial harness.</li><li>ScienceWorld overall Mean Final Score rises from 38.0 to 49.5 using 3,960 executions versus 10,440 for Full Evaluation.</li><li>At equal executions on AppWorld, overall TGC is 7.8 points above Online WM (Single-Step), at 13.4 more GPU hours.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1152" height="1600" alt="Figure 1: Execution-driven pipeline evaluating every candidate edit, versus HarnessWorld previewing edit paths with its World Model, evaluating only the best first edit, and updating the model." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Execution-driven pipeline evaluating every candidate edit, versus HarnessWorld previewing edit paths with its World Model, evaluating only the best first edit, and updating the model.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15249" target="_blank" rel="noopener">arXiv 2612.15249, HTML figure figure1.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="606" alt="Figure 3: Overall score of the retained harness versus cumulative GPU hours on AppWorld (TGC) and ScienceWorld (Mean Final Score) for each round." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Overall score of the retained harness versus cumulative GPU hours on AppWorld (TGC) and ScienceWorld (Mean Final Score) for each round.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15249" target="_blank" rel="noopener">arXiv 2612.15249, HTML figure figure3.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Recursive self-improvement of an agent harness needs many candidate edits evaluated on real tasks, which costs model calls and environment interactions even for discarded edits. One-step score predictions can also undervalue edits that enable later gains, and a fixed predictor drifts as the harness changes.</p>
+    <h3>Method</h3>
+    <ul><li>State is the harness, a natural-language behavior summary of held-in traces, and the outcome scores; an edit is a transition.</li><li>A World Model predicts the successor behavior and outcome; the Proposer extends each candidate into a multi-step path.</li><li>Path value is a weighted average of predicted held-in scores; only the first edit of the best path is evaluated for real.</li><li>An edit is accepted if it does not regress on held-in or held-out splits and improves one.</li><li>The World Model LoRA adapter is retrained after each round on all observed transitions, accepted or rejected.</li></ul>
+    <h3>Results</h3>
+    <ul><li>AppWorld overall TGC 63.6% versus 61.9% for Full Evaluation, with 3,234 versus 8,634 scored executions.</li><li>GPU hours fall from 162.6 to 90.7 on AppWorld and from 84.2 to 48.1 on ScienceWorld.</li><li>ScienceWorld overall Mean Final Score is 49.5 versus 48.6 for Full Evaluation and 38.0 for the initial harness.</li><li>Candidate selection on 10 AppWorld pools: regret 3.78 versus 4.11 for Frozen WM (Multi-Step); Hit@1 60% versus 50%.</li><li>Ablation: removing behavior state from the world model drops overall TGC from 63.6% to 49.7%.</li></ul>
+    <div class="tbl"><table><caption>AppWorld overall TGC and cost (Table 1)</caption><thead><tr><th>Method</th><th>Overall TGC (%)</th><th>Exec.</th><th>GPU (h)</th></tr></thead><tbody><tr><td>Initial Harness (H0)</td><td class="num">33.0</td><td>-</td><td>-</td></tr><tr><td>Full Evaluation</td><td class="num">61.9</td><td class="num">8,634</td><td class="num">162.6</td></tr><tr><td>Online WM (Single-Step)</td><td class="num">55.8</td><td class="num">3,234</td><td class="num">77.3</td></tr><tr><td>HarnessWorld</td><td class="num">63.6</td><td class="num">3,234</td><td class="num">90.7</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Held-out scores are slightly below Full Evaluation on both benchmarks; held-in gains drive the overall lead.</li><li>Selection quality is modest (Spearman 0.22) and measured on only 10 AppWorld candidate pools.</li><li>Evaluated on two benchmarks with one Qwen backbone for the main runs; GPU cost still grows with lookahead depth.</li></ul>
+    <h3>Try this</h3>
+    <p>If you run an agent-harness optimization loop, log each evaluated edit with its behavior summary and score, and use them to train a small predictor that picks which candidate to run first.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">HarnessWorld speeds up recursive self-improvement of agent harnesses by predicting what each candidate edit will do before running it. A world model forecasts agent behavior and task score, and a proposer suggests follow-up edits from predicted states. Candidate paths are ranked by a weighted average of predicted scores, and only the best path&#39;s first edit is evaluated on real tasks. The model is then updated online from accepted and rejected edits. On AppWorld it reaches 63.6% overall TGC versus 61.9% for exhaustive evaluation, with 62.5% fewer scored executions.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Recursive self-improvement allows agents to automate part of harness design by revising the software that governs how they act. Testing candidate edits across tasks requires repeated model calls and environment interactions. A world model could reduce this cost by predicting edit effects before execution. Yet one-step scores can undervalue edits that enable later gains, and a fixed model may lose accuracy as state and edit distributions shift. We introduce HarnessWorld, which models harness edits as state transitions and jointly predicts agent behavior and task performance. During multi-step lookahead, HarnessWorld proposes follow-up edits from predicted successor states and ranks paths by a weighted average of predicted task scores. It evaluates only the first edit of the highest-scoring path on real tasks and updates its World Model online using observed transitions from accepted and rejected edits. Compared with exhaustive evaluation, HarnessWorld achieves higher overall Task Goal Completion on AppWorld and a higher overall Mean Final Score on ScienceWorld. It reduces scored task executions by over 60% on each benchmark and end-to-end GPU hours by 44.2% on AppWorld and 42.9% on ScienceWorld.</p></div>
+</main>
+</body>
+</html>

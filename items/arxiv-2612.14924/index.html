@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open 4B coding agent trained by looping task synthesis, RL · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.14924 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.14924/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-10</div>
+  <h1>Open 4B coding agent trained by looping task synthesis, RL</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.14924" target="_blank" rel="noopener">OpenFrogNano: Training 4B Coding Agents via Loop RL</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Shuhuai Zhang et al. (Tiiny AI)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-10</span><span>relevance 3.28/4</span><span>32-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.14924" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.14924" target="_blank" rel="noopener">PDF</a><a href="https://github.com/Tiiny-AI/OpenFrogNano-SDK" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/76" target="_blank" rel="noopener">GitHub Issue #76</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Feeding the current policy&#39;s pass rates back into task authoring cut synthesis wall time from 23.4 h to 13.5 h.</li><li>Python-only RL transferred: non-Python SWE-bench Pro V2 tasks rose from 24.69% to 43.37%, so multi-language data may not be required.</li><li>Truncation fell to 3.8% of Verified rollouts, so 90.2% of remaining failures are wrong patches; further gains need better reasoning or verification.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Three RL rounds over 194, 300 and 300 synthetic Python tasks (794 unique) start from Qwen3.5-4B, with no extra SFT or distillation.</li><li>TaskPilot&#39;s six-stage Issue-First pipeline separates issue writing from gold-patch and hidden-test generation, so tests cannot leak teacher hints.</li><li>Tasks are admitted only if the current policy solves 2-5 of 8 rollouts, so difficulty tracks the learning frontier each round.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Versus FrogNano-4B-2609, it uses roughly half the tasks and three rounds instead of five, and releases checkpoints, tasks and code.</li><li>Kim et al.&#39;s statement-only difficulty refinement showed no significant pass-rate change here (-2.30 pp), so difficulty is steered upstream via policy feedback.</li><li>Static PR scraping and bug injection (SWE-Gym, SWE-rebench, R2E-Gym, SWE-smith) ignore the policy; TaskPilot adds a spec barrier and solver feedback.</li></ul><p class="cmp">Compared with: FrogNano-4B-2609, SWE-Gym, SWE-rebench, R2E-Gym, SWE-smith</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>SWE-bench Pro V2 avg@3 reaches 51.61%, versus 31.93% for initial Qwen3.5-4B and 49.22% for FrogNano-4B-2609.</li><li>SWE-bench Verified rises from 40.73% initial to 51.41%, 57.61% and 61.33% across the three rounds.</li><li>On 499 shared Verified tasks it beats FrogNano-4B-2609 by 3.34 pp (61.32% vs. 57.98%) under the same Hermes harness.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="700" alt="Figure 1: The policy-driven task-training loop: TaskPilot&#39;s six-stage Issue-First synthesis, calibration, then asynchronous Binary-TV DPPO, with each round&#39;s checkpoint calibrating the next round&#39;s tasks." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>The policy-driven task-training loop: TaskPilot&#39;s six-stage Issue-First synthesis, calibration, then asynchronous Binary-TV DPPO, with each round&#39;s checkpoint calibrating the next round&#39;s tasks.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.14924" target="_blank" rel="noopener">arXiv 2612.14924, HTML figure fig2_pipeline_architecture.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="497" alt="Figure 4: Main benchmark overview: SWE-bench Pro V2 results and Verified-500 progression across three RL rounds, against FrogNano-4B-2609 and larger Qwen3.5 references." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Main benchmark overview: SWE-bench Pro V2 results and Verified-500 progression across three RL rounds, against FrogNano-4B-2609 and larger Qwen3.5 references.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.14924" target="_blank" rel="noopener">arXiv 2612.14924, HTML figure fig1_benchmark_overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="450" alt="Figure 5: Cross-language transfer from Python-only RL, avg@3 and pass@3 gains, and the shift of failures from truncation to wrong patches." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Cross-language transfer from Python-only RL, avg@3 and pass@3 gains, and the shift of failures from truncation to wrong patches.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.14924" target="_blank" rel="noopener">arXiv 2612.14924, HTML figure fig_transfer_behavior.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Small 4B coding agents need executable training tasks whose difficulty keeps pace with the improving policy, and reproducing prior systems is hard because checkpoints, synthesis pipelines and training code are rarely released together. Fixed synthetic datasets also risk leaking specification hints into hidden tests.</p>
+    <h3>Method</h3>
+    <ul><li>Teacher agent drafts a raw issue, guided by recent too-hard, target and too-easy examples from the current 4B policy.</li><li>A blind, tool-free rewrite strips diagnosis and solution hints; patch and hidden tests are built independently from the public issue only.</li><li>Dual execution checks tests fail on the base repo and pass on the gold patch, then 8 rollouts calibrate difficulty.</li><li>Molt-RL runs asynchronous partial-rollout Binary-TV DPPO with binary rewards and zero reward for truncated rollouts.</li><li>Each round&#39;s selected checkpoint becomes the next round&#39;s calibration policy; Round 2 widens context to 96K and turns to 150.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Pro V2 avg@3: 51.61% vs 31.93% for Qwen3.5-4B (+19.68 pp) and 49.22% for FrogNano-4B-2609.</li><li>Verified avg@3: 61.33% vs 40.73% initial (+20.60 pp); pass@3 rises from 56.60% to 71.80%.</li><li>Non-Python Pro V2 tasks gain +18.68 pp (24.69% to 43.37%) despite Python-only training.</li><li>Online policy feedback cut Round 1 synthesis from 23.4 h to 13.5 h and doubled target-band share to 29.9%.</li><li>Total cost for the released lineage is about 5,330 H20 GPU-hours (about $5,524 rental equivalent).</li></ul>
+    <div class="tbl"><table><caption>avg@3 (%) under the Hermes-based harness</caption><thead><tr><th>Model</th><th>SWE-bench Pro V2</th><th>SWE-bench Verified</th></tr></thead><tbody><tr><td>Qwen3.5-4B (init)</td><td class="num">31.93</td><td class="num">40.73</td></tr><tr><td>FrogNano-4B-2609</td><td class="num">49.22</td><td class="num">57.98</td></tr><tr><td>OpenFrogNano-4B</td><td class="num">51.61</td><td class="num">61.33</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>All 794 training tasks are Python-only; native multi-language synthesis remains untested.</li><li>Harness differences shift 4B scores by 2-3.5 pp for identical weights, and the Pro V2 margin over FrogNano-4B-2609 has a CI touching zero.</li><li>90.2% of remaining Verified failures are finished wrong patches, so more turn budget alone is unlikely to help.</li></ul>
+    <h3>Try this</h3>
+    <p>Run the released OpenFrogNano-4B checkpoint under your own agent harness on a held-out SWE-bench subset, or adapt TaskPilot&#39;s 2-5 of 8 calibration band to your own RL tasks.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">OpenFrogNano trains a 4B coding agent from Qwen3.5-4B with three RL rounds and no extra SFT or distillation. Its TaskPilot pipeline writes issues, patches and hidden tests under an information barrier, then keeps only tasks the current policy solves 2-5 times out of 8. The 794 tasks and 370 optimizer steps lift SWE-bench Pro V2 avg@3 from 31.93% to 51.61% and Verified from 40.73% to 61.33%. Python-only training also helps non-Python tasks, and budget-truncated failures fall from 34.2% to 3.8%. Checkpoints, data and code are released, with a cost of about 5,330 H20 GPU-hours.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>We present OpenFrogNano, an open-source 4B coding agent trained through three rounds of reinforcement learning (RL) from the post-trained Qwen/Qwen3.5-4B checkpoint, without additional supervised fine-tuning or teacher trajectory distillation. The release includes three successive model checkpoints, 794 repository-grounded Python tasks, the TaskPilot task synthesis pipeline, and our adaptations to the open-source Molt-RL training framework. Training alternates online difficulty-calibrated task synthesis with asynchronous partial-rollout Binary-TV DPPO over 370 optimizer steps. Under a network-isolated Hermes-based harness, OpenFrogNano-4B achieves 51.61% avg@3 on SWE-bench Pro V2 (+19.68 pp over initialization) and 61.33% on SWE-bench Verified (+20.60 pp).</p></div>
+</main>
+</body>
+</html>

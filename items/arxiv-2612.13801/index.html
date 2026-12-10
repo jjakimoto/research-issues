@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness engineering cuts coding-agent tokens 57% at matched quality · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.13801 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.13801/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-10</div>
+  <h1>Harness engineering cuts coding-agent tokens 57% at matched quality</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.13801" target="_blank" rel="noopener">MiniMax Code: Harness Engineering for Agent Efficiency</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>MiniMax Code team (MiniMax)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-10</span><span>relevance 3.29/4</span><span>66-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.13801" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.13801" target="_blank" rel="noopener">PDF</a><a href="https://github.com/MiniMax-AI/minimax-code" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/75" target="_blank" rel="noopener">GitHub Issue #75</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>On one model, the top six harnesses score within 1.31 points yet differ nearly threefold in tokens per task; audit harness cost.</li><li>Defer MCP tool schemas behind search: with 162 tools, input tokens fell from 1,016k to 545k at non-inferior pass rate.</li><li>Pair a frontier coordinator with cheap workers: 55%–77% lower API cost, with benchmark means 0.688–0.689 versus 0.700 for all-M4.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>MiniMax Code is an MIT-licensed coding-agent harness: terminal client, headless CLI and in-process runtime.</li><li>Token layer: Tool Search, programmatic tool calling, prefix-cache-friendly windows, compaction with memory, and compact browser and desktop perception.</li><li>Attention layer: Bunny, one coordinator conversation that dispatches isolated task sessions and interrupts the user only for blocked decisions.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Provider-specific server-side search (Anthropic, 2025) is replaced by client-side BM25 tool discovery that works across any model API.</li><li>The Super-agent design decouples router and workers; this adds a reading, writing and recap decomposition of human attention.</li><li>Cordis guarantees clean plugin mounting; this prices the context cost of installed capabilities on unrelated turns.</li></ul><p class="cmp">Compared with: provider-specific server-side search (Anthropic, 2025), Super-agent, Cordis</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>MiniMax Code scores 57.59% versus Claude Code&#39;s 58.18% with 57.1% fewer raw tokens; the paired interval spans zero.</li><li>Programmatic tool calling cut tokens per run by 23% (coding) and 44% (GDPval); GDPval score moved from 81.9 to 80.2.</li><li>Browser programs raised WebArena pass rate from 81.0% to 82.9% with 40% fewer tokens; OSWorld score rose from 62.8 to 69.2.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="967" alt="Figure 26: Score versus candidate tokens per assigned task across eight harnesses on one M4 checkpoint (230 tasks, single run); the dashed line connects non-dominated points." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 26 from the paper</span><span class="kind">result</span>Score versus candidate tokens per assigned task across eight harnesses on one M4 checkpoint (230 tasks, single run); the dashed line connects non-dominated points.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.13801" target="_blank" rel="noopener">arXiv 2612.13801, HTML figure harness_pareto.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="897" alt="Figure 10: Controlled Tool Search evaluations on M4: pass-rate change with 95% CI against the pre-specified margin, and resource or error ratios versus baseline." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 10 from the paper</span><span class="kind">result</span>Controlled Tool Search evaluations on M4: pass-rate change with 95% CI against the pre-specified margin, and resource or error ratios versus baseline.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.13801" target="_blank" rel="noopener">arXiv 2612.13801, HTML figure tool-search-controlled-evals.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="1015" alt="Figure 11: Request timelines for median-request runs on a coding task and a GDPval task, showing programmatic tool calling roughly halving model requests." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 11 from the paper</span><span class="kind">result</span>Request timelines for median-request runs on a coding task and a GDPval task, showing programmatic tool calling roughly halving model requests.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.13801" target="_blank" rel="noopener">arXiv 2612.13801, HTML figure ptc-bench-cases.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent harnesses are often treated as thin wrappers, yet they decide how many tokens, human minutes and reusable know-how each accepted task consumes. Every request re-reads its context, so tool schemas and history are billed repeatedly and a lean-looking agent can still exhaust its user.</p>
+    <h3>Method</h3>
+    <ul><li>Define efficiency as accepted work per unit of scarce resource, gated by a pre-specified non-inferiority margin of 0.05 on quality.</li><li>Token layer: defer MCP tool schemas behind BM25 search, run code-style tool programs, freeze prompt prefixes per compaction window, and compact context and perception.</li><li>Attention layer: the Bunny coordinator keeps a constraint ledger, batches reports, and escalates only login, payment and submission.</li><li>Leverage layer: skills, plugins and Mini Apps with bounded context footprint, analysed through a break-even reuse formula.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Eight harnesses, one M4 checkpoint, 230 tasks: MiniMax Code 57.59% at 20.68M tokens per task versus Claude Code 58.18% at 48.23M.</li><li>Tool Search with 162 tools: estimated cost down 44% with a +4.5 pt pass-rate change; window freezing cut uncached input by 95.9%.</li><li>Attention: Bunny lowered converted attention in all 45 sensitivity settings at K=3 and K=5, for example 0.352x for Flash at K=3.</li><li>Coordinator-worker pairing over 111 tasks: cost 0.23x-0.45x of M4 High + M4 Medium, with quality 0.688-0.689 versus 0.700.</li></ul>
+    <div class="tbl"><table><caption>Eight harnesses on one M4 checkpoint, 230 tasks</caption><thead><tr><th>Harness</th><th>Score (%)</th><th>Tokens per task (M)</th><th>Weighted cost per task (M)</th></tr></thead><tbody><tr><td>claude-code</td><td class="num">58.18</td><td class="num">48.23</td><td class="num">11.16</td></tr><tr><td>omp</td><td class="num">57.64</td><td class="num">23.82</td><td class="num">6.14</td></tr><tr><td>minimax-code</td><td class="num">57.59</td><td class="num">20.68</td><td class="num">5.01</td></tr><tr><td>opencode</td><td class="num">56.96</td><td class="num">25.70</td><td class="num">6.04</td></tr><tr><td>codex</td><td class="num">56.90</td><td class="num">21.31</td><td class="num">5.03</td></tr><tr><td>deepseek-harness</td><td class="num">56.87</td><td class="num">24.01</td><td class="num">6.03</td></tr><tr><td>pi</td><td class="num">54.19</td><td class="num">17.35</td><td class="num">4.21</td></tr><tr><td>hermes</td><td class="num">53.89</td><td class="num">23.62</td><td class="num">5.62</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Attention is converted from boundary text and simulated users across a rate grid, not measured with human participants.</li><li>Many comparisons are single runs without pre-registered margins, and the eight-harness result is one snapshot with native defaults.</li><li>Leverage is observational, with no per-capability counterfactual savings; the authors evaluate their own harness and model.</li></ul>
+    <h3>Try this</h3>
+    <p>Defer rarely used MCP tool schemas behind a search tool and keep the tool list byte-stable within a session, then compare cached input tokens per task.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">MiniMax Code is an open-source coding-agent harness built on the claim that harness design, not only the model, sets what each accepted task costs. Running one M4 checkpoint in eight harnesses on 230 tasks, the top six scores sit within 1.31 points while per-task tokens vary nearly threefold. The authors target token use (tool deferral, programmatic tool calls, cache-stable prefixes, compaction), human attention (a coordinator over isolated sessions) and reuse (skills, plugins, Mini Apps). MiniMax Code matches Claude Code&#39;s score within noise using 57.1% fewer raw tokens. Pairing an M4 coordinator with Flash workers cuts API cost by 55%–77%, at slightly lower quality points.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agent harnesses are often dismissed as thin wrappers around a model, yet running the same M4 checkpoint across eight mainstream coding harnesses on 230 tasks shows that while top-tier scores converge, per-task token cost varies nearly threefold. Because an agent that saves compute by exhausting its user merely shifts the bill into a human attention tax, we formulate whole-system efficiency -- accepted work per unit of scarce resource under a non-inferiority quality gate -- across three human-centered layers: Token Efficiency (eliminating quadratic context re-reading), Attention Efficiency (freeing developers from multi-window supervision via asymmetric model coordination), and Leverage Efficiency (packaging proven workflows into reusable skills, plugins, and Mini Apps that compound across tasks). Engineered across all three layers, MiniMax Code stands on the Pareto frontier -- matching Claude Code&#39;s frontier quality using 57% fewer tokens (less than half the token cost per task), with no harness scoring higher on fewer tokens -- and is open-sourced under the MIT license.</p></div>
+</main>
+</body>
+</html>

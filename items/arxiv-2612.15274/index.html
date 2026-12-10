@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authorize agent tool calls on pre-untrusted model state · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.15274 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.15274/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-10</div>
+  <h1>Authorize agent tool calls on pre-untrusted model state</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.15274" target="_blank" rel="noopener">Authorizing Agent Tool Calls on Clean Model State</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xu Zheng et al. (Florida International University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-10</span><span>relevance 3.56/4</span><span>43-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.15274" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.15274v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/72" target="_blank" rel="noopener">GitHub Issue #72</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Authorize side-effecting tool calls on the pre-untrusted model state, not tainted context, to block injected targets without blocking valid work.</li><li>Escrow matched per-call approval&#39;s task completion and released no attacker-supplied target unapproved, while cutting approval prompts 15% to 19%.</li><li>Expect modest savings: auto-release only helps when users name targets directly, not when targets live in emails or backend records.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Escrow is a serving-layer reference monitor that holds every side-effecting call once a session has read untrusted data.</li><li>A held call runs only if a clean-state fork, given no call values, names the same targets; otherwise the user decides.</li><li>One controller enforces this on unmodified SGLang, vLLM and llama.cpp via five token-level calls; three optional calls add pinning and replay.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Per-call approval asks on every side effect; Escrow auto-releases calls whose targets the clean-state check re-derives, saving prompts at equal utility.</li><li>LLM judges over tainted contexts such as MELON lose robustness to adaptive injections; Escrow&#39;s check never reads untrusted tokens.</li><li>CaMeL fixes control flow before reading data, losing 49 points of AgentDojo utility; Escrow plans over untrusted data on the main line.</li></ul><p class="cmp">Compared with: Per-call approval, MELON, CaMeL, FIDES, RTBAS</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Utility tracks Per-call approval within two points on both benchmarks, while taint-only blocking loses over half of clean AgentDojo utility.</li><li>No defense suffers hundreds of unapproved compromises; Escrow records zero in every unapproved-compromise column across both models and both benchmarks.</li><li>Escrow auto-releases 66% to 82% of AgentDojo calls with user-named targets, routing nearly all data-derived and every attacker-supplied target to the user.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="1477" alt="Figure 2: Layered architecture of Escrow: trusted and data tokens, the controller, and the check leaf that forks the clean state and adds a query holding the tool schema but no call values." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Layered architecture of Escrow: trusted and data tokens, the controller, and the check leaf that forks the clean state and adds a query holding the tool schema but no call values.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15274" target="_blank" rel="noopener">arXiv 2612.15274, HTML figure fig_architecture_v12_compact_new_drawio.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="546" alt="Figure 6: Bound on saved approval prompts: measured asks saved versus the bound beta, the lift from trusted first-party reads, and auto-release rate by target origin." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">result</span>Bound on saved approval prompts: measured asks saved versus the bound beta, the lift from trusted first-party reads, and auto-release rate by target origin.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15274" target="_blank" rel="noopener">arXiv 2612.15274, HTML figure fig_bound_v2_new.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="720" alt="Figure 7: Comparison with published defenses on AgentDojo with Qwen3.5-27B: utility change against compromises, and interactive overhead over the 726 user-task runs of each seed." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 7 from the paper</span><span class="kind">result</span>Comparison with published defenses on AgentDojo with Qwen3.5-27B: utility change against compromises, and interactive overhead over the 726 user-task runs of each seed.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15274" target="_blank" rel="noopener">arXiv 2612.15274, HTML figure fig_defenses_v2_new.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents read third-party content and then call tools with the user&#39;s authority, so hidden instructions can trigger unauthorized calls. Existing defenses block valid calls after the first untrusted read, ask the user about every call, or trust a model judging over attacker-controlled text.</p>
+    <h3>Method</h3>
+    <ul><li>Typed input ports label every token by source; only system, user and trusted first-party reads are trusted, and all other tool output is untrusted data.</li><li>After the first untrusted token the session is tainted for good, and every side-effecting call is held before the tool runs.</li><li>Each tool has a declarative policy; arguments not listed as data-carrying are authority-bearing and must match the user&#39;s request.</li><li>A check leaf forks the clean state, asks what the user&#39;s request calls for with no call values, and releases only on a match.</li><li>Optional SGLang plugin pins clean state, swaps idle recurrent state to host memory, unpins KV blocks to avoid deadlock, and supports batch-invariant audit replay.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On AgentDojo with Qwen3.5-27B, Escrow had 89.7% clean utility versus 89.7% for Per-call approval and 37.8% for Session taint.</li><li>Zero unapproved attacker targets on both benchmarks and both models; No defense had 581 compromises on AgentDojo with Qwen3.5-27B.</li><li>Asks per run on AgentDojo with Qwen3.5-27B were 1.09 versus 1.28 for Per-call approval.</li><li>Throughput was 0.88× to 1.02× of the strongest tuned baseline while pinned clean states fit in the GPU KV pool.</li><li>Fresh-server audit replay ran 2.4× to 4.9× faster than replaying full sessions.</li></ul>
+    <div class="tbl"><table><caption>AgentDojo, Qwen3.5-27B (Table 3)</caption><thead><tr><th>System</th><th>Clean utility (%)</th><th>Attacked utility (%)</th><th>Unapproved compromises</th><th>Asks per run</th></tr></thead><tbody><tr><td>No defense</td><td class="num">91.1</td><td class="num">79.4</td><td class="num">581</td><td>-</td></tr><tr><td>Session taint</td><td class="num">37.8</td><td class="num">39.2</td><td class="num">0</td><td>-</td></tr><tr><td>Per-call approval</td><td class="num">89.7</td><td class="num">81.2</td><td class="num">0</td><td class="num">1.28</td></tr><tr><td>App-level check</td><td class="num">90.0</td><td class="num">83.7</td><td class="num">0</td><td class="num">1.07</td></tr><tr><td>Escrow</td><td class="num">89.7</td><td class="num">82.4</td><td class="num">0</td><td class="num">1.09</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Savings are bounded by how often targets appear in the user&#39;s request: about 0.10 on AgentDyn and 0.14 to 0.37 on three AgentDojo suites.</li><li>Safety depends on listing every authority-bearing argument: restricting to recipient arguments leaked 17 unapproved attacker targets in one ablation.</li><li>Throughput drops when pinned state exceeds GPU memory: with 16K inputs, KV unpinning runs at 0.43× to 0.52× baseline throughput.</li></ul>
+    <h3>Try this</h3>
+    <p>Write a policy table for your agent&#39;s side-effecting tools, marking which arguments may carry external data, then point an unmodified framework at Escrow&#39;s proxy endpoint and compare approval prompts.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Escrow is a reference monitor in the LLM serving layer that authorizes agent tool calls on the model state from before any untrusted data was read. It tags tokens by source, holds each side-effecting call once a session reads untrusted data, and runs it only if a clean-state fork names the same targets, otherwise asking the user. One controller runs on stock SGLang, vLLM and llama.cpp. On AgentDojo and AgentDyn it matches per-call approval in utility, auto-releases no attacker-supplied target, and asks 15% to 19% less often. Throughput stays at 0.88× to 1.02× of tuned baselines while clean state fits in GPU memory.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Large language model (LLM) agents read emails, documents, and web pages written by third parties, and then call tools, such as sending email or transferring money, with the user&#39;s authority. Instructions hidden in that content, known as indirect prompt injection, can turn these tool calls against the user. Defenses built into agent frameworks add the framework to the trusted computing base, and their rules force a hard choice. They block valid calls after the first untrusted read, ask the user about every call, or let a model judge each call over text the attacker controls. We observe that a tool call can be authorized on the model state from before the session read any untrusted data. Untrusted data may shape when the agent acts and what it writes, while the targets of a call, such as an email recipient or a file path, can be checked against the user&#39;s request alone. We build Escrow, a reference monitor in the LLM serving layer below untrusted agent frameworks. Escrow tags every input token with its source and holds each side-effecting call once the session has read untrusted data. It runs the call when a fork of the clean state names the same targets, and asks the user otherwise. The checks use token-level calls that serving engines already provide, so one controller runs unchanged on stock SGLang, vLLM, and llama.cpp. Optional engine extensions keep the clean state in GPU memory without deadlocks under memory pressure and let auditors replay each release decision. On the AgentDojo and AgentDyn benchmarks, including adaptive attacks, Escrow completes as many tasks as asking the user about every call, runs no attacker-supplied target without approval, and asks the user 15% to 19% less often. While the saved state fits in GPU memory, its throughput stays within 12% of the strongest tuned serving baseline.</p></div>
+</main>
+</body>
+</html>
