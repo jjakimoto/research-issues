@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents that jointly route models and compose harnesses · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.16328 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.16328/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-11</div>
+  <h1>Agents that jointly route models and compose harnesses</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.16328" target="_blank" rel="noopener">HarnessWeaver: Continual Self-Improvement through Task-Conditioned Harness Composition and Model Routing</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xiaoqian Zhang et al. (East China Normal University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-11</span><span>relevance 3.78/4</span><span>22-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.16328" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.16328" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/83" target="_blank" rel="noopener">GitHub Issue #83</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Adapt both executor and harness: Full beat Harness-only and Model-only controls on both ALFWorld and Omni-MATH.</li><li>Executor choice dominated on Omni-MATH: Model-only reached 47%/56% first/final success, Harness-only just 11%/9%.</li><li>ALFWorld first-encounter gain over the frozen reference was only 8.6 points; the 22.9-point final-round gain comes from repeated tasks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A Weaver selects an executor and compatible harness components per task from accumulated evidence, favoring low-cost configurations.</li><li>Between rounds, failures are clustered by mechanism and each cluster gets model-only, harness-only and joint candidate revisions.</li><li>Model weights stay fixed; validated updates go to components, routing rules and scoped configurations.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>ACE and Dynamic Cheatsheet retain playbooks or strategies; HarnessWeaver also selects executors from evidence and keeps exact successful assemblies.</li><li>Self-Harness and AutoSaddler validate harness edits; HarnessWeaver treats executor and harness as coupled and compares model-only, harness-only and joint revisions.</li><li>ProgRouter routes models by progress and cost but does not revise the harness; HarnessWeaver pairs routing with harness revision.</li></ul><p class="cmp">Compared with: ACE, Dynamic Cheatsheet, Self-Harness, AutoSaddler, ProgRouter</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Macro-average first-encounter success rose from 31.5% (frozen reference) to 56.8%, 17.7 points above ACE with the 9B executor.</li><li>On Omni-MATH, first-encounter success rose from 13.0% to 55.0% and reached 65.0% on final rounds.</li><li>Full cut Omni-MATH online tokens by 65.5% versus Harness-only and 21.9% versus Model-only.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1418" height="709" alt="Figure 1: Overview: a task-level loop selects an executor and components, executes and evaluates; a round-level loop clusters failures, proposes revisions and validates them before tiered admission." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Overview: a task-level loop selects an executor and components, executes and evaluates; a round-level loop clusters failures, proposes revisions and validates them before tiered admission.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.16328" target="_blank" rel="noopener">arXiv 2612.16328, HTML figure figure1.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="410" alt="Figure 4: Round-wise ALFWorld success across six configurations; each batch starts with a first encounter, followed by repeated evaluations of the same tasks." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Round-wise ALFWorld success across six configurations; each batch starts with a first encounter, followed by repeated evaluations of the same tasks.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.16328" target="_blank" rel="noopener">arXiv 2612.16328, HTML figure alfworld_continuous_rounds.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="357" alt="Figure 5: Adaptation-surface controls on ALFWorld and Omni-MATH: frozen reference, first-encounter and final-round success for Harness-only, Model-only and Full." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Adaptation-surface controls on ALFWorld and Omni-MATH: frozen reference, first-encounter and final-round success for Harness-only, Model-only and Full.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.16328" target="_blank" rel="noopener">arXiv 2612.16328, HTML figure adaptation_surface_controls_both.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A failed agent execution does not say whether the executor or the harness (planning, tool use, execution control) should change. Single global harness updates can also turn brittle on varied task streams, and gains on repeated tasks can be mistaken for transfer.</p>
+    <h3>Method</h3>
+    <ul><li>A Living Pool stores typed prompts, skills, processors and tool controls; playbooks store executor-component configurations.</li><li>At task time the Weaver scores eligible assets by reliability, validation value and context overhead, then assembles an executor plus up to 8 components.</li><li>Reproducible behavioral failures are attributed to a mechanism and clustered; the Evolver proposes model-only, harness-only and joint candidates per cluster.</li><li>A Validator replays source failures and withheld same-family native peers; a Gate admits candidates as Active, Probation, Shadow or Reject.</li><li>Evaluation freezes H0, reports first-encounter success on new batches separately from repeated-task rounds, and tracks a read-only development set.</li></ul>
+    <h3>Results</h3>
+    <ul><li>ALFWorld first-encounter success: 50.0% frozen, 58.6% Full; final round 81.4% (+22.9 points).</li><li>Omni-MATH first-encounter: 13.0% frozen, 55.0% Full; final 65.0%.</li><li>Controls on ALFWorld first/final: Harness-only 54.3%/62.9%, Model-only 48.6%/75.7%, Full 58.6%/81.4%.</li><li>Omni-MATH tokens (M): Harness-only 45.6, Model-only 20.2, Full 15.8.</li><li>Crossed replay on 25 unseen ALFWorld tasks: the retained harness revision added 1 solved task with 27B and 2 with Flash.</li></ul>
+    <div class="tbl"><table><caption>Success rates (%), first encounter / final round</caption><thead><tr><th>Method</th><th>ALFWorld first</th><th>ALFWorld final</th><th>Omni-MATH first</th><th>Omni-MATH final</th></tr></thead><tbody><tr><td>Frozen reference (Qwen3.5-9B)</td><td class="num">50.0</td><td class="num">50.0</td><td class="num">13.0</td><td class="num">13.0</td></tr><tr><td>Dynamic Cheatsheet</td><td class="num">55.7</td><td class="num">55.7</td><td class="num">7.0</td><td class="num">7.0</td></tr><tr><td>ACE</td><td class="num">67.1</td><td class="num">67.1</td><td class="num">11.0</td><td class="num">11.0</td></tr><tr><td>Full HarnessWeaver</td><td class="num">58.6</td><td class="num">81.4</td><td class="num">55.0</td><td class="num">65.0</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>ACE (67.1%) beats Full (58.6%) on ALFWorld first encounter; Full wins there only after repeated-task rounds.</li><li>Only two benchmarks, with single runs; the authors say longer runs and independent repetitions are still needed.</li><li>Candidate validation and multi-round evaluation add substantial inference and environment cost as streams and executor pools grow.</li></ul>
+    <h3>Try this</h3>
+    <p>Before upgrading the model on a failing agent, replay the failed tasks and a few same-family peers with a stronger executor, a revised harness, and both, and keep whichever recovers them cheapest.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">HarnessWeaver adapts an agent without training any weights. At task time a Weaver picks an executor and compatible harness components from a typed pool. Between rounds it clusters failures and proposes model-only, harness-only or joint revisions, admitting them only after execution-based validation. On ALFWorld and Omni-MATH, macro-average first-encounter success rises from 31.5% to 56.8% over a frozen reference, and Full beats both single-surface controls, cutting Omni-MATH tokens by 65.5% and 21.9%. Evidence covers two benchmarks, and ACE scores higher on ALFWorld first encounter (67.1% versus 58.6%).</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Continual self-improvement requires agents to use accumulated experience on subsequent tasks, yet failures may arise from limited executor capability or from inadequate planning, tool use, and execution control in the harness. We introduce HarnessWeaver, a two-timescale framework for continual self-improvement through task-conditioned model routing and harness composition without training model parameters. At task time, the Weaver uses accumulated evidence to select an executor and compatible components from a typed Living Pool. Between rounds, it proposes model, harness, or joint revisions according to failure mechanisms and uses execution-based validation to admit persistent updates. On ALFWorld and Omni-MATH, pre-adaptation references distinguish first-encounter transfer to new batches from within-batch evolution on repeated tasks. HarnessWeaver raises the equal-weight macro-average first-encounter success from 31.5% for the pre-adaptation reference to 56.8% (+25.3 points), outperforming ACE with the default 9B executor (39.1%) by 17.7 points. In protocol-matched single-surface controls across both benchmarks, Full outperforms both Harness-only and Model-only on first-encounter and final-round success (58.6%/81.4% on ALFWorld and 55.0%/65.0% on Omni-MATH), while also reducing total online tokens on Omni-MATH by 65.5% and 21.9%, respectively. These results show that reusable model--harness assemblies can serve as units of adaptation that connect accumulated experience, selective revision, and subsequent execution into a continual self-improvement process.</p></div>
+</main>
+</body>
+</html>

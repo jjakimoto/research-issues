@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Causal graphs reveal which agent skill chunks help or hurt · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.15898 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.15898/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-11</div>
+  <h1>Causal graphs reveal which agent skill chunks help or hurt</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.15898" target="_blank" rel="noopener">Agentic Skill Attribution via Causal Graph Discovery</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yuzhu Mao et al. (Emory University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-11</span><span>relevance 3.42/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.15898" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.15898" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/90" target="_blank" rel="noopener">GitHub Issue #90</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Audit skill documents chunk by chunk: deleting diagnosed harmful chunks raised agent success by 20.3% on average.</li><li>Prune chunks diagnosed as neutral to cut skill text by 31.5% on average with negligible performance impact.</li><li>Do not trust correlation-based chunk scores: deleting Corr-L&#39;s harmful picks lowered ALFWorld success by 16%.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>SACD models an agent run as a graph over task, skill chunks, behaviors and outcome, tracing chunk effects through behaviors.</li><li>It collects skill-level and behavior-level interventional rollouts, then learns graph structure and mechanisms jointly.</li><li>Post-hoc mode diagnoses chunks from an observed rollout; pre-hoc mode predicts behavior and success before execution.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>ContextCite fits a sparse linear surrogate over context ablations; SACD instead models behavior mediators with interventions.</li><li>Failure-attribution methods such as counterfactual replay stay in the behavior layer; SACD traces behaviors back to skill chunks.</li><li>GIES and UT-IGSP discover structure, then estimate mechanisms separately; SACD learns both jointly with DCDI.</li></ul><p class="cmp">Compared with: ContextCite, Corr-L, Corr-NL, GIES, UT-IGSP, Who&amp;When, counterfactual replay</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On ALFWorld, deleting SACD&#39;s harmful chunks gained +22% success and deleting helpful ones lost -26%.</li><li>ALFWorld neutral pruning removed 35.4% of tokens within 2.4% success change; ContextCite removed only 24.8%.</li><li>SACD kept almost perfect outcome accuracy up to 50% missing interventions, nearly 0.95 at 85% missing.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="489" alt="Figure 1: Overview of SACD: the learned causal graph shows how skill chunks influence task outcomes through behavior mediators, for example a chunk encouraging opening the cupboard before picking up the cup." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Overview of SACD: the learned causal graph shows how skill chunks influence task outcomes through behavior mediators, for example a chunk encouraging opening the cupboard before picking up the cup.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15898" target="_blank" rel="noopener">arXiv 2612.15898, HTML figure figure1.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="753" alt="Figure 2: Post-hoc harmful/helpful chunk diagnosis on ALFWorld: precision, recall, harmful-deletion gain and helpful-deletion loss for SACD and baselines." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Post-hoc harmful/helpful chunk diagnosis on ALFWorld: precision, recall, harmful-deletion gain and helpful-deletion loss for SACD and baselines.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15898" target="_blank" rel="noopener">arXiv 2612.15898, HTML figure method_metric_comparison.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="569" alt="Figure 3: Neutral-chunk pruning on ALFWorld: tokens removed versus change in task success rate after removing chunks diagnosed as neutral or low-effect." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Neutral-chunk pruning on ALFWorld: tokens removed versus change in task success rate after removing chunks diagnosed as neutral or low-effect.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15898" target="_blank" rel="noopener">arXiv 2612.15898, HTML figure token_saving_success_tradeoff.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Skill documents given to LLM agents are split into chunks, and some chunks are redundant or harmful. Chunk-level effects reach the outcome through multi-step behaviors, so gradient, attention and failure-attribution methods do not answer which chunk to keep.</p>
+    <h3>Method</h3>
+    <ul><li>Build a heterogeneous graph of task, skill-chunk, behavior (existence, pair-order, success) and outcome nodes, constrained so behaviors cannot cause skills.</li><li>Collect skill-level interventions (add or remove chunks) and behavior-level interventions (force, suppress or reorder behaviors) from agent rollouts.</li><li>Learn the skill-to-behavior and behavior-to-outcome graphs with DCDI, a differentiable causal discovery method that handles interventional data.</li><li>Score a chunk as the change in estimated success, post-hoc from an observed trajectory or pre-hoc from the task alone.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On ALFWorld, deleting SACD&#39;s harmful chunks gained +22% success and deleting helpful ones lost -26%.</li><li>ALFWorld neutral pruning removed 35.4% of tokens within 2.4% success change; ContextCite removed only 24.8%.</li><li>SACD kept almost perfect outcome accuracy up to 50% missing interventions, nearly 0.95 at 85% missing.</li></ul>
+    <div class="tbl"><table><caption>Post-hoc attribution on tau-bench</caption><thead><tr><th>Method</th><th>Harmful del. gain</th><th>Helpful del. loss</th><th>Tokens removed (%)</th><th>Delta SR (%)</th></tr></thead><tbody><tr><td>ContextCite</td><td class="num">0.10</td><td class="num">-0.15</td><td class="num">19.3</td><td class="num">-3.4</td></tr><tr><td>Corr-NL</td><td class="num">-0.14</td><td class="num">-0.03</td><td class="num">44.9</td><td class="num">-12.6</td></tr><tr><td>GIES</td><td class="num">0.04</td><td class="num">-0.06</td><td class="num">17.5</td><td class="num">-4.1</td></tr><tr><td>UT-IGSP</td><td class="num">-0.06</td><td class="num">-0.07</td><td class="num">38.2</td><td class="num">-9.3</td></tr><tr><td>SACD (Ours)</td><td class="num">0.24</td><td class="num">-0.29</td><td class="num">27.6</td><td class="num">-2.8</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Needs many interventional rollouts per task; the authors list more sample-efficient intervention strategies as future work.</li><li>The behavior layer is a fixed set of primitive behaviors, so open-ended action spaces are not yet covered.</li><li>Evaluated with one agent model on author-written skill documents; the post-hoc score gives effect sign, not calibrated magnitude.</li></ul>
+    <h3>Try this</h3>
+    <p>Ablate each chunk of one skill document across several random seeds and compare success rates; drop chunks whose removal does not hurt.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Skill documents given to LLM agents can contain chunks that hurt task success. SACD models each agent run as a graph linking task, skill chunks, behaviors and outcome, and learns it from interventional rollouts with differentiable causal discovery. The learned graph labels chunks helpful, harmful or neutral after a run, and predicts their effect before one. Removing diagnosed harmful chunks raised success by 20.3% on average, and pruning neutral chunks cut skill text by 31.5%. It beat correlation-based and standard causal-discovery baselines on four agent benchmarks.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>As large language model (LLM) agents are deployed in increasingly complex interactive environments, reusable skill documents have emerged as a modular way to store procedural knowledge. These documents can be incorporated into the agent’s input context as needed. However, recent benchmarks reveal that even carefully crafted skill documents can contain redundant or harmful chunks that degrade task performance. This motivates the problem of agentic skill attribution, which asks how individual skill chunks influence task success. To address this problem, this paper proposes Skill Attribution via Causal Discovery (SACD), a framework that recovers the skill–behavior–outcome attribution pathway by modeling agent-environment interactions as a heterogeneous graph over task contexts, skill chunks, agent behaviors, and task success. SACD collects both skill-level and behavior-level interventional data to mitigate confounding in observational rollouts, and adapts differentiable causal discovery to jointly learn the underlying causal structure and mechanisms. The learned model supports two attribution settings: post-hoc diagnosis, which identifies beneficial, harmful, or neutral chunks based on the behaviors promoted within executed trajectories, and pre-hoc prediction, which estimates skill-induced behavior and outcome distributions prior to execution. Across multiple benchmarks, SACD’s post-hoc diagnosis enables harmful-chunk removal that improves success rates by 20.3% on average, and neutral-chunk pruning that compresses skill text by 31.5% with negligible performance loss. In pre-hoc settings, SACD also consistently outperforms correlation-based and standard causal discovery baselines in behavior and outcome prediction. These results highlight SACD’s potential for interpreting, auditing, and improving agent skill documents.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous research loops mostly measure quantization noise · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.15967 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.15967/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-11</div>
+  <h1>Autonomous research loops mostly measure quantization noise</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.15967" target="_blank" rel="noopener">Your Research Loop Is Measuring Noise: Accept Rules for Autonomous Experimentation</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jalaian et al. (University of West Florida)</span><span class="chip">Autonomous research</span><span class="chip t">paper/analysis</span><span>2026-12-11</span><span>relevance 3.54/4</span><span>25-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.15967" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.15967" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/86" target="_blank" rel="noopener">GitHub Issue #86</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Measure replicate noise on the quantized artifact you score: its SD runs 0.21 to 0.89 points after quantization.</li><li>Do not accept on one run: best-of-one keeps 45.8% of worthless changes, while a five-run Welch test holds 4.6%.</li><li>Do not gate on validation loss as a proxy: its correlation with accuracy runs from −0.64 to +0.62 across tasks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Re-quantizing one model is noisy via its unseeded shuffle, but a fixed order leaves between-model variance unchanged (1.07×).</li><li>The optimizer effect the pipeline was built to find is not detected: 0.00±0.07 points pooled, so ρ≤0.13.</li><li>The loss the search minimises does not track accuracy: pooled r=+0.08 over 480 runs.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>16 conditions (8 tasks × two optimizers) were each re-executed 30 times: 480 runs and 7680 hyperparameter trials.</li><li>Pipeline: a 70B teacher distilled into a Llama 3.2-3B student, then quantized to 4-bit weights with GPTQ.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Quantization raises replicate SD 1.5–9.7× (median 3.8×) over the trained model, in all 16 conditions.</li><li>Between identical runs, an apparent gain of at least 0.5 points appears 21.6% of the time after quantization versus 1.8% before.</li><li>Peeking with a Welch test after every run inflates false accepts to 11.4% against a nominal 5%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="788" alt="Figure 1: Per-condition replicate SD at n=30 before and after 4-bit GPTQ quantization; after it, 9 of 16 conditions exceed the 0.5-point improvement line." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Per-condition replicate SD at n=30 before and after 4-bit GPTQ quantization; after it, 9 of 16 conditions exceed the 0.5-point improvement line.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.15967" target="_blank" rel="noopener">arXiv 2612.15967, HTML figure fig_floor.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 2: False-accept rate and power of five accept rules replayed on real runs; best-of-one accepts 45.8% of null candidates." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 2 from the paper</span><span class="kind">result</span>False-accept rate and power of five accept rules replayed on real runs; best-of-one accepts 45.8% of null candidates.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.15967" target="_blank" rel="noopener">arXiv PDF, page 6</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Autonomous research loops accept a change if one run beats the incumbent, which is sound only if the effect is large relative to re-execution noise. The authors measure that noise for a published LLM distillation-and-quantization pipeline, then test accept rules on the real runs.</p>
+    <h3>Method</h3>
+    <ul><li>Re-execute each of 16 conditions 30 times under one pinned evaluation harness, with matched pre- and post-quantization scores.</li><li>Run controls that separate quantizer, calibration-order and search noise.</li><li>Replay accept rules (best-of-one, Welch, peeking, e-processes) by resampling the real runs.</li><li>Recompute the headline claim of the authors&#39; own earlier manuscript from its published table.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Replicate SD is 0.09–0.32 points before quantization and 0.21–0.89 after, 1.5–9.7× larger.</li><li>Pooled optimizer effect is 0.00±0.07 points, so ρ≤0.13 and one run is a coin flip.</li><li>Best-of-one accepts 45.8% of identical candidates; peeking 11.4%; a five-run Welch test 4.6%.</li><li>The earlier manuscript&#39;s claim holds on 8/8 tasks by maximum but 3/8 by mean.</li></ul>
+    <div class="tbl"><table><caption>Accept rules replayed on real pre-quantization runs (alpha 0.05)</caption><thead><tr><th>Accept rule</th><th>False accept</th><th>Power at 0.5 SD</th><th>Power at 1 SD</th></tr></thead><tbody><tr><td>best-of-1</td><td class="num">0.458</td><td class="num">0.672</td><td class="num">0.833</td></tr><tr><td>fixed-sample Welch, k=5</td><td class="num">0.046</td><td class="num">0.180</td><td class="num">0.422</td></tr><tr><td>naive sequential peeking</td><td class="num">0.114</td><td class="num">0.319</td><td class="num">0.594</td></tr><tr><td>e-process, plug-in incumbent mean</td><td class="num">0.038</td><td class="num">0.181</td><td class="num">0.487</td></tr><tr><td>e-process, information clock</td><td class="num">0.002</td><td class="num">0.019</td><td class="num">0.108</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>One pipeline, model family, 3B scale, quantizer, GPU type and frozen dataset; the noise numbers should not be transplanted.</li><li>The measured ρ is for one null proposal; effects an agent proposes elsewhere may be larger.</li><li>The accept-rule race treats proposals as independent, which a real agent&#39;s are not.</li></ul>
+    <h3>Try this</h3>
+    <p>Re-run your loop&#39;s incumbent configuration about nine times, after every post-processing step, to estimate σ before trusting any single-run accept.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors re-executed a published distillation-and-quantization pipeline 30 times in each of 16 conditions to measure the noise an autonomous research loop faces. Replicate SD is 0.09–0.32 points before 4-bit quantization and 0.21–0.89 after, and re-quantizing one model reproduces most of that spread, a noise that comes from the quantizer&#39;s unseeded calibration shuffle, though a fixed order leaves the variance between models not detectably changed (ratio 1.07). The optimizer effect the pipeline was built to find is not detected (0.00±0.07 points). Replaying accept rules on the real runs, best-of-one accepts 45.8% of identical candidates and peeking 11.4%, while a valid e-process has little power. Their own earlier manuscript&#39;s headline claim holds on 3 of 8 tasks when summarised by mean.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Autonomous research loops now run unattended: an agent proposes a change, trains, compares against the incumbent, and keeps the change if the number improved. Deployed loops such as Karpathy&#39;s autoresearch decide on a single run. Whether that is sound depends on one ratio, $\rho$, between the effect the loop is hunting and the standard deviation of re-executing the same code. We measure it for a published LLM distillation-and-quantization pipeline, re-executing each of 16 conditions 30 times under a pinned evaluation environment (480 runs, 7680 logged hyperparameter trials). Before 4-bit quantization the replicate SD is 0.09-0.32 accuracy points; after it, the metric the pipeline reports varies by 0.21-0.89. Quantizing the same trained model again varies about as much as a fresh re-execution does: the quantizer adds noise of its own. The optimizer effect the pipeline was built to find is not detected (0.00 +/- 0.07 points, inverse-variance pooled), so $\rho \le 0.13$ for the pooled effect, and the validation loss its search minimises does not track accuracy. Replaying accept rules over the real runs, best-of-one keeps 45.8% of exactly neutral candidates and peeking after every run 11.4%, against a nominal 5%. A Robbins normal-mixture e-process that plugs in the incumbent&#39;s estimated mean is not anytime-valid; a valid version on the information clock has 1.9% power at a half-SD effect against 18.0% for a fixed five-run Welch test. Finally, we examine a manuscript on which we are co-authors: its headline claim compares the maximum of five search replicates with one baseline run, and holds on 3 of 8 tasks when the same runs are summarised by their mean.</p></div>
+</main>
+</body>
+</html>

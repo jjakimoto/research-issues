@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test harness edits at the state where agents fail · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.17171 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17171/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-11</div>
+  <h1>Test harness edits at the state where agents fail</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.17171" target="_blank" rel="noopener">ASSAY: Testing Harness Edits Where the Agent Fails</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yang Meng et al. (University of Chicago)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-11</span><span>relevance 3.89/4</span><span>24-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.17171" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.17171" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/82" target="_blank" rel="noopener">GitHub Issue #82</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Judge a harness edit by paired on/off runs from the same replayed state, not by rerunning whole tasks.</li><li>Re-running an unchanged harness turns 24–29% of failing tasks into passes, so single-run score gains are unreliable.</li><li>Assay needs environments restorable from a logged prefix; without that, state-level on/off tests are not possible.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each candidate edit is a hypothesis: at a specific execution state, a specific change raises the chance of success.</li><li>Failures are located at the state where passing and failing runs of one task part, using a prefix tree.</li><li>Edits that win locally are admitted only after a sequential test on states the proposer never saw.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Delta debugging (Zeller, 2002) isolates where two program runs diverge; Assay applies that comparison to passing and failing agent runs.</li><li>Prior replay checks compare whole runs after a failure; Assay runs on/off continuations from each state where the edit first acts.</li><li>Prior admission checks ask whether a gain is real; Assay asks whether it comes from where the edit acts.</li></ul><p class="cmp">Compared with: delta debugging, Wang et al., 2026c, GEPA, SkillOpt, Meta-Harness</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Assay wins all eight benchmark-executor cells, beating the strongest baseline by 3.1 to 10.4 points (5.6 on average).</li><li>Best-of-N, using the same proposer without testing, trails Assay by 6.1 to 22.3 points.</li><li>Assay spends fewer search rollouts than every baseline in seven of the eight settings.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="658" alt="Figure 2: One round of Assay: locate the state where failing runs part from passing ones, test the edit on/off from that replayed state, then admit survivors via a test on unseen tasks." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>One round of Assay: locate the state where failing runs part from passing ones, test the edit on/off from that replayed state, then admit survivors via a test on unseen tasks.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17171" target="_blank" rel="noopener">arXiv 2612.17171, HTML figure fig2_pipeline_v4.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="840" height="315" alt="Figure 4: One on/off pair on WebShop: both continuations start from the same replayed state; with the rule on, the agent opens the top hit and buys the target item." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">method</span>One on/off pair on WebShop: both continuations start from the same replayed state; with the rule on, the agent opens the top hit and buys the target item.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17171" target="_blank" rel="noopener">arXiv 2612.17171, HTML figure fig_onoff_example.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="857" alt="Figure 6: Held-out estimates against test effects for the 42 WebShop candidates that passed the local test, with 95% intervals on the 400 test goals." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">result</span>Held-out estimates against test effects for the 42 WebShop candidates that passed the local test, with 95% intervals on the 400 test goals.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17171" target="_blank" rel="noopener">arXiv 2612.17171, HTML figure fig_decisions_tests.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Harness evolvers decide where to edit and whether to keep an edit from trajectory outcomes. An outcome arrives only at the episode end and does not say where the run went wrong. A pass also does not show the edit helped, since reruns vary and may avoid the edit entirely.</p>
+    <h3>Method</h3>
+    <ul><li>Run each task several times and merge runs into a prefix tree whose nodes carry Beta posteriors on success.</li><li>Rank cases (a failing run, its closest passing run, the state where they part) and give the top 20 to the proposer.</li><li>Screen candidate triggers offline on logged runs, then replay the prefix and run paired on/off continuations from the activation state.</li><li>Admit up to three candidates per round via a sequential test in batches of five held-out states, stopping early when the decision is settled.</li></ul>
+    <h3>Results</h3>
+    <ul><li>WebShop with the 27B executor: test success rises from 15.5% (H0) to 60.0%; the best baseline, Meta-Harness, reaches 51.5%.</li><li>Removing the tree and running each task once leaves WebShop at 15.3%, no better than H0.</li><li>The held-out test admits 27 of 31 edits with significant positive effect; outcome-based admission admits 12.</li><li>Prefix replay saves 35–52% of executor tokens per on/off pair.</li></ul>
+    <div class="tbl"><table><caption>Test success (%), Qwen3.8-27B</caption><thead><tr><th>Method</th><th>WebShop</th><th>AppWorld</th></tr></thead><tbody><tr><td>H0 (starting harness)</td><td class="num">15.5</td><td class="num">14.0</td></tr><tr><td>GEPA</td><td class="num">41.0</td><td class="num">65.8</td></tr><tr><td>SkillOpt</td><td class="num">45.1</td><td class="num">68.2</td></tr><tr><td>Meta-Harness</td><td class="num">51.5</td><td class="num">60.1</td></tr><tr><td>Best-of-N</td><td class="num">45.3</td><td class="num">56.3</td></tr><tr><td>Assay</td><td class="num">60.0</td><td class="num">78.6</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Assay tests candidates but does not improve them: if no proposal captures what an expert would write, a reliable test can only reject.</li><li>It is less suited to environments that cannot be restored from a logged prefix.</li><li>The held-out test admits 6 of 11 edits without effect, trading precision for recall.</li></ul>
+    <h3>Try this</h3>
+    <p>Before keeping a prompt or tool edit on your agent, replay a logged prefix to the state where the edit triggers and compare paired with/without continuations.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">ASSAY is a harness-evolution method that treats every candidate edit to an agent&#39;s prompts, tools or control logic as a hypothesis tied to an execution state. It merges repeated runs into a prefix tree to find where passing and failing runs part, then replays the logged prefix and runs paired with-and-without-edit continuations from that state. Surviving edits face a sequential test on held-out states the proposer never saw. On WebShop, ScienceWorld, AppWorld and GAIA2 with two frozen executors, it wins all eight settings, averaging 5.6 points above the strongest baseline under the same rollout budget. Prefix replay cuts executor tokens per on/off pair by 35–52%.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Automatic harness evolution improves LLM agents by editing the prompts, tools, memory, and control logic around a frozen model. Each round uses failed trajectories to guide edits and tests whether those edits help, but trajectory outcomes serve neither step well. An outcome does not say where the run went wrong, since it arrives only at the end of the episode; nor does a pass say the edit helped, since a rerun may succeed with the original harness or along a path where the edit never activates. We introduce ASSAY, which treats each candidate edit as a hypothesis about what would happen if the harness intervened at a particular execution state. ASSAY organizes trajectories into a prefix tree to identify states where successful and failed runs diverge. It then branches from the same state and conducts paired counterfactual runs with and without the edit. Finally, a sequential test repeats these paired runs on held-out states unseen during proposal generation and keeps the edit only if it still helps. Across WebShop, ScienceWorld, AppWorld, and GAIA2 with Qwen3.8-27B and DeepSeek V4.1-Flash, ASSAY achieves the highest test score among the evolution methods in all eight settings we evaluate, on average 5.6 points above the strongest baseline under the same rollout budget.</p></div>
+</main>
+</body>
+</html>

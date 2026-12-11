@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-first code review cuts human change requests threefold · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7766039 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7766039/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-11</div>
+  <h1>AI-first code review cuts human change requests threefold</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7766039" target="_blank" rel="noopener">Reviewing after the Bot: How AI-First Pull-request Feedback Suppresses Human Scrutiny without Reducing Escaped Defects</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Shashi Nath Kumar (Independent Researcher)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-10</span><span>relevance 3.35/4</span><span>64-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7766039" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/88" target="_blank" rel="noopener">GitHub Issue #88</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Defer bot review comments on critical paths until a human has reviewed: bot-first cut change requests from 14.03% to 4.67%.</li><li>Do not credit AI-first review with catching bugs: escaped 30-day defects showed no reduction (cold-file OR 1.03).</li><li>Put deterministic checks in blocking CI; advisory banners did not deter merges (98.47% flagged vs. 97.73% clean).</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>A human first review requests changes in 4.67% of pull requests when a bot comments first, versus 14.03% human-first.</li><li>The drop persists when the bot posts only a summary with no inline comments and no interim fix commits (4.33%).</li><li>A placebo where the bot comments after the human shows no suppression, so arrival order drives the effect.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Observational study of 6,004 human-reviewed AIDev pull requests, split by whether a bot or a human reviewed first.</li><li>Escaped bugs are proxied by SZZ: a later bugfix commit touching a PR&#39;s files within 30 days of merge.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Bot-first PRs had no fewer 30-day escaped bugs (cold-file OR 1.03, N = 4,945) despite vetoes dropping to 4.33%.</li><li>A raw self-merge penalty of 12.38 pp (46.72% vs. 34.34%) vanishes after controls (adjusted logit OR 1.0222).</li><li>Advisory risk banners did not deter agent merges: 98.47% of flagged PRs merged versus 97.73% of clean ones.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1350" height="650" alt="Figure 1: First-human change-request rate by review arm (left) and within-repository and pre-treatment odds ratios (right) for AI-first review." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>First-human change-request rate by review arm (left) and within-repository and pre-treatment odds ratios (right) for AI-first review.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7766039" target="_blank" rel="noopener">SSRN PDF, page 13</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1350" height="570" alt="Figure 2: Escaped-bug odds ratios show parity across arms (left); the raw self-merge penalty disappears under controls (right)." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Escaped-bug odds ratios show parity across arms (left); the raw self-merge penalty disappears under controls (right).<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7766039" target="_blank" rel="noopener">SSRN PDF, page 18</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1350" height="590" alt="Figure 3: Line-level git blame precision with equivalence tests (left) and pre-merge resolution of SAST alerts versus bots and humans (right)." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Line-level git blame precision with equivalence tests (left) and pre-merge resolution of SAST alerts versus bots and humans (right).<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7766039" target="_blank" rel="noopener">SSRN PDF, page 20</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Teams deploy AI review bots to comment on pull requests before a human arrives, assuming an automated first pass is free extra safety. The paper asks whether bot-first arrival changes how critically the first human reviews, and whether it earns that back through fewer escaped defects.</p>
+    <h3>Method</h3>
+    <ul><li>Compare four arms of 6,004 human-reviewed AIDev PRs: bot-first summary-only, bot-first inline, human-first and bot-free.</li><li>Outcome is whether the first human review requests changes, with within-repository Mantel-Haenszel stratification and pre-treatment logistic controls.</li><li>A temporal placebo compares human-first with bot-free PRs, and a zero-inline, zero-commit stratum tests bug absorption.</li><li>Escaped defects use bare-git SZZ over 4,945 calendar-eligible PRs, with cold-file filtering and 980 git blame audits.</li><li>A wild study tracks typed decision-model linters across 10,147 TypeSafe Jev pull requests.</li></ul>
+    <h3>Results</h3>
+    <ul><li>First-human change requests: 4.67% bot-first vs. 14.03% human-first and 13.96% bot-free.</li><li>Summary-only, zero-commit core (N = 462) still shows a 4.33% veto rate (OR 0.33 vs. bot-free).</li><li>Escaped 30-day bug odds show no protective reduction (cold-file OR 1.03, p = 0.926).</li><li>Double Simpson&#39;s paradox: raw +12.38 pp self-merge penalty becomes OR 1.02 (p = 0.779) after controls.</li><li>Advisory risk banners: 98.47% of flagged vs. 97.73% of clean PRs merged (N = 263).</li></ul>
+    <div class="tbl"><table><caption>First-human CHANGES_REQUESTED rate by review arm</caption><thead><tr><th>Arm</th><th>N</th><th>Veto rate</th></tr></thead><tbody><tr><td>Bot-first (all)</td><td class="num">1,284</td><td class="num">4.67%</td></tr><tr><td>Bot-first, zero inline and zero commit</td><td class="num">462</td><td class="num">4.33%</td></tr><tr><td>Human-first</td><td class="num">392</td><td class="num">14.03%</td></tr><tr><td>Bot-free</td><td class="num">4,328</td><td class="num">13.96%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Observational data cannot randomize arrival order; effect concentrates in Copilot-reviewer repositories and is not seen for CodeRabbit.</li><li>File-level SZZ matches only 30.82% of fixes at the exact line, so defect measurement is noisy.</li><li>Open-source GitHub projects and early adopters only; the study is a single-author working paper, not peer reviewed.</li></ul>
+    <h3>Try this</h3>
+    <p>Hold bot review comments on one critical-path repository until a human has submitted a verdict, then compare change-request rates against your current baseline.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">This observational study of 6,004 human-reviewed pull requests finds that when a review bot comments before the first human, the human requests changes in 4.67% of cases versus 14.03% when the human goes first. The drop persists when the bot posts only a summary with no inline comments, and a placebo with the bot arriving second shows no effect. Bot-first review brought no reduction in 30-day escaped bugs across 4,945 pull requests. Naive post-merge penalties for unreviewed self-merges vanish under repository, diff-size and hotspot controls. Non-blocking advisory risk banners did not deter agent merges: 98.47% of flagged pull requests merged versus 97.73% of clean ones.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Replicatio n Packag e &amp;amp; Datas et: Z eno do DOI 10.5281/zeno do .24641064 • GitHub github.com/kumarshaz/reviewing-after-thebot-replication Abstra c t Software engineering teams increasingly deploy automated AI code-review bots to review pull requests before human maintainers inspect the diff, assuming that an automated first pass catches defects early without degrading human oversight. I evaluate that assumption across 51,436 de duplic ate d primary pull re que s ts (51,440 tool-PR evaluations across AIDev, a live November 28, 2026 refresh of TypeSafe Jev, and CodeReviewBench) anchored to 1,066 ac c e s s ible bareg it re pos itory c lone s (91.03% of all 1,171 human-reviewed AIDev repositories), 980 bounde d line-le ve l git blame audits , and 58 c lone d s tatic-s e c urity-analys is re pos itorie s. Conditioning on the 6,004 curated AIDev pull requests that receive formal human review, I find a non-c ommutative re vie w-orde r anc horing e ffe c t: when an automated review bot comments before the first human reviewer, unconfounded first-human CHANGES_REQUESTED vetoes drop 3.00× (4.67% vs. 14.03% when a human reviews first; Fisher p = 3.56 × 10⁻⁹, Benjamini-Hochberg q = 4.98 × 10⁻⁸; withinrepository Mantel-Haenszel OR MH = 0.24, q = 1.34 × 10⁻³; pre-treatment logistic OR = 0.41, q = 6.86 × 10⁻⁴). A two-way temporal placebo comparing human-first against bot-free pull requests across 100 shared repositories yields zero suppression (OR MH = 1.31, p = 0.337). Crucially, benign pre-merge bug absorption fails two independent tests: pull requests where a bot posts only a top-level summary with z e ro inline c omme nts and z e ro inte rim fix c ommits (N = 462) still suffer a 4.33% human veto rate (OR MH = 0.33, q = 4.22 × 10⁻³), and across 4,945 calendar-eligible pull requests (981 repositories), exact pull-request-level 30-day escaped-bug rates show zero protective reduction (OR MH = 1.03-1.56, never protective; cold-file parity OR MH = 1.03, p = 0.926). Second, I resolve a double Simps on&#39;s paradox in post-merge defect attribution (N = 9,197 pull requests across 815 repositories): naive unreviewed self-merge penalties (+12.38 pp) vanish under repository, diff-size, and hotspot controls (OR = 1.02, p = 0.779; cold-file Cox HR = 0.99, p = 0.871), while formal TOST equivalence confirms uniform line-level git blame precision (30.82% strict, 50.10% within ±5 lines; ±15 pp equivalence p ≤ 0.0225) and five-fold cross-validation retires heuristic composite repository risk scoring in favor of disaggregated covariates (AUC = 0.7957 vs. 0.7595, DeLong p = 0.0011). Third, across 10,147 pull requests in 218 TypeSafe Jev repositories, compact structured decision signals compress prose 4.20×-10.09× at USD 0.0262 per pull request, yet non-blocking advisory risk histograms fail conclusively to deter automated merges (98.47% flagged vs. 97.73% clean, 100% power). Effective governance therefore requires separating c og nitive re vie w orde r-keeping critical paths human-first-from s truc tural g ate authority. Keywo rds: AI co de review, auto matio n bias, review-o rder ancho ring , pull-request g o vernance, SZ Z defect attributio n, Simpso n&#39;s parado x, static security analysis, typed decisio n mo dels, o pen-science replicatio n</p></div>
+</main>
+</body>
+</html>

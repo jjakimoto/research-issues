@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typed plans and a cheap verifier match large reviewers · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.17231 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17231/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-11</div>
+  <h1>Typed plans and a cheap verifier match large reviewers</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.17231" target="_blank" rel="noopener">Typed Plans, Lightweight Judges: Rethinking Representation and Verification in Tool-Calling Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Akshat Pandey et al. (IIIT Hyderabad)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-11</span><span>relevance 3.76/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.17231" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.17231" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/84" target="_blank" rel="noopener">GitHub Issue #84</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>A 4B planner with a cheap gate reaches 91.2 on BFCL Non-Live against 91.8 for a large-reviewer system.</li><li>Gate big-model review: calls fell from 1.33 to 0.14 per task and harm from 11.7% to 0.6% on BFCL Non-Live.</li><li>Measure help and harm, not accuracy: review cost the 27B planner 2.8 and 1.8 points on TaskBench HuggingFace and Multimedia.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A small planner writes a typed IR whose steps carry data references, declared return types and a safe or danger tag.</li><li>JEV, a decision-only verifier, screens the plan and each step output, so the 27B model edits or judges only when flagged.</li><li>Execution runs in dependency-aware parallel waves with a per-task cache, so repairs rerun only patched steps and their descendants.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Reinforced Agent reviews every provisional call with a large LLM; here a verifier gates and the large model runs only when flagged.</li><li>GNNVerifier writes plans as graphs and checks mainly before execution; typed IR also specifies return-type interfaces and gets post-step checks.</li><li>ToolTree searches tool trajectories with Monte Carlo Tree Search at repeated evaluation cost; this repairs one plan locally only when flagged.</li></ul><p class="cmp">Compared with: Reinforced Agent, GNNVerifier, ToolTree</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>BFCL Non-Live: 91.2 vs 91.8 for the best published system, 0.6% harm vs 11.7%, 0.14 vs 1.33 big calls per task.</li><li>With a 27B planner, TaskBench plan accuracy beats GPT-4o plus GNNVerifier on HuggingFace (53.4 vs 43.8) and Multimedia (66.8 vs 58.6).</li><li>LoRA tuning gives the best BFCL accuracy (94.9 Non-Live, 81.7 Live) but cuts Non-Live reviewer help from 6.0% to 2.1%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="565" height="503" alt="Figure 2: JEV architecture: if the verifier is confident the wave executes, otherwise a stronger LLM replans the node." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>JEV architecture: if the verifier is confident the wave executes, otherwise a stronger LLM replans the node.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17231" target="_blank" rel="noopener">arXiv 2612.17231, HTML figure jev.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="910" height="1287" alt="Figure 1: Execution-aware verification and recovery pipeline: the 27B model is called only when JEV flags a plan or a step output." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Execution-aware verification and recovery pipeline: the 27B model is called only when JEV flags a plan or a step output.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.17231" target="_blank" rel="noopener">arXiv PDF, page 4</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="910" height="1287" alt="Table 4: BFCL v3 results: accuracy, irrelevance, help:harm and reviewer calls per task for Reinforced Agent baselines and the 4B JEV pipeline." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 from the paper</span><span class="kind">result</span>BFCL v3 results: accuracy, irrelevance, help:harm and reviewer calls per task for Reinforced Agent baselines and the 4B JEV pipeline.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.17231" target="_blank" rel="noopener">arXiv PDF, page 5</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Tool-calling agents are often checked by a large reviewer model on every provisional call, which is costly and can hallucinate, approving wrong plans or breaking correct ones. How a plan is written, and whether that makes it safer to check, is studied far less than the reviewer itself.</p>
+    <h3>Method</h3>
+    <ul><li>A Qwen3-4B planner writes a typed IR plan; each step has tool, args, after, returns, optional when condition and a safety tag.</li><li>JEV returns label probabilities for the whole plan before execution; the plan is flagged when 1-P(Okay) is at least 0.5.</li><li>A flagged plan goes to a 27B editor for at most two rounds; after each execution wave JEV checks every step output.</li><li>Flagged steps go to a 27B judge that patches locally, at most three repairs per task; passed outputs are cached.</li><li>A LoRA planner is trained on 19,827 plans from xLAM, ToolACE, SGD, ABCD and other sources, converted to typed IR.</li></ul>
+    <h3>Results</h3>
+    <ul><li>BFCL Non-Live: 91.2 relevance vs 91.8 for GPT-4o with an o3-mini reviewer and 90.9 for GPT-4o alone.</li><li>Same benchmark: 0.14 vs 1.33 reviewer calls per task and help:harm of 9.1:1 vs 3.1:1.</li><li>Typed IR is broken less than a graph plan: help:harm 9.1:1 vs 3.7:1 on Non-Live.</li><li>On TaskBench the 27B planner loses accuracy with review on HuggingFace (56.2 to 53.4) and Multimedia (68.6 to 66.8).</li><li>On tau2-bench, 27B with LoRA and OpenJev averages 62.3 against 55.8 for GPT-4o plus reviewer.</li></ul>
+    <div class="tbl"><table><caption>BFCL v3 Non-Live (1,240 tasks) and Live (2,195 tasks)</caption><thead><tr><th>System</th><th>Non-Live acc</th><th>Non-Live help:harm</th><th>Non-Live reviewer calls</th><th>Live acc</th><th>Live reviewer calls</th></tr></thead><tbody><tr><td>RA: GPT-4o, no reviewer</td><td class="num">90.9</td><td>-</td><td>-</td><td class="num">79.2</td><td>-</td></tr><tr><td>RA: + o3-mini reviewer</td><td class="num">91.8</td><td>3.1 : 1</td><td class="num">1.33</td><td class="num">79.6</td><td class="num">1.33</td></tr><tr><td>Ours 4B, JEV</td><td class="num">91.2</td><td>9.1 : 1</td><td class="num">0.14</td><td class="num">78.5</td><td class="num">0.50</td></tr><tr><td>Ours 4B + LoRA, OpenJev</td><td class="num">94.9</td><td>3.2 : 1</td><td class="num">0.10</td><td class="num">81.7</td><td class="num">0.37</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The 27B editor sometimes edits correct plans, and for strong planners on TaskBench and UltraTool the planner&#39;s own plan was better.</li><li>Benchmarks are short and mostly chain-shaped; most runs are single trials and some comparisons are not like-for-like.</li><li>JEV raises many false alarms on multi-step plans (46-77% on TaskBench HuggingFace and Multimedia), raising big-model calls.</li></ul>
+    <h3>Try this</h3>
+    <p>Run your small planner with a probability-threshold verifier and send only flagged plans to a larger model, tracking help and harm per intervention.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">A small 4B planner writes tool-calling plans in a typed intermediate representation with explicit data references, return types and safety tags. A decision-only verifier called JEV screens each plan and each step output, and a 27B editor or judge runs only when it flags a problem. On BFCL Non-Live this reaches 91.2 against 91.8 for a GPT-4o plus o3-mini reviewer system, with 0.14 instead of 1.33 reviewer calls per task and 0.6% harm instead of 11.7%. Results on TaskBench are mixed, and review can hurt strong planners on multi-step plans. Most runs are single trials on short, chain-shaped benchmarks.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Tool-calling agents let language models act through external APIs and are now used in many assistants and automation pipelines. Existing works improve tool planning by adding a large reviewer model that checks every provisional call, or by structuring the problem with graphs and search-based methods. These approaches have two problems. They are costly, because they run a heavy model on every call, even for simple tasks that a small model could handle. They are also not deterministic: an LLM reviewer can hallucinate, so it may approve a wrong plan or break a correct one, and the outcome cannot be predicted in advance. We propose a JEV-based architecture that adds certainty to planning at lower cost. A Qwen3-4B[17] planner writes a typed intermediate representation (IR) with explicit data references, return types and a safe/danger tag; JEV, a decision-only verifier that returns label probabilities and is applied with a fixed threshold, screens the plan before execution and each step after it; and a 27B editor and judge run only when JEV flags a problem. We compare with Reinforced Agent (GPT-4o with an o3-mini reviewer) on BFCL. On BFCL Non-Live, our 4B planner matches the reviewer system (91.2 vs. 91.8 relevance, and above the 90.9 of GPT-4o alone) while using 9.5x fewer reviewer calls, 19x less harm (0.6% vs. 11.7%) and a 2.9x higher help : harm ratio (9.1:1 vs. 3.1:1). LoRA tuning raises relevance to 94.9, and typed IR is broken less by the reviewer than a graph plan (help : harm 9.1:1 vs. 3.7:1). Similar performance is seen on TaskBench and {\tau}2-bench. Typed plans with selective, probabilistic verification thus match a large reviewer at a fraction of the cost.</p></div>
+</main>
+</body>
+</html>
