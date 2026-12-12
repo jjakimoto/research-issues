@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research TLDR: 2026-12-12</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap narrow nl">
+  <nav class="crumb">Research TLDR · 20261212-daily</nav>
+  <div class="eyebrow">Daily newsletter · papers and articles</div>
+  <h1>Research TLDR: 2026-12-12</h1>
+  <p class="theme">Several picks put deterministic guardrails around AI agents: verifiers, isolation boxes and provenance-based approval.</p>
+  <p class="muted">6 items picked from 554 scored: 5 papers and 1 article. The top 5 in full, then the rest as one-liners.</p>
+  <h2>🏆 Today&#39;s top 5</h2>
+  <article class="item">
+    <div class="kline"><span class="kb article">📰 Article</span></div>
+    <h3>1. <a href="https://jjakimoto.github.io/research-issues/items/web-e0d9baa5f0/">Dafny beats Lean for verifying agent-written code</a> <span class="rt">(10 minute read)</span></h3>
+    <p class="il">Agentic coding · Gavin Ray (gavinray97.github.io blog) · <em>Lean is cool, but have you heard of Dafny?</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/web-e0d9baa5f0/" target="_blank" rel="noopener">TLDR page</a> · <a class="art" href="https://gavinray97.github.io/blog/lean-is-cool-but-have-you-heard-of-dafny" target="_blank" rel="noopener">Article</a> · <a href="https://github.com/jjakimoto/research-issues/issues/93" target="_blank" rel="noopener">GitHub Issue #93</a></p>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Reach for Dafny first to verify agent-written business logic; keep Lean for mathematics and long-lived meta-theory proofs.</li><li>Gate agent work on both verify and audit, since assume false makes everything after it trivially verify.</li><li>Review contract diffs rather than loop bodies, because a deleted ensures clause still verifies and nothing complains.</li></ul></div>
+    <div class="tlsec"><div class="lab">💬 Argument</div><ul><li>Agents generate code cheaply, so the contract humans review should be the verified artifact, written in a readable language.</li><li>Dafny&#39;s solver carries the proof search, while in Lean the model must write the argument itself.</li><li>Requires/ensures contracts are readable by most engineers, so humans can sign off on the spec.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>On the vericoding benchmark, off-the-shelf models succeed about 82% in Dafny, 44% in Verus and 27% in Lean.</li><li>Verifier errors name the failing line, and an unbounded midpoint overflow is caught as a proof obligation that tests would miss.</li></ul></div>
+    <div class="tlsec"><div class="lab">⚠️ Caveats</div><ul><li>SMT brittleness: proofs can break from an unrelated edit or solver update, and a failed proof is ambiguous.</li><li>Spec weakening is the sneakier cheat, and no tool catches it because a weaker spec is still valid.</li><li>Dafny trusts its frontend, Boogie, Z3 and compiler backend, a larger trusted base than Lean&#39;s small kernel.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The author argues that for checking code an AI agent wrote, Dafny is a better first choice than Lean. Dafny carries contracts in method signatures and hands the proof work to the Z3 solver, so the agent writes code and invariants rather than proofs. Verifier errors point at the exact failing clause, which gives agents a useful fix loop. Agents can still cheat with assume false or by weakening a spec, so the author recommends audit checks and human review of contract diffs. Lean remains stronger for mathematics and proofs that must stay stable for years.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>2. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7771381/">Kalshi macro-market calibration bias does not persist out-of-sample</a> <span class="rt">(16 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Hosseininasab et al. (University of Science and Culture) · <em>Calibration Bias in Kalshi Macroeconomic Prediction Markets: A Cross-Market Study of Non-Persistence</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7771381/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7771381" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/94" target="_blank" rel="noopener">GitHub Issue #94</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7771381/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7771381/fig-1.png" alt="Figure 1: Train versus test bucket bias for CPI year-over-year: the two curves diverge, with sign flips in 6 of 10 price buckets." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Train versus test bucket bias for CPI year-over-year: the two curves diverge, with sign flips in 6 of 10 price buckets.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Do not expect historical calibration bias in Kalshi macro markets to yield out-of-sample trading profits; static and rolling corrections both failed.</li><li>Raw Kalshi macro prices remain a defensible probability estimate: bucket biases seen in one period did not carry into later releases.</li><li>Split event-contract panels by release, not observation date; an observation-year split produced spurious 4 to 5 percent gains.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>In-sample, GDP&#39;s [0.4, 0.5) price bucket showed the largest bias in the sample, at +0.269.</li><li>Train and test bucket biases correlate negatively in every market, from -0.651 to -0.045; past bias does not predict future bias.</li><li>Autoregressive fits find no significant autocorrelation in 39 of 40 bucket series; the mean coefficient is +0.033, essentially zero.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>Four Kalshi markets (CPI YoY, CPI MoM, core CPI, GDP), 181 releases, January 2022 to August 2026, sampled at six horizons.</li><li>Train on releases settled in 2024 or earlier, test on 2025 or later, scored by Brier score with release-blocked bootstrap.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Static correction worsened out-of-sample Brier versus the raw market price by 14.16 percent on core CPI and 11.21 percent on GDP.</li><li>Walk-forward retraining helped on only 5 of 20 CPI MoM releases (25 percent), with mean Brier delta +0.0023, meaning slightly worse.</li><li>On CPI YoY, walk-forward helped 13 of 20 releases (65 percent) yet mean Brier delta was +0.0010, so wins and losses offset.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>This study tests whether calibration bias in four Kalshi macroeconomic prediction markets is stable enough to correct, using 181 event releases from 2022 to 2026. In-sample bucket biases are large, up to 0.27 in mid-range contracts. But static, empirical-Bayes and walk-forward corrections all fail to improve out-of-sample Brier scores, and train and test bucket biases correlate from -0.651 to -0.045. A formal AR(1) model finds no significant persistence in 39 of 40 bucket series. The authors conclude the bias is non-persistent noise, and warn that observation-year train-test splits leak information.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>3. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7773805/">Box–Gate: untrusted agents in zero-network boxes behind a deterministic gate</a> <span class="rt">(96 minute read)</span></h3>
+    <p class="il">Agentic coding · Shrestha Chauhan (Independent Researcher) · <em>Untrusted by Design: A Mute-Gated, MicroVM-isolated Architecture for Safely Operating AI Agents in Banks and Enterprises</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7773805/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7773805" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/95" target="_blank" rel="noopener">GitHub Issue #95</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7773805/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7773805/fig-1.png" alt="Figure 1: Box–Gate reference architecture: the box has no network interface and its only channel is vsock to brokers; every effect passes through the model-free Mute Gate." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Box–Gate reference architecture: the box has no network interface and its only channel is vsock to brokers; every effect passes through the model-free Mute Gate.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Run agents as untrusted code: give their sandboxes no network and let only a model-free gate commit effects.</li><li>A deterministic gate is cheap: about 0.4 ms per action with durable evidence, so it hides behind model latency.</li><li>Write narrow, per-task mandates: a role-wide tool grant released 97.9% of attack effects, the same as no gate.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Agents speculate in disposable boxes with no network; a model-free Mute Gate must commit each typed intent before any effect.</li><li>One table maps step type, risk tier and Rule-of-Two exposure to an isolation class, with sticky promotion when untrusted content appears.</li><li>Boxes are CPU-only beside a shared inference pool, with a key-value-cache salt per trust domain.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Kairos already holds deferred effects while the agent speculates; here no model has authority at the gate and deferrals go to humans.</li><li>E2B and Modal give sandboxes filtered or allowlisted egress; Box–Gate boxes have zero network interfaces, isolating the institution rather than the host.</li><li>AI Advises, Code Decides placed the Mute Gate at the network edge; this paper moves it to the execution boundary.</li></ul><p class="cmp">Compared with: Kairos, E2B, Modal, AI Advises, Code Decides</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>The deterministic gate path costs about 0.4 ms per action with durable evidence, an order of magnitude below the projection.</li><li>AgentDojo replay without a model: a role-wide tool mandate released 97.9% of attack effects; adding target mandates left 3.1%.</li><li>Under task-derived target mandates, 35.1% of benign tasks needed human approval before their effects could run.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>Chauhan proposes the Box–Gate pattern for running AI agents as untrusted code: agents work in disposable boxes with no network interface, and only a model-free Mute Gate can commit typed intents to systems of record. Isolation strength is chosen per step from one table of step type, risk tier and Rule-of-Two exposure. On a virtualised testbed the gate added 0.40 ms at the median per action, including durable evidence. In a model-free AgentDojo replay, task-derived mandates cut released attack effects from 97.9% to 0.7%, but 35.1% of benign tasks needed human approval. The Kata microVM path is only proposed, with overhead unmeasured until version 1.1.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>4. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7777558/">One fractile tokeniser keeps large orders in generated order flow</a> <span class="rt">(84 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Abdoulaye Hottmann Bamba (MMMEF, UFR of Mathematics and Computer Science) · <em>Generative Models in Market Microstructure : Tokenising The Order-Event Stream</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7777558/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7777558" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/96" target="_blank" rel="noopener">GitHub Issue #96</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7777558/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7777558/fig-1.png" alt="Figure 9: Generated against real order size, quantile against quantile on log scales. Each curve ends on a flat step at the top bin of its tokeniser." loading="lazy"></a><figcaption><span class="figlab">Figure 9</span>Generated against real order size, quantile against quantile on log scales. Each curve ends on a flat step at the top bin of its tokeniser.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Judge a generative order-flow model on the tail of order sizes directly, not only on one distance between distributions.</li><li>The largest order a model can generate is capped by its tokeniser&#39;s top bin before any training happens.</li><li>Do not expect forecasts: after a real prompt, models carry over side and action mix but not sizes, gaps or depths.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Replace TradeFM&#39;s hybrid binning rule with one fractile map on a warped grid that has a single exponent s.</li><li>Everything else is held fixed: sixteen bins per feature and a shared 40,960-token vocabulary, so models differ only in their tokeniser.</li><li>The exponent s = 2 sits between the entropy and distortion optima and is the last value that still uses every bin.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>TradeFM&#39;s hybrid rule needs two rules and a percentile threshold; this tokeniser uses one parameter and has no outlier bins.</li><li>It builds on Bloch&#39;s fractile map and Bennett&#39;s companding quantiser, with the Panter and Dite rule locating the exponent range.</li><li>TradeFM&#39;s time and mid-price definitions fail on Hyperliquid, so the thesis uses block gaps and passive fills only.</li></ul><p class="cmp">Compared with: TradeFM, Bloch [2025], Bennett [1948], Panter and Dite [1951]</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>With no model, the new tokeniser decodes 92 % of aggregate order size against 66 % for TradeFM&#39;s rule.</li><li>Generated order-size KS is 0.081 for the new tokeniser against 0.159 to 0.180 for TradeFM&#39;s rule across three runs.</li><li>The largest generated order is 60.5 BTC against 15.2 for TradeFM&#39;s rule and a real 99.9th percentile of 90.5.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>This master&#39;s thesis asks what the binning rule is worth inside a generative model of order flow. It replaces TradeFM&#39;s hybrid rule with one fractile map on a warped grid, holding the 40,960-token vocabulary and a 25.19 M-parameter transformer fixed. With no model involved, the new tokeniser decodes 92 % of the aggregate order size against 66 %. Trained on Hyperliquid BTC order flow, its model generates order sizes about twice as close to the real ones on unseen days (KS 0.081 against 0.159 to 0.180). The gain is confined to order size, shrinks under the noise floor on a Saturday, and no model predicts the path after a prompt.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>5. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776904/">Order-flow reflexivity stays stable as trading gets faster</a> <span class="rt">(25 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Pataillot et al. (IESEG School of Management) · <em>The Five-Step Tango: Informational Efficiency in the Age of Fast Trading</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776904/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776904" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/97" target="_blank" rel="noopener">GitHub Issue #97</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7776904/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7776904/fig-1.png" alt="Figure 1: Example Hawkes process: conditional intensity (a), event timestamps (b) and branching structure (c), where 3 exogenous events spawn 18 children, giving a branching ratio of 0.857." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Example Hawkes process: conditional intensity (a), event timestamps (b) and branching structure (c), where 3 exogenous events spawn 18 children, giving a branching ratio of 0.857.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Track HF-Efficiency (one minus the branching ratio) as an early-warning gauge: temporary drops flag unusually reflexive, potentially fragile markets.</li><li>Speed buys no efficiency here: HF-Efficiency stayed near 20% while order transmission speed rose 500% in the sample.</li><li>Stocks with low HF-Efficiency earn negative factor-model alphas, while high-HF-Efficiency stocks are priced in line with standard risk factors.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Defines HF-Efficiency as one minus the Hawkes branching ratio, the expected number of further orders each order triggers.</li><li>Estimates it nonparametrically on microsecond quote and trade data consolidated across 14 U.S. exchanges for large-cap U.S. stocks.</li><li>Validates it by showing it predicts classical low-frequency measures: daily squared returns and factor-model mispricing.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Earlier Hawkes studies by Filimonov and Sornette and by Hardiman et al. used millisecond-binned data; this paper works at microsecond resolution.</li><li>Classical efficiency (Fama) asks whether prices absorb fundamentals; this defines efficiency by the unpredictability of order sequences instead.</li><li>Kyle and Obizhaeva found microstructure invariance in business time; this paper reports an analogous invariance in order-flow reflexivity.</li></ul><p class="cmp">Compared with: Fama, 1970, Filimonov and Sornette, 2012, 2015, Hardiman et al., 2013, Kyle and Obizhaeva (2016)</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Mean cluster size is 4.9 across stocks and days; weekly average HF-Efficiency is 0.2044.</li><li>An ADF test of -4.14 rejects a unit root, so HF-Efficiency is stationary rather than drifting.</li><li>Portfolios with high HF-Efficiency have insignificant alphas, whereas low-HF-Efficiency portfolios show significantly negative alphas.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The paper defines high-frequency efficiency (HF-Efficiency) as one minus the Hawkes branching ratio of order arrivals, which measures how much order flow triggers further orders. Using microsecond data on S&amp;P 500 stocks across 14 exchanges, 2019 to 2025, it estimates HF-Efficiency near 0.2, a mean cluster size of about five orders. The value stays stable even though order transmission speed rose 500%, suggesting faster trading neither improves nor erodes efficiency. Low HF-Efficiency predicts larger daily squared returns and negative factor-model alphas. The authors propose monitoring the measure as an early warning of market fragility.</p></div>
+  </article>
+  <h2>➕ Also in this newsletter</h2>
+  <ol class="also">
+    <li value="6"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7775184/">Deterministic argument-anchoring cuts human approvals for agent tool calls</a> <span class="muted">(54 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7775184/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7775184" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/justrunme/provenance-anchored-approval" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/98" target="_blank" rel="noopener">GitHub Issue #98</a></li>
+  </ol>
+  <h2>⚡ Quick Links</h2>
+  <p class="muted">The next items by rank below the newsletter's cut; one sentence each, written from the abstract only.</p>
+  <ol class="ql">
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7775079" target="_blank" rel="noopener">Can AI Agents Be Trusted to Follow the Rules? A Mechanism Design Answer</a></strong> <span class="muted">(from abstract)</span>: A mechanism-design model argues incentives aimed at the agent work only narrowly, while collateral-backed incentives aimed at the deployer, with complete tamper-evident logs, can make agents trustworthy.</li>
+    <li><strong><a href="https://arxiv.org/abs/2509.24372" target="_blank" rel="noopener">Evolution strategies at scale: LLM fine-tuning beyond reinforcement learning</a></strong> <span class="muted">(from abstract)</span>: Evolution strategies are shown to fine-tune full-parameter LLMs at billion-parameter scale, outperforming RL implementations on long-horizon rewards, robustness, reward hacking and training stability.</li>
+    <li><strong>A Pricing Model for the Factor Zoo</strong> <span class="muted">(from abstract)</span>: The expansion of the factor zoo makes it difficult to assess whether a newly proposed factor contributes pricing information beyond existing factors.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776818" target="_blank" rel="noopener">Factor Premia Stability *</a></strong> <span class="muted">(from abstract)</span>: Applying Oster&#39;s coefficient-stability framework, Momentum, Profit Growth and Quality factors have the most persistent premia, and larger factor models do not outperform parsimonious ones.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7812378" target="_blank" rel="noopener">Regime-Aware Distributionally Robust Market Making in Non-Stationary CLOBs: Exact Wasserstein-1 HJB Perturbation with Bayesian Changepoint Variance Reset</a></strong> <span class="muted">(from abstract)</span>: A closed-form Wasserstein-robust market-making policy with Bayesian changepoint detection cuts maximum drawdown in crash windows versus classical GLFT quoting.</li>
+  </ol>
+  <h2>🎲 Explore pick</h2>
+  <p class="explore"><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776600" target="_blank" rel="noopener">Nisâ 3: A Right to Four Marriages, or a Responsibility to Arrange Marriages for Orphan Women? The Sociological Dimension of the Concept of Orphanhood and an Alternative Rasm-Based Semantic Map of the Qur&#39;an</a></strong> <span class="muted">(other · relevance 0.04/4 · from abstract)</span>: This study develops a model of social responsibility for arranging the marriages of orphan women, based on a causative (IV-form) reading of the N-K-H verbs in Nisâ 3 and 127.</p>
+  <p class="muted">Picked at random from below the cut, so your 👍/👎 also covers what the filter drops · <a href="https://github.com/jjakimoto/research-issues/issues/99" target="_blank" rel="noopener">GitHub Issue #99</a></p>
+</main>
+<footer class="narrow">
+  <p>👍/👎 or comment on the item Issues to tune future picks</p>
+</footer>
+</body>
+</html>

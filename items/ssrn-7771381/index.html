@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalshi macro-market calibration bias does not persist out-of-sample · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7771381 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7771381/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-12</div>
+  <h1>Kalshi macro-market calibration bias does not persist out-of-sample</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7771381" target="_blank" rel="noopener">Calibration Bias in Kalshi Macroeconomic Prediction Markets: A Cross-Market Study of Non-Persistence</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Hosseininasab et al. (University of Science and Culture)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-11</span><span>relevance 2.99/4</span><span>16-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7771381" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/94" target="_blank" rel="noopener">GitHub Issue #94</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not expect historical calibration bias in Kalshi macro markets to yield out-of-sample trading profits; static and rolling corrections both failed.</li><li>Raw Kalshi macro prices remain a defensible probability estimate: bucket biases seen in one period did not carry into later releases.</li><li>Split event-contract panels by release, not observation date; an observation-year split produced spurious 4 to 5 percent gains.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>In-sample, GDP&#39;s [0.4, 0.5) price bucket showed the largest bias in the sample, at +0.269.</li><li>Train and test bucket biases correlate negatively in every market, from -0.651 to -0.045; past bias does not predict future bias.</li><li>Autoregressive fits find no significant autocorrelation in 39 of 40 bucket series; the mean coefficient is +0.033, essentially zero.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Four Kalshi markets (CPI YoY, CPI MoM, core CPI, GDP), 181 releases, January 2022 to August 2026, sampled at six horizons.</li><li>Train on releases settled in 2024 or earlier, test on 2025 or later, scored by Brier score with release-blocked bootstrap.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Static correction worsened out-of-sample Brier versus the raw market price by 14.16 percent on core CPI and 11.21 percent on GDP.</li><li>Walk-forward retraining helped on only 5 of 20 CPI MoM releases (25 percent), with mean Brier delta +0.0023, meaning slightly worse.</li><li>On CPI YoY, walk-forward helped 13 of 20 releases (65 percent) yet mean Brier delta was +0.0010, so wins and losses offset.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1166" height="734" alt="Figure 1: Train versus test bucket bias for CPI year-over-year: the two curves diverge, with sign flips in 6 of 10 price buckets." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Train versus test bucket bias for CPI year-over-year: the two curves diverge, with sign flips in 6 of 10 price buckets.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7771381" target="_blank" rel="noopener">SSRN PDF, page 21</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1166" height="734" alt="Figure 2: Walk-forward cumulative Brier delta by market; all four markets finish above zero, so the correction does not improve on the raw price." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Walk-forward cumulative Brier delta by market; all four markets finish above zero, so the correction does not improve on the raw price.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7771381" target="_blank" rel="noopener">SSRN PDF, page 22</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>The favorite-longshot literature treats prediction-market calibration bias as a stable structural feature that historical data can correct. The authors test whether that holds for Kalshi&#39;s macroeconomic event contracts, a new CFTC-regulated venue.</p>
+    <h3>Method</h3>
+    <ul><li>Panel of closing prices at six fixed horizons before settlement for CPI YoY, CPI MoM, core CPI and GDP contracts.</li><li>Bias per price bucket is mean settlement minus mean price across ten buckets.</li><li>Four corrections tested: static piecewise, empirical-Bayes shrinkage, walk-forward retraining, AR(1) time-varying bias.</li><li>Train and test split on release year, not observation year, to avoid leakage across the boundary.</li><li>Evaluation by Brier score against the raw market price, with bootstrap intervals blocked by release.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Static correction changed Brier by -0.80 percent (CPI YoY), -1.47 (CPI MoM), -14.16 (core CPI) and -11.21 (GDP) versus market price.</li><li>Empirical-Bayes shrinkage changed Brier by -1.17 to -14.35 percent; larger prior variance (less shrinkage) tended to be worse.</li><li>Walk-forward help rates were 65, 25, 25 and 57 percent across the four markets, with mean Brier deltas of +0.0010 to +0.0089.</li><li>Train-test bucket bias correlations were -0.045, -0.428, -0.651 and -0.253 for the four markets.</li></ul>
+    <div class="tbl"><table><caption>Out-of-sample static piecewise correction (Brier score; negative improvement means worse)</caption><thead><tr><th>Market</th><th>Brier (market)</th><th>Brier (corrected)</th><th>Improvement (%)</th><th>P(imp &gt; 0)</th></tr></thead><tbody><tr><td>CPI YoY</td><td class="num">0.0639</td><td class="num">0.0644</td><td class="num">-0.80</td><td class="num">0.441</td></tr><tr><td>CPI MoM</td><td class="num">0.0689</td><td class="num">0.0699</td><td class="num">-1.47</td><td class="num">0.170</td></tr><tr><td>Core CPI</td><td class="num">0.0994</td><td class="num">0.1134</td><td class="num">-14.16</td><td class="num">0.000</td></tr><tr><td>GDP</td><td class="num">0.1154</td><td class="num">0.1283</td><td class="num">-11.21</td><td class="num">0.017</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Only 181 releases and four markets; a small structural bias may be undetectable in this sample.</li><li>No microstructure features such as volume, spread or order-book imbalance, which might show when bias is correctable.</li><li>Code and processed data are available only on request, and the paper discloses AI assistance in drafting and analysis.</li></ul>
+    <h3>Try this</h3>
+    <p>If you backtest a calibration correction on event contracts, split by event identifier and re-run walk-forward before trusting any gain.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">This study tests whether calibration bias in four Kalshi macroeconomic prediction markets is stable enough to correct, using 181 event releases from 2022 to 2026. In-sample bucket biases are large, up to 0.27 in mid-range contracts. But static, empirical-Bayes and walk-forward corrections all fail to improve out-of-sample Brier scores, and train and test bucket biases correlate from -0.651 to -0.045. A formal AR(1) model finds no significant persistence in 39 of 40 bucket series. The authors conclude the bias is non-persistent noise, and warn that observation-year train-test splits leak information.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>We study the persistence of calibration bias in four Kalshi macroeconomic prediction markets (CPI year-over-year, CPI month-over-month, core CPI, and GDP) using 181 event releases from 2022 to 2026. In-sample bucket biases are substantial, reaching absolute magnitudes of up to 0.27 in mid-range price contracts. We test whether this bias is a stable, correctable structural feature by applying four correction methods: static piecewise adjustment, empirical-Bayes shrinkage, walk-forward retraining, and a formal AR(1) time-varying bias model. All four methods fail out-of-sample. Static correction yields Brier score changes between -0.8 percent and -14.2 percent across markets, with bootstrap confidence intervals that include or fall below zero. Walk-forward retraining produces mean Brier deltas near zero, with help rates between 25 and 65 percent. The Pearson correlation between train-period and test-period bucket biases ranges from -0.651 to -0.045, indicating that train bias does not predict test bias direction. The AR(1) model confirms formal non-persistence: 39 of 40 bucket-time-series show no significant autocorrelation. These findings challenge the common assumption that prediction-market calibration bias is persistent and correctable, with implications for trading strategy design and the interpretation of prediction market prices as probability aggregates.</p></div>
+</main>
+</body>
+</html>
