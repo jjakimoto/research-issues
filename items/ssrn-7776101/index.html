@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed-form optimal execution for perpetual futures with funding snapshots · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7776101 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776101/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-13</div>
+  <h1>Closed-form optimal execution for perpetual futures with funding snapshots</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776101" target="_blank" rel="noopener">Optimal Execution of Cryptocurrency Perpetual Futures with an Ornstein-Uhlenbeck Alpha Signal and Discrete Funding Timestamps</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Lai Jien Weng (Independent Researcher)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-12</span><span>relevance 2.50/4</span><span>128-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776101" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/103" target="_blank" rel="noopener">GitHub Issue #103</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Hedged desks can use monotone funding-aware execution: it saved 1.54 to 2.19 bps over TWAP in March 2024.</li><li>Do not expect unhedged risk-adjusted gains; they were not statistically significant against price-drift volatility.</li><li>Constrain schedules to be monotone or fee-aware: unconstrained CE-Clamp paid 69.24 bps in fees versus the 4.0 bps baseline.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A continuous-time control model combines an OU order-flow signal, a mean-reverting basis and discrete lump-sum funding settlements.</li><li>Closed-form piecewise solution: the optimal trading rate jumps downward across each funding timestamp, leaving a pre-snapshot inventory wedge.</li><li>Adds a Bachelier expectation for the funding dead-zone clamp and a heuristic asymmetric round-trip fee deadband.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Repairs Lai (2026), whose OU-signal execution model had a divergent terminal kernel and flipped alpha signs.</li><li>Donnelly et al. (2026) treat funding as continuous with no order-flow signal; this model uses discrete snapshots and an alpha signal.</li><li>Le (2026) and Zeng and Liu (2026) study market making via numerical PDEs; this paper covers liquidity-taking execution with taker fees.</li></ul><p class="cmp">Compared with: Lai (2026), Donnelly et al. (2026), Le (2026), Zeng and Liu (2026)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Hedged desks: four monotone funding-aware policies beat TWAP by 1.54 to 2.19 bps on direct execution plus funding cost in March 2024.</li><li>Pooled across all four months the savings shrink to 0.33 to 0.76 bp, concentrated in high-funding March 2024.</li><li>Unhedged CE-Clamp (NRT) risk-adjusted cost change is +0.85 bp, with a confidence interval spanning zero.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="935" height="1210" alt="Figure 1 (page 11): Analytical kernel repair and discrete funding jump anatomy under benchmark BTCUSDT parameters, showing the downward trading-rate jump at each funding timestamp." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 (page 11) from the paper</span><span class="kind">method</span>Analytical kernel repair and discrete funding jump anatomy under benchmark BTCUSDT parameters, showing the downward trading-rate jump at each funding timestamp.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776101" target="_blank" rel="noopener">SSRN PDF, page 11</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="935" height="1210" alt="Figure 5 (page 16): Out-of-sample risk-adjusted cost differences versus TWAP with bootstrap intervals spanning zero, and taker-fee churn of unconstrained versus monotone policies." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 (page 16) from the paper</span><span class="kind">result</span>Out-of-sample risk-adjusted cost differences versus TWAP with bootstrap intervals spanning zero, and taker-fee churn of unconstrained versus monotone policies.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776101" target="_blank" rel="noopener">SSRN PDF, page 16</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Perpetual futures pay funding as lump sums only to positions held across eight-hourly settlement timestamps, under a time-weighted basis average and a dead-zone clamp. Classical execution models ignore this, and prior perpetual models treat funding as continuous.</p>
+    <h3>Method</h3>
+    <ul><li>Model inventory, price, OU alpha, premium index and a funding accumulator that resets at each settlement timestamp.</li><li>Solve the piecewise HJB problem with a quadratic-affine ansatz and interface conditions, giving a closed-form feedback selling rate.</li><li>Derive the exact single-crossing monotone schedule and an asymmetric fee deadband for taker fees.</li><li>Backtest walk-forward on Binance USD-M archives for BTC, ETH and SOL with bootstrap confidence intervals.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Spot-hedged desks save 1.54 to 2.19 bps over TWAP in March 2024 (Constrained 2.19, CE-Clamp NRT 1.54).</li><li>Pooled across four months, hedged savings are +0.33 to +0.76 bp.</li><li>Unhedged risk-adjusted gains are statistically indistinguishable from zero in both regimes.</li><li>Unconstrained policies pay 69.24 bps in fees in March 2024 against 4.00 bps for TWAP.</li></ul>
+    <div class="tbl"><table><caption>March 2024 out-of-sample, settlement-crossing orders (bps vs TWAP, 95% CI)</caption><thead><tr><th>Strategy</th><th>ΔIS exec</th><th>ΔRAC</th></tr></thead><tbody><tr><td>CE-Clamp (unconstrained)</td><td>−37.12 [−41.64, −33.33]</td><td>−1.93 [−205.01, +240.01]</td></tr><tr><td>CE-Clamp (No-Round-Trip)</td><td>+1.54 [+1.27, +1.80]</td><td>+0.85 [−6.43, +8.27]</td></tr><tr><td>CE-Clamp Funding-Only (NRT)</td><td>+2.04 [+1.69, +2.38]</td><td>−3.27 [−14.25, +8.48]</td></tr><tr><td>CE-Clamp (Constrained)</td><td>+2.19 [+1.83, +2.55]</td><td>−1.88 [−12.48, +9.67]</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Unhedged tests lack power: detecting a 0.85 bp gain would need about 12 years of high-funding markets.</li><li>Fills are imputed from archival order-book depth; counterfactual impact and passive maker orders are not tested.</li><li>Fee deadband and clamp policies are heuristics; full dynamic programming under proportional fees is unproven.</li></ul>
+    <h3>Try this</h3>
+    <p>If you trade perpetuals against a spot hedge, replay your parent orders against TWAP using a monotone schedule that slows selling before settlement when funding is positive.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The paper builds a continuous-time model for executing crypto perpetual futures when funding is paid as lump sums at discrete settlement times. It gives a closed-form solution in which the optimal selling rate jumps at each snapshot, plus monotone and fee-aware variants. Backtests on 639 Binance archives show spot-hedged desks save 1.54 to 2.19 bps over TWAP in March 2024. Unhedged risk-adjusted gains are not statistically significant. Unconstrained policies lose heavily to 4.0 bps taker-fee churn.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Perpetual futures dominate cryptocurrency trading volume and anchor contract prices to spot markets through periodic funding payments settled every eight hours. Unlike continuous dividend yields, funding transfers are paid as lump sums on positions held across discrete settlement timestamps under a time-weighted basis average and dead-zone clamp. We develop a continuous-time optimal execution model for perpetual futures combining discrete time-weighted funding settlements, a mean-reverting basis, and a short-horizon order-flow signal, alongside constrained and fee-aware extensions for proportional taker fees. Across scheduled transfer timestamps, the piecewise dynamic programming problem admits a unique closed-form value function and feedback trading schedule, repairing a divergent kernel in prior work. The optimal trading rate jumps across each funding snapshot, while an exact monotone schedule and a heuristic asymmetric fee deadband suppress round-trip reversals. Walk-forward backtests on Binance perpetual futures clarify when funding-aware execution helps and when it does not. For spot-hedged desks isolating direct execution and funding costs, all four monotone funding-aware policies achieve statistically significant savings of 1.5 to 2.2 basis points over time-weighted execution in March 2024. By contrast, unhedged risk-adjusted gains are not statistically significant, and unconstrained fee-free policies lose heavily to taker-fee churn.</p></div>
+</main>
+</body>
+</html>

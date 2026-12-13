@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research TLDR: 2026-12-13</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap narrow nl">
+  <nav class="crumb">Research TLDR · 20261213-daily</nav>
+  <div class="eyebrow">Daily newsletter · papers and articles</div>
+  <h1>Research TLDR: 2026-12-13</h1>
+  <p class="theme">Agent systems need verification: checking costs, measurement pitfalls, and audits of self-improving traders all show headline gains often fail to hold up.</p>
+  <p class="muted">4 items picked from 265 scored: 4 papers and 0 articles. The top 4 in full.</p>
+  <h2>🏆 Today&#39;s top 4</h2>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>1. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7774439/">Wide AI teams pay off only if managers skip re-checking</a> <span class="rt">(18 minute read)</span></h3>
+    <p class="il">Autonomous research · Lei Zou (Independent researcher) · <em>Wide if Unverified: Span of Control and Verification Costs in AI Agent Organizations</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7774439/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7774439" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/zoulei2000-ai/piecerate" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/100" target="_blank" rel="noopener">GitHub Issue #100</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7774439/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7774439/fig-1.png" alt="Table 2 and Figure 1 (p.6): DeepSeek efficiency by span and verification condition (Table 2), and efficiency curves by span for chain, mixed and parallel jobs across models (Figure 1)." loading="lazy"></a><figcaption><span class="figlab">Table 2 and Figure 1 (p.6)</span>DeepSeek efficiency by span and verification condition (Table 2), and efficiency curves by span for chain, mixed and parallel jobs across models (Figure 1).</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Design verification explicitly: with the model held fixed, manager re-checking alone flipped hierarchy from loss-making to profitable.</li><li>On decomposable work start near eight subordinates; DeepSeek managers told not to re-check hit 1.45 times single-agent efficiency at span 8.</li><li>Weigh a manager model&#39;s verification propensity when choosing it; it differed by more than an order of magnitude across models.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Left to themselves, DeepSeek managers re-read 70–80 of 96 pages, and every hierarchy lost to a single agent (59–79 versus 120).</li><li>Where an inverted U was significant, efficiency peaked at spans of 9–11, roughly twice the human median.</li><li>In the layered test, deeper hierarchies only added cost, because relaying was nearly lossless.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>Synthetic financial-report extraction with exact ground truth, in three job types that differ in decomposability.</li><li>Managers were left free, told not to re-read, or told to spot-check; the outcome was correct units per million tokens.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Claude Sonnet 5 reached 288 units per million tokens at span 4, 1.7 times its single agent (168).</li><li>DeepSeek managers told not to re-check reached 174 at span 8, against 120 for the single agent.</li><li>Error rate rose faster than workload for Qwen3.5-9B, the one model with estimable errors: γ = 2.01 (95% CI 1.30–2.72).</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>This independent study asks whether AI agents let managers supervise far more subordinates. It extends Garicano&#39;s knowledge-hierarchy model and tests it on synthetic financial-report extraction with 399 valid runs across five models. Hierarchy paid only when managers did not re-check work: DeepSeek V4.1 Flash reached 1.45 times single-agent efficiency at span 8 when told not to verify, but lost when left to itself. Where an inverted U was significant, efficiency peaked at spans of 9–11, about twice the human median of five to six. Verification propensity varied by more than an order of magnitude across models, so it should be designed explicitly.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>2. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776839/">Six pitfalls that distort coding-agent cost comparisons</a> <span class="rt">(36 minute read)</span></h3>
+    <p class="il">Agentic coding · Max Reischl et al. (independent researchers, Vienna) · <em>Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776839/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776839" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/101" target="_blank" rel="noopener">GitHub Issue #101</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7776839/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7776839/fig-1.png" alt="Figure 1: Batch-1 code-mode effects adjusted for execution order, with 95% intervals, against the measured A/A noise floors; three of six estimates sit inside the floor." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Batch-1 code-mode effects adjusted for execution order, with 95% intervals, against the measured A/A noise floors; three of six estimates sit inside the floor.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Price cost from billed usage with cache accounting; cold-cache token pricing flipped the code-mode sign for three of six models.</li><li>Replicate on a second suite: the filed replication failed for all four providers, so one suite would have misled.</li><li>Report cost per solved task: on Haiku, code mode&#39;s +53.8% per-task penalty became +100.7% per solved task.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Code mode&#39;s cost effect depends on model and suite; order-adjusted, Batch 1 ranges from −8.9% to +66.1% of native.</li><li>Moving one cache breakpoint cut a 62-run Haiku pilot from $34.96 to $10.42, making the same matrix 3.4× cheaper.</li><li>Missing cache splits made the study&#39;s own cost panel report $266.87 where the account was charged $144.33.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>Six models from five providers ran 10 arms × 2 seeds on Batch 1 (31 tasks) and a replication suite of 40 tasks.</li><li>Every request is metered at a gateway logging provider usage; one 62-run pilot matched the bill within 0.023%.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>A counterbalanced re-run reproduced tasks-b savings against native: DeepSeek −16.8% and luna −19.0%.</li><li>On Haiku in the re-run, native solved 62 of 62 and code mode 48; code mode cost +130.5% per solved task.</li><li>An interleaved A/A of identical requests differed by −5.3%, an interval half-width of 11.6%.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The authors compare a coding harness&#39;s programmatic tool-calling mode against its native tool calling across six models from five providers, metering every request at a gateway. Their answer on cost is mixed: only DeepSeek and gpt-6-luna were cheaper, and only on the second suite. They use the study to quantify six measurement pitfalls: ignoring cache accounting, cache configuration, missing accounting, execution order, ignoring task quality, and relying on one suite. Examples include a 3.4 times cost swing from moving one cache breakpoint and a Haiku cost penalty that roughly doubles per solved task. The paper ends with a checklist and released gateway, logs and analysis code.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>3. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7778699/">Audit of evolving trading agents: narrow wins, no integrated learner</a> <span class="rt">(64 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Adam Marturana (Independent Researcher; MakeWaves Enterprises LLC) · <em>MarketMind: Evolution, Recursive Self-Improvement (RSI) and the Search for a Learning Trader</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7778699/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7778699" target="_blank" rel="noopener">SSRN</a> · <a href="https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=7778699&amp;mirid=1" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/102" target="_blank" rel="noopener">GitHub Issue #102</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7778699/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7778699/fig-1.png" alt="Figure 4: PPA01 descriptive prediction-risk reductions versus named controls at eight support observations; near parity with cross-fit is distinct from gains over weaker controls." loading="lazy"></a><figcaption><span class="figlab">Figure 4</span>PPA01 descriptive prediction-risk reductions versus named controls at eight support observations; near parity with cross-fit is distinct from gains over weaker controls.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Discount development-set gains: C7&#39;s +28.601 bps per basket became -3.741 on fresh-symbol confirmation baskets.</li><li>A frozen HAR volatility forecaster cut loss 38.72% versus a trailing average, yet forecast-driven sizing missed its economic hurdle.</li><li>Treat the live paper and shadow pilots as unproven: few fills, unequal exposure, no profitability or learning edge shown.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Acquired priors helped under supplied context: PPA01 cut risk 39.9702% versus an erased prior, but only 0.0357395% versus strong cross-fit.</li><li>Preservation matters: O1 kept none of its top ten discoveries alive, while Q1R retained all ten.</li><li>Self-revision stalled: RSI3 recorded zero accepted revisions across eighteen opportunities, and RSI4 tied on all eight transfer comparisons.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>A documentary audit reconciles the claim register with original reports; no experiment was rerun.</li><li>Agents are saved states run by shared code, and births or model requests do not add inferential sample size.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Over 356 common sessions, HAR loss was 38.72% below the trailing average and 40.36% below EWMA.</li><li>HAR sizing reached a 7.05% annual certainty equivalent versus 7.16% for a fixed allocation.</li><li>Monthly trend following returned 5.64% CAGR against 7.49% for fixed allocation at five basis points.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>This single-author documentary synthesis reconciles a research program that tried to evolve self-improving trading agents. Component results held up in narrow settings: preservation mechanisms kept discoveries, acquired priors cut prediction risk 39.9702% against an erased-prior control, and a frozen volatility forecaster beat a trailing average by 38.72% on one exposed block. Favorable development results usually failed to transfer, as C7 fell from +28.601 to -3.741 basis points per basket on fresh symbols. Allocation rules built on better forecasts did not clear economic hurdles. The early paper and shadow trading pilots have too few fills to judge.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>4. <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776101/">Closed-form optimal execution for perpetual futures with funding snapshots</a> <span class="rt">(128 minute read)</span></h3>
+    <p class="il">ML for trading and quantitative finance · Lai Jien Weng (Independent Researcher) · <em>Optimal Execution of Cryptocurrency Perpetual Futures with an Ornstein-Uhlenbeck Alpha Signal and Discrete Funding Timestamps</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776101/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776101" target="_blank" rel="noopener">SSRN</a> · <a href="https://github.com/jjakimoto/research-issues/issues/103" target="_blank" rel="noopener">GitHub Issue #103</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/ssrn-7776101/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/ssrn-7776101/fig-1.png" alt="Figure 1 (page 11): Analytical kernel repair and discrete funding jump anatomy under benchmark BTCUSDT parameters, showing the downward trading-rate jump at each funding timestamp." loading="lazy"></a><figcaption><span class="figlab">Figure 1 (page 11)</span>Analytical kernel repair and discrete funding jump anatomy under benchmark BTCUSDT parameters, showing the downward trading-rate jump at each funding timestamp.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Hedged desks can use monotone funding-aware execution: it saved 1.54 to 2.19 bps over TWAP in March 2024.</li><li>Do not expect unhedged risk-adjusted gains; they were not statistically significant against price-drift volatility.</li><li>Constrain schedules to be monotone or fee-aware: unconstrained CE-Clamp paid 69.24 bps in fees versus the 4.0 bps baseline.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>A continuous-time control model combines an OU order-flow signal, a mean-reverting basis and discrete lump-sum funding settlements.</li><li>Closed-form piecewise solution: the optimal trading rate jumps downward across each funding timestamp, leaving a pre-snapshot inventory wedge.</li><li>Adds a Bachelier expectation for the funding dead-zone clamp and a heuristic asymmetric round-trip fee deadband.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Repairs Lai (2026), whose OU-signal execution model had a divergent terminal kernel and flipped alpha signs.</li><li>Donnelly et al. (2026) treat funding as continuous with no order-flow signal; this model uses discrete snapshots and an alpha signal.</li><li>Le (2026) and Zeng and Liu (2026) study market making via numerical PDEs; this paper covers liquidity-taking execution with taker fees.</li></ul><p class="cmp">Compared with: Lai (2026), Donnelly et al. (2026), Le (2026), Zeng and Liu (2026)</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Hedged desks: four monotone funding-aware policies beat TWAP by 1.54 to 2.19 bps on direct execution plus funding cost in March 2024.</li><li>Pooled across all four months the savings shrink to 0.33 to 0.76 bp, concentrated in high-funding March 2024.</li><li>Unhedged CE-Clamp (NRT) risk-adjusted cost change is +0.85 bp, with a confidence interval spanning zero.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The paper builds a continuous-time model for executing crypto perpetual futures when funding is paid as lump sums at discrete settlement times. It gives a closed-form solution in which the optimal selling rate jumps at each snapshot, plus monotone and fee-aware variants. Backtests on 639 Binance archives show spot-hedged desks save 1.54 to 2.19 bps over TWAP in March 2024. Unhedged risk-adjusted gains are not statistically significant. Unconstrained policies lose heavily to 4.0 bps taker-fee churn.</p></div>
+  </article>
+  <h2>⚡ Quick Links</h2>
+  <p class="muted">The next items by rank below the newsletter's cut; one sentence each, written from the abstract only.</p>
+  <ol class="ql">
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776382" target="_blank" rel="noopener">Does the Carbon Premium Depend on Measurement? Evidence from Regulator-Verified Emissions in Korea</a></strong> <span class="muted">(from abstract)</span>: In Korea, growth of regulator-verified emissions predicts higher future returns for emissions-trading firms, while emission levels and intensity do not, and vendor-estimated data lacks this signal.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7778440" target="_blank" rel="noopener">Invested All Day, Trading All Morning Combining QQQ buy-and-Hold with Intraday TQQQ Opening-range Trading</a></strong> <span class="muted">(from abstract)</span>: Holding QQQ while day trading a 5-minute opening-range breakout in TQQQ beat QQQ alone in a backtest, and a coin-flip direction test suggests the signal is not just leverage.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776019" target="_blank" rel="noopener">Before and After the Notice: Index Changes of Taiwan&#39;s High-Dividend ETFs</a></strong> <span class="muted">(from abstract)</span>: Taiwan high-dividend ETF index deletions are priced before the notice and additions partly before it, leaving little net gain for public traders after costs.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7774939" target="_blank" rel="noopener">The Anticipated Jump Risk Premium</a></strong> <span class="muted">(from abstract)</span>: An anticipated jump risk measure from 1-day-to-expiry S&amp;P 500 options predicts next-day returns, with the whole equity premium accruing after the largest shifts.</li>
+    <li><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7778662" target="_blank" rel="noopener">Measuring Cash-Flow and Discount-Rate News with Large Language Models: Theory and Evidence</a></strong> <span class="muted">(from abstract)</span>: A language model measures cash-flow and discount-rate news in financial news, finding cash-flow news negatively predicts later returns, which a structural model with investor overestimation explains.</li>
+  </ol>
+  <h2>🎲 Explore pick</h2>
+  <p class="explore"><strong><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7775359" target="_blank" rel="noopener">Source-aware Image Transformation Planning for Serverless WebAssembly</a></strong> <span class="muted">(other · relevance 0.20/4 · from abstract)</span>: Image transformation pipelines may reconstruct and materialize source information that is unnecessary for producing their requested outputs.</p>
+  <p class="muted">Picked at random from below the cut, so your 👍/👎 also covers what the filter drops · <a href="https://github.com/jjakimoto/research-issues/issues/104" target="_blank" rel="noopener">GitHub Issue #104</a></p>
+</main>
+<footer class="narrow">
+  <p>👍/👎 or comment on the item Issues to tune future picks</p>
+</footer>
+</body>
+</html>

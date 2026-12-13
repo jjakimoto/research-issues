@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six pitfalls that distort coding-agent cost comparisons · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7776839 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7776839/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-13</div>
+  <h1>Six pitfalls that distort coding-agent cost comparisons</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776839" target="_blank" rel="noopener">Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Max Reischl et al. (independent researchers, Vienna)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-12</span><span>relevance 2.79/4</span><span>36-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776839" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/101" target="_blank" rel="noopener">GitHub Issue #101</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Price cost from billed usage with cache accounting; cold-cache token pricing flipped the code-mode sign for three of six models.</li><li>Replicate on a second suite: the filed replication failed for all four providers, so one suite would have misled.</li><li>Report cost per solved task: on Haiku, code mode&#39;s +53.8% per-task penalty became +100.7% per solved task.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Code mode&#39;s cost effect depends on model and suite; order-adjusted, Batch 1 ranges from −8.9% to +66.1% of native.</li><li>Moving one cache breakpoint cut a 62-run Haiku pilot from $34.96 to $10.42, making the same matrix 3.4× cheaper.</li><li>Missing cache splits made the study&#39;s own cost panel report $266.87 where the account was charged $144.33.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Six models from five providers ran 10 arms × 2 seeds on Batch 1 (31 tasks) and a replication suite of 40 tasks.</li><li>Every request is metered at a gateway logging provider usage; one 62-run pilot matched the bill within 0.023%.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>A counterbalanced re-run reproduced tasks-b savings against native: DeepSeek −16.8% and luna −19.0%.</li><li>On Haiku in the re-run, native solved 62 of 62 and code mode 48; code mode cost +130.5% per solved task.</li><li>An interleaved A/A of identical requests differed by −5.3%, an interval half-width of 11.6%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="800" height="450" alt="Figure 1: Batch-1 code-mode effects adjusted for execution order, with 95% intervals, against the measured A/A noise floors; three of six estimates sit inside the floor." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Batch-1 code-mode effects adjusted for execution order, with 95% intervals, against the measured A/A noise floors; three of six estimates sit inside the floor.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776839" target="_blank" rel="noopener">SSRN PDF, page 10</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="820" height="365" alt="Figure 2: Replication: tasks-b against batch 1 for the four pre-registered providers, order-adjusted; intervals disagree for DeepSeek and luna." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Replication: tasks-b against batch 1 for the four pre-registered providers, order-adjusted; intervals disagree for DeepSeek and luna.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7776839" target="_blank" rel="noopener">SSRN PDF, page 11</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent benchmarks report dollars beside accuracy, but cost is usually estimated from token counts and one provider&#39;s price list, on one suite, in one run, in one order. The authors test how each of those choices changes a conclusion about code mode, using a gateway-metered cross-provider study.</p>
+    <h3>Method</h3>
+    <ul><li>A gateway between every harness and provider records each provider&#39;s own usage block, including the cache split.</li><li>The central contrast is the harness&#39;s programmatic tool-calling mode against its native mode, on two task suites.</li><li>Contrasts are paired by task, with a task-level bootstrap and Holm correction.</li><li>A counterbalanced re-run and an interleaved A/A copy test order bias and the noise floor.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Order-adjusted Batch 1 effects range from −8.9% to +66.1% of native cost, and the pattern did not replicate.</li><li>A counterbalanced re-run reproduced DeepSeek −16.8% and luna −19.0% on tasks-b.</li><li>Haiku&#39;s code mode solved 48 of 62 against native&#39;s 62 in the re-run, at +130.5% per solved task.</li><li>Interleaved identical requests differed by −5.3%, half-width 11.6%.</li></ul>
+    <div class="tbl"><table><caption>PTC vs native on Batch 1, point estimates (percent of native mean)</caption><thead><tr><th>model</th><th>billed</th><th>cold</th></tr></thead><tbody><tr><td>Qwen3.8-Flash</td><td class="num">+30.67%</td><td class="num">+20.98%</td></tr><tr><td>GLM-5.3-Flash</td><td class="num">−20.75%</td><td class="num">−20.55%</td></tr><tr><td>gpt-6-luna</td><td class="num">+1.20%</td><td class="num">−21.17%</td></tr><tr><td>DeepSeek V4.1 Flash</td><td class="num">+0.13%</td><td class="num">−9.76%</td></tr><tr><td>Claude Haiku 4.5</td><td class="num">+53.84%</td><td class="num">+18.67%</td></tr><tr><td>Claude Sonnet 5.5</td><td class="num">+9.51%</td><td class="num">−15.11%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Code mode was tested in one harness, whose study conditions the authors wrote.</li><li>Model, provider and cache regime are confounded, since each model comes from one provider.</li><li>Both noise floors are measured on DeepSeek only, so other models&#39; resolution is unknown.</li></ul>
+    <h3>Try this</h3>
+    <p>Price one agent run from the provider&#39;s usage block with and without the cache split, then reconcile it against the account ledger.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors compare a coding harness&#39;s programmatic tool-calling mode against its native tool calling across six models from five providers, metering every request at a gateway. Their answer on cost is mixed: only DeepSeek and gpt-6-luna were cheaper, and only on the second suite. They use the study to quantify six measurement pitfalls: ignoring cache accounting, cache configuration, missing accounting, execution order, ignoring task quality, and relying on one suite. Examples include a 3.4 times cost swing from moving one cache breakpoint and a Haiku cost penalty that roughly doubles per solved task. The paper ends with a checklist and released gateway, logs and analysis code.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agent benchmarks now report dollars beside accuracy, but cost is usually estimated from token counts and a single provider’s price list, on one task suite, in one run, in one execution order. We ran a study of code mode—a harness’s programmatic tool-calling mode against its native tool calling—across six models from five providers, alongside four other open-source harnesses, on two task suites (8,520 planned cells). The protocol was pre-registered, with 23 documented amendments (Appendix A); a replication criterion and a counterbalanced re-run plan were filed before those data existed. We metered every request at a gateway that records each provider’s usage and cache accounting, validated to 0.023% on one 62-run Anthropic development pilot whose raw logs are not in the checksummed artifact. On the second suite, code mode (PTC against native) was cheaper for DeepSeek and gpt-6-luna: −21.8% [−37.46, −9.38] and −16.6% [−24.35, −8.55] per task (both intervals exclude zero and both survive Holm), and −22.64% [−39.77, −9.19] and −18.01% [−25.14, −10.61] on cells both modes solved. A counterbalanced re-run reproduced the per-task savings (−16.8% [−29.8, −6.3] and −19.0% [−29.0, −9.4]). Neither saving appears on batch 1. We use the study to quantify six pitfalls. (1) Token volume is not cost: pricing tokens without cache accounting reverses the point-estimate sign of the code-mode effect for three of six models, whose billed intervals include zero; after Holm correction only Haiku survives on batch 1. (2) Cache configuration is part of the treatment: where the cache breakpoint sat decided whether code mode was cached at all, and moving it made the same matrix 3.4 times cheaper. (3) Accounting can be missing: on one provider’s compatibility endpoint 128.1M input tokens arrived without a cache split, and the study’s own cost tool reported more money than was spent. (4) Execution order carries cost: one configuration’s cost varied 1.75–3.82-fold with its slot; the order effect was significant in 1 of 9 re-run rows, and a counterbalanced re-run did not bring the reversed GLM saving back (within the −8.1% to +8.0% native-arm drift). (5) Cost without quality misleads: on one model, code mode looked 54% dearer per task but was 101% dearer per solved task, because it also solved fewer tasks (46 against 60 of 62), and the re-run reproduced the gap (48 against 62). (6) One suite is not enough: two interleaved collections of identical requests differed by −5.3%, with an interval half-width of 11.6% at 31 tasks, and our own pre-registered replication on a second suite failed for all four providers. On Claude Haiku 4.5, code mode is dearer and less reliable on batch 1 (the same per-solved direction appears on the second suite, but those intervals include zero). We give a checklist for cost measurement and release the gateway, logs and analysis code. AI disclosure: the authors used large language model assistants extensively for experiment setup, tooling and for rewriting and expanding the manuscript from the first author&#39;s rough draft; both authors reviewed the final text and take full responsibility for its content (see the &#34;Use of AI tools&#34; section).</p></div>
+</main>
+</body>
+</html>
