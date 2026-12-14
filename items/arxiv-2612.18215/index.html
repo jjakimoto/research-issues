@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-evolving agents and hot-tuning speed up RL training infrastructure · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.18215 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18215/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-14</div>
+  <h1>Self-evolving agents and hot-tuning speed up RL training infrastructure</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.18215" target="_blank" rel="noopener">RedRSI-RL: Recursive Self-Improvement of Post-Training Infrastructure via Memory-Driven Evolving Workflows and Runtime Co-Design</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Junyi Chen et al. (Xiaohongshu)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-14</span><span>relevance 3.65/4</span><span>35-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.18215" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.18215" target="_blank" rel="noopener">PDF</a><a href="https://github.com/redai-studio/RedRSI-RL" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/106" target="_blank" rel="noopener">GitHub Issue #106</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Cold-restarting the training stack per candidate wastes 34.1%–86.2% of trial time; hot-test candidates inside the running job.</li><li>Partition parallel coding agents by code scope: naive parallelism had a 46.7% abort rate versus 14.8% with telemetry feedback.</li><li>Treat the gains cautiously: the authors adapted the InfraRSI baseline themselves and ran everything on their own stack.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A persistent memory plus execution telemetry evolves the agent workflow, stages and parallel scopes between rounds.</li><li>Specialist agents work in isolated Git worktrees and queue patches while the GPU executor drains runs.</li><li>In-engine hot-tuning tests an operator or configuration inside an already-running job through REST control APIs.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>InfraRSI freezes one workflow and runs candidates serially under whole-node GPU locks; this evolves the workflow and runs parallel agents.</li><li>RSInfer and RSIPod hot-reload code in live engines; this adds REST control APIs, multi-DP A/B rollout and TP/CP/EP switching.</li><li>MetaGPT-style multi-agent frameworks target stateless CPU benchmarks; this handles GPU contention and Git merge conflicts.</li></ul><p class="cmp">Compared with: InfraRSI, Codex, RSInfer, RSIPod, MetaGPT</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Parallel overlap validated 23 of 27 candidates, 2.88× more than naive parallel agents at 8 of 15.</li><li>Hot-tuning a live multi-stage SFT job trained 73.44M tokens with 0 full-job restarts, 1.12× over static execution.</li><li>Autonomous data curation lifted a student model from 5.66% to 36.92% Val F1, versus 33.71% for Codex(/goal).</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="854" alt="Figure 3: End-to-end architecture: two nested loops joining memory-driven workflow self-evolution, parallel agent execution with overlap, and in-engine Relax hot-tuning." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>End-to-end architecture: two nested loops joining memory-driven workflow self-evolution, parallel agent execution with overlap, and in-engine Relax hot-tuning.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.18215" target="_blank" rel="noopener">arXiv 2612.18215, HTML figure fig3_arch_overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="729" alt="Figure 6: Legacy cold-restart tuning versus in-engine hot-tuning, where tiered state residency and REST control APIs avoid full-job restarts during search." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">method</span>Legacy cold-restart tuning versus in-engine hot-tuning, where tiered state residency and REST control APIs avoid full-job restarts during search.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.18215" target="_blank" rel="noopener">arXiv 2612.18215, HTML figure fig3_3_relax_autotune.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="481" alt="Figure 7: Optimization trajectories on full-stack RL workloads: 4-hour DAPO and ReTool on 8×H800, and Clip-Cov on 8×H20-141G." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 7 from the paper</span><span class="kind">result</span>Optimization trajectories on full-stack RL workloads: 4-hour DAPO and ReTool on 8×H800, and Clip-Cov on 8×H20-141G.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.18215" target="_blank" rel="noopener">arXiv 2612.18215, HTML figure fig5_exp1_main_trajectories.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding-agent self-improvement loops on production RL stacks use static workflows, serial GPU locks or colliding parallel agents. Static launch bindings also force a cold restart of Ray, Megatron and SGLang for every candidate, and cannot adapt as sequence lengths drift.</p>
+    <h3>Method</h3>
+    <ul><li>Declarative workflow graph backed by cross-run infrastructure memory and orchestration memory, with always-on red-line gates plus stage-selective checks.</li><li>Workflow evolver contracts to a single-branch repair loop when gates fail, then fans out specialists over disjoint code scopes.</li><li>Two-tier sub-GPU screening and conflict-free multi-branch merging, with a telemetry vector feeding back into the next workflow.</li><li>Relax hot-tuning control plane (plan, apply, verify, rollback) with tiered state residency and sub-graph CUDA Graph recapture.</li></ul>
+    <h3>Results</h3>
+    <ul><li>DAPO on 8×H800: step latency 139.95 s to 104.39 s (1.34×, 46.8% Train MFU) versus 1.23× for Codex(/goal) and 1.10× for InfraRSI.</li><li>Inkling-2-Mini reaches 3.18× and Clip-Cov 1.53×, versus 1.04× and 1.31× for Codex(/goal).</li><li>Per-trial restart overhead on DAPO-Prod falls 98.5%, giving 4.04× faster trials.</li><li>A 320-step MoE curriculum finishes in 15.00 min versus 91.33 min static (6.09×).</li><li>Disabling workflow evolution cuts DAPO gain from 1.34× to 1.26× and Inkling-2-Mini from 3.18× to 2.08×.</li></ul>
+    <div class="tbl"><table><caption>End-to-end gain over seed (Table 4)</caption><thead><tr><th>Workload</th><th>InfraRSI (adapted)</th><th>Codex(/goal)</th><th>RedRSI-RL</th></tr></thead><tbody><tr><td>DAPO (8×H800)</td><td>1.10×</td><td>1.23×</td><td>1.34×</td></tr><tr><td>ReTool (8×H800)</td><td>1.12×</td><td>1.32×</td><td>1.43×</td></tr><tr><td>Inkling-2-Mini</td><td>1.00×</td><td>1.04×</td><td>3.18×</td></tr><tr><td>Phi-4-mini</td><td>1.09×</td><td>1.09×</td><td>2.20×</td></tr><tr><td>Clip-Cov</td><td>1.04×</td><td>1.31×</td><td>1.53×</td></tr><tr><td>SQuAD QA (Val F1)</td><td>4.71×</td><td>5.96×</td><td>6.52×</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The InfraRSI baseline was adapted by the authors, and all workloads run on their own Relax stack with one LLM backbone.</li><li>Only rollout tuning is truly online; actor kernel and SFT layout tuning is throughput-only benchmarking from identical initial weights.</li><li>Rollback cannot unwind optimizer steps already committed with a new operator, and some CPU-offload paths clear Adam history.</li></ul>
+    <h3>Try this</h3>
+    <p>Before adding more agents to a tuning loop, log full-node wait time and restart overhead per trial; if restarts dominate, prototype a hot-swap path for one operator.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">RedRSI-RL applies coding-agent recursive self-improvement to production post-training and RL infrastructure. It combines persistent cross-run memory that evolves the agent workflow, parallel agents on disjoint code scopes, and in-engine hot-tuning that tests operators or configurations inside a running job. On four scenarios over 24 GPUs it beats adapted InfraRSI and Codex(/goal), reaching 1.34× on DAPO and 3.18× on Inkling-2-Mini. Hot-tuning removes 98.5% of per-trial restart overhead on DAPO-Prod. The baselines were adapted by the authors and all runs use their own Relax stack.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Recursive self-improvement (RSI) via coding agents offers a promising paradigm for automating ML infrastructure iteration. In our production post-training and reinforcement learning (RL) stack, tightly coupling distributed training (Megatron-LM), rollout sampling (SGLang), asynchronous orchestration (Ray), and online weight synchronization, deploying coding-agent RSI exposed two practical bottlenecks: (1) static, stateless workflows stall as bottlenecks shift across tasks and stages, while serial agents leave GPUs idle and uncoordinated parallel agents collide on shared code; and (2) static launch bindings waste 34%-86% of trial time on cold restarts and prevent live adaptation as sequence lengths and rollout loads drift mid-training. We introduce RedRSI-RL, an algorithm-system co-designed RSI framework unifying: (i) memory-driven self-evolving multi-agent workflows, backed by persistent cross-run infrastructure and orchestration memory to plan stages, enforce guarded verification, and allocate parallel specialist agents across disjoint code scopes and GPU slices; and (ii) in-engine hot-tuning, testing candidate operators or configurations directly inside a running job before committing, avoiding full-job restarts via multi-tier state residency while enabling online RL rollout co-adaptation (1.12x vs. static and 1.55x vs. cold search on 3-stage SFT; 6.09x wall-clock speedup on a 320-step MoE curriculum). Evaluated across four post-training scenarios on 24 GPUs, RedRSI-RL consistently outperforms InfraRSI and Codex(/goal), reaching 1.34x (46.8% Train MFU) on production 8xH800 RL (DAPO), 1.53x on Clip-Cov, and 3.18x higher throughput on Inkling-2-Mini. Moreover, extending RedRSI-RL to autonomous data construction and filtering inside the training loop lifts Qwen3-0.6B closed-book QA accuracy to 36.92% Val F1 (6.52x).</p></div>
+</main>
+</body>
+</html>

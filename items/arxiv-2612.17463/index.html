@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller decides when agents should build reusable tools · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.17463 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17463/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-14</div>
+  <h1>Controller decides when agents should build reusable tools</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.17463" target="_blank" rel="noopener">When Should Agents Build Reusable Tools?</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jianyu Xu et al. (Carnegie Mellon University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-14</span><span>relevance 3.10/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.17463" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.17463v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/110" target="_blank" rel="noopener">GitHub Issue #110</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Build a reusable tool only when current saving plus admission-weighted expected reuse beats the build cost, not on first sight.</li><li>Allow retries after a rejected build; a rejected candidate does not make the underlying capability uneconomic.</li><li>Expect the gain to be regime dependent: DSA saves 6.69% under heavy tails, but a simpler baseline wins on balanced streams.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>DSA is an online controller choosing patch, reuse or build per task from demand estimates and beliefs about build outcomes.</li><li>It builds one candidate only when its posterior-mean score, current saving plus future saving minus build cost, is strictly positive.</li><li>In a separable known-parameter model, the sign of a closed-form score gives the exact finite-horizon optimal action.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Tool makers and Voyager amortize creation; this paper formalizes the earlier question of whether to pay to build.</li><li>Generative action sets tailor actions to context; here patching stays available, admission is separate from success, and retries are allowed.</li><li>SPELL and AST-rule generation produce migration artifacts; this work decides when generating one is worth the cost.</li></ul><p class="cmp">Compared with: Cai et al. (2024), Wang et al. (2023), Xu et al. (2026b), Ramos et al. (2026), Reyes et al. (2026a)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Under heavy-tailed demand, DSA costs 583.90 versus 625.79 for Pattern-First, 6.69% lower, and is cheaper on 178 of 200 streams.</li><li>Removing demand adaptation raises DSA&#39;s heavy-tail cost by 24.80 units; disabling retry raises it by 14.16.</li><li>In an i.i.d. Zipf sweep, DSA beats Pattern-First in all 63 cells, with 61 of 63 resolved after Holm correction.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="599" alt="Figure 1: Problem setup: a breaking API recurs across client programs, and for each task the controller chooses to patch, reuse an admitted tool, or build a new candidate." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Problem setup: a breaking API recurs across client programs, and for each task the controller chooses to patch, reuse an admitted tool, or build a new candidate.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17463" target="_blank" rel="noopener">arXiv 2612.17463, HTML figure sea_problem_setup_figure.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1020" alt="Figure 2: Demand-Sensitive Acquisition: arrivals estimate recurrence, priors and build outcomes inform candidate quality, and reuse outcomes update tool reliability." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Demand-Sensitive Acquisition: arrivals estimate recurrence, priors and build outcomes inform candidate quality, and reuse outcomes update tool reliability.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17463" target="_blank" rel="noopener">arXiv 2612.17463, HTML figure sea_method_figure.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1348" height="1600" alt="Figure 3: Heavy-tailed comparison over 200 paired streams: per-policy cost and builds, and paired DSA versus Pattern-First costs. DSA is cheaper on 178 of 200 streams." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Heavy-tailed comparison over 200 paired streams: per-policy cost and builds, and paired DSA versus Pattern-First costs. DSA is cheaper on 178 of 200 streams.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17463" target="_blank" rel="noopener">arXiv 2612.17463, HTML figure corrected_heavy_tail_dsa_vs_pattern_first.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents can turn solved tasks into persistent tools, but building and validating a tool costs effort that pays off only if similar tasks recur. The agent must choose among a one-off patch, reuse of an existing tool, or building a new one, under uncertain recurrence and stochastic candidate quality.</p>
+    <h3>Method</h3>
+    <ul><li>Separates current-task success from durable admission to the library, so a candidate can help now without being kept.</li><li>DSA estimates remaining demand with a two-level Dirichlet posterior over API families and coding patterns.</li><li>A cross-fitted hierarchical prior and observed build outcomes set beliefs about candidate quality and admission.</li><li>A Monte Carlo score with 512 posterior draws gates builds; rejection does not disable later attempts.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Heavy-tailed profile: DSA costs 583.90 against 625.79 for Pattern-First (6.69% lower), with 18.96 builds versus 22.00.</li><li>Successful reuse is similar, 41.53 for DSA versus 40.64 for Pattern-First.</li><li>Family-First costs 730.33 and Always-Build-When-Eligible 630.24, both above DSA.</li><li>Zipf sweep: DSA is cheaper than Pattern-First in all 63 cells.</li></ul>
+    <div class="tbl"><table><caption>Heavy-tailed fixed-count comparison, 200 streams (mean modeled cost)</caption><thead><tr><th>Policy</th><th>Cost</th><th>Builds</th></tr></thead><tbody><tr><td>DSA (Ours)</td><td class="num">583.90</td><td class="num">18.96</td></tr><tr><td>Pattern-First</td><td class="num">625.79</td><td class="num">22.00</td></tr><tr><td>Always-Build-When-Eligible</td><td class="num">630.24</td><td class="num">28.00</td></tr><tr><td>Family-First + Retry</td><td class="num">719.65</td><td class="num">14.69</td></tr><tr><td>Family-First</td><td class="num">730.33</td><td class="num">12.00</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Cost is modeled, not dollars or latency, on one frozen pool of 108 LLM-generated candidates for API migration only.</li><li>On family-balanced streams Pattern-First is cheaper than DSA (612.46 versus 640.03); at high build cost, never building can win.</li><li>The exact theory covers a known-parameter separable model; the benchmark departs from it through cross-pattern transfer and a finite pool.</li></ul>
+    <h3>Try this</h3>
+    <p>Before auto-building a tool in your agent loop, log task recurrence and score each build as current saving plus admission probability times expected reuse minus build cost.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The paper treats building a reusable agent tool as a sequential investment decision: patch the task, reuse a tool, or pay to build one. Its controller, Demand-Sensitive Acquisition (DSA), builds only when estimated current saving plus admission-weighted future reuse exceeds the build cost. In a separable model, the sign of a closed-form score gives the exact optimal action. On an API-migration benchmark with 108 LLM-generated candidates, DSA cuts modeled cost 6.69% against a build-at-first-sight baseline under heavy-tailed demand. That advantage depends on the demand regime, and the baseline wins on family-balanced streams.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Modern agents can improve over time by turning solved tasks into persistent reusable tools, but building such capabilities requires an upfront investment that may not pay off. We study when an online agent should build a new tool rather than patch the current task or reuse an existing one, under uncertain task recurrence and stochastic tool quality. We formulate this as cost-sensitive capability acquisition and develop Demand-Sensitive Acquisition (DSA), a controller that combines recurrence estimates with uncertainty in current success, durable admission, and future reuse. In a separable model where each tool serves one recurring task type, we derive the exact finite-horizon optimal policy and decompose the cost gap of building when a task type first appears; on an executable API-migration benchmark with 108 LLM-generated candidates, DSA lowers modeled cost by 6.7% over 200 heavy-tailed task sequences, relative to a pattern-level baseline that builds when each pattern first appears. These results frame agent self-improvement as a sequential investment problem over reusable capabilities.</p></div>
+</main>
+</body>
+</html>

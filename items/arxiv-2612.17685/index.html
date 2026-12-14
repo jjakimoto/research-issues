@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden-state probes locate hallucinated blocks in generated code · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.17685 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17685/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-14</div>
+  <h1>Hidden-state probes locate hallucinated blocks in generated code</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.17685" target="_blank" rel="noopener">Localized Uncertainty in LLM-Generated Code: Hidden-State Signals for Hallucination Detection</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yuzhe Ou et al. (The University of Texas at Dallas)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-14</span><span>relevance 2.91/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.17685" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.17685" target="_blank" rel="noopener">PDF</a><a href="https://figshare.com/s/db38769f4e50c8324ca9" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/114" target="_blank" rel="noopener">GitHub Issue #114</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Probing hidden states locates faulty code blocks: best target AUPR in 11 of 12 non-reasoning transfer cases.</li><li>Validate on target data before reuse: reasoning-oriented backbones give mixed results, and language transfer depends on direction.</li><li>Scoring from retained hidden states adds milliseconds per task, versus tens to hundreds of seconds for sampling-based baselines.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>CodeLUP trains lightweight probes on frozen LLM hidden states to score each description–code block for hallucination risk.</li><li>Only root-cause blocks are labeled hallucinated; downstream blocks that fail from an earlier error stay correct.</li><li>A separate probe is trained per backbone, representation and layer, chosen by source-domain AUPR.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike token-, sequence- or response-level UQ (MSP, entropy, LM-Polygraph estimators), it scores each description–code block.</li><li>Unlike SelfCheckGPT and Monte Carlo entropy, which need repeated generations, it reuses hidden states from a single pass.</li><li>Earlier frozen-state classifiers predict statement truth and query-level hallucination risk; this one targets semantic correctness of code blocks and tests transfer.</li></ul><p class="cmp">Compared with: MSP, LM-Polygraph, SelfCheckGPT, P(True)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Across three Python transfer directions, CodeLUP had the top target AUPR in 12 of 16 cases (75.0%) among compared methods.</li><li>On non-reasoning backbones, median relative improvement over the best baseline was 34.7%, with a lead in 11 of 12 cases.</li><li>On the selection partition (optimistic), probes led 27 of 28 settings, median 59.7% over the best baseline.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="459" alt="Fig. 1: CodeLUP workflow on a BigCodeBench-to-HumanEval example: one generation pass yields blocks and hidden states, and a source-trained probe scores each block; Block 6 gets the largest score." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 1 from the paper</span><span class="kind">method</span>CodeLUP workflow on a BigCodeBench-to-HumanEval example: one generation pass yields blocks and hidden states, and a source-trained probe scores each block; Block 6 gets the largest score.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17685" target="_blank" rel="noopener">arXiv 2612.17685, HTML figure codelup_workflow.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="843" alt="Fig. 4: Cross-dataset target-domain AUPR for the three Python directions plus MBPP-C++ to HumanEval-C++, with aggregates over non-reasoning, reasoning and all backbones." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 4 from the paper</span><span class="kind">result</span>Cross-dataset target-domain AUPR for the three Python directions plus MBPP-C++ to HumanEval-C++, with aggregates over non-reasoning, reasoning and all backbones.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17685" target="_blank" rel="noopener">arXiv 2612.17685, HTML figure integrated__ood_paper__aupr.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Response-level uncertainty can flag unreliable generated code but not where the fault is. Semantically wrong code can have high token probability, and sampling or verification needs extra generations or model calls.</p>
+    <h3>Method</h3>
+    <ul><li>The prompt requests numbered steps, each a short description plus code, so block boundaries are known during generation.</li><li>Each block gets five representations: three boundary token states (pre_block, pre_code, end_of_block) and mean pooling over the block or its code span.</li><li>LR, LSVM or LightGBM probes are trained per backbone and layer; family, representation and layer are chosen by source-domain ID test AUPR.</li><li>Three PhD-student annotators label root-cause blocks; Fleiss&#39; kappa rises from 0.3760 to 0.7041 after discussion.</li><li>Baselines are block-level MSP, entropy, perplexity, Monte Carlo entropy, P(True), verbalized confidence and SelfCheckGPT, on six code LLMs.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Python transfer: highest target AUPR in 12 of 16 cases (75.0%) among compared methods.</li><li>Non-reasoning backbones: 11 of 12 cases, median relative improvement of 34.7% over the best baseline.</li><li>Python to C++: CodeLUP ranks 1.60 and 1.17 on average; the reverse direction drops to 4.20 and 4.50.</li><li>Scoring averages about 0.004 seconds per task, versus 28.347 to 353.800 seconds for sampled or verified baselines.</li></ul>
+    <div class="tbl"><table><caption>Average target-AUPR rank on non-reasoning backbones, three Python transfer directions (lower is better)</caption><thead><tr><th>Method</th><th>Direction 1</th><th>Direction 2</th><th>Direction 3</th></tr></thead><tbody><tr><td>CodeLUP</td><td class="num">1.00</td><td class="num">1.25</td><td class="num">1.00</td></tr><tr><td>MCNSE</td><td class="num">3.25</td><td class="num">3.25</td><td class="num">3.00</td></tr><tr><td>P(True)</td><td class="num">3.25</td><td class="num">3.25</td><td class="num">3.50</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Needs block labels and a separate probe per backbone, while baselines are training-free, so supervision is not held equal.</li><li>ID results reuse the selection partition and may be optimistic; the probe-configuration analysis is exploratory.</li><li>Only function-level, step-wise Python and C++ generations with greedy decoding were tested; other settings may differ.</li></ul>
+    <h3>Try this</h3>
+    <p>On a code LLM you host, prompt for numbered description–code steps, save mean_code hidden states from a mid-to-late layer, fit a LightGBM probe on a small labeled set, and check transfer on a held-out dataset.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">CodeLUP flags which description–code block of an LLM-generated solution is hallucinated, using lightweight probes on frozen hidden states. Configurations picked on source data transfer unchanged, with top target AUPR in 12 of 16 Python cross-dataset cases and 11 of 12 on non-reasoning backbones. Results are mixed on reasoning-oriented backbones, and Python-to-C++ transfer is stronger than the reverse. In-distribution wins (27 of 28 settings) may be optimistic, since selection and reporting share a partition. Scoring reuses generation hidden states, taking milliseconds per task versus tens to hundreds of seconds for sampling baselines.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Response-level uncertainty can flag unreliable code generated by foundation models, but assessing code quality also requires locating faulty regions. We study block-level hallucination detection by assessing aligned description--code blocks in step-wise solutions. CodeLUP trains lightweight supervised probes on hidden states from frozen large language models (LLMs) and compares them with training-free baselines. Our primary evidence comes from target-domain transfer: configurations selected by area under the precision--recall curve (AUPR) on the source-domain in-distribution (ID) test partition are applied unchanged to each target, without using target labels for selection. Across three reported Python cross-dataset directions, CodeLUP achieves the highest target AUPR among the methods compared in 12 of 16 cases (75.0%). On non-reasoning backbones, it does so in 11 of 12 cases (91.7%), with a median relative improvement of 34.7% over the best baseline; results on reasoning-oriented backbones are mixed. It also achieves the highest average AUPR in both reported Python-to-C++ directions. The same ID test partition is used for configuration selection and reporting; on this partition, the selected probes lead in 27 of 28 backbone--dataset settings (96.4%), with a median relative improvement of 59.7% over the best baseline, but these ID results may be optimistic. Exploratory analyses most often favor LightGBM with code-span pooling at mid-to-late layers. Reusing hidden states from one generation pass requires much less scoring time than sampling-based alternatives. The anonymous artifact record is available at https://figshare.com/s/db38769f4e50c8324ca9.</p></div>
+</main>
+</body>
+</html>

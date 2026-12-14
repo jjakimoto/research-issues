@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research TLDR: 2026-12-14</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap narrow nl">
+  <nav class="crumb">Research TLDR · 20261214-daily</nav>
+  <div class="eyebrow">Daily newsletter · papers and articles</div>
+  <h1>Research TLDR: 2026-12-14</h1>
+  <p class="theme">Agent harnesses are being engineered and measured: reusable tools and skills, speculative execution, code review and self-improving infrastructure, with written rules often ignored.</p>
+  <p class="muted">10 items picked from 533 scored: 9 papers and 1 article. The top 5 in full, then the rest as one-liners.</p>
+  <h2>🏆 Today&#39;s top 5</h2>
+  <article class="item">
+    <div class="kline"><span class="kb article">📰 Article</span></div>
+    <h3>1. <a href="https://jjakimoto.github.io/research-issues/items/web-1d51a88bf8/">Frontier models break written skill rules; scripted gates hold</a> <span class="rt">(1 minute read)</span></h3>
+    <p class="il">Agentic coding · Ajay Chavda (ajaychavda.com blog) · <em>Opus and Sonnet keep breaking written rules in skills</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/web-1d51a88bf8/" target="_blank" rel="noopener">TLDR page</a> · <a class="art" href="https://ajaychavda.com/blog/turn-off-superpowers-frontier-models" target="_blank" rel="noopener">Article</a> · <a href="https://github.com/jjakimoto/research-issues/issues/105" target="_blank" rel="noopener">GitHub Issue #105</a></p>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Frontier models can do worse with Superpowers installed: Olson&#39;s benchmark shows lower solve rates and higher cost.</li><li>Enforce process with scripted result checks: one exit-code gate approved 869 runs without a person signing off.</li><li>Rerun Olson&#39;s benchmark scripts against your own skills before keeping them on a frontier model.</li></ul></div>
+    <div class="tlsec"><div class="lab">💬 Argument</div><ul><li>Written skill rules are advisory and models break them, while scripted checks on the result are enforceable.</li><li>Skill text helps weaker models such as Luna but costs frontier models effort for little gain.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Olson&#39;s benchmark favours keeping Superpowers only on a smaller model like Luna.</li><li>A scripted ship gate decided by exit code approved 869 runs with no person signing off.</li></ul></div>
+    <div class="tlsec"><div class="lab">⚠️ Caveats</div><ul><li>The author has not yet run Olson&#39;s benchmark against their own /pipeline skills, so the comparison is indirect.</li><li>Olson&#39;s test covers one issue at a time, narrower than shipping a feature to production.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>The author argues that frontier coding models gain little from written-process skills such as Superpowers. Randal Olson&#39;s benchmark found lower solve rates and higher cost for the two stronger models, while the weakest improved. The author&#39;s own logs show 3,787 blocked tool calls where models broke rules written in skill text. Scripted exit-code gates, by contrast, approved 869 runs without human sign-off. The author notes the benchmark is narrower than production shipping and has not been rerun against their own skills.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>2. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18215/">Self-evolving agents and hot-tuning speed up RL training infrastructure</a> <span class="rt">(35 minute read)</span></h3>
+    <p class="il">Agentic coding · Junyi Chen et al. (Xiaohongshu) · <em>RedRSI-RL: Recursive Self-Improvement of Post-Training Infrastructure via Memory-Driven Evolving Workflows and Runtime Co-Design</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18215/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.18215" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.18215" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/redai-studio/RedRSI-RL" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/106" target="_blank" rel="noopener">GitHub Issue #106</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18215/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18215/fig-1.png" alt="Figure 3: End-to-end architecture: two nested loops joining memory-driven workflow self-evolution, parallel agent execution with overlap, and in-engine Relax hot-tuning." loading="lazy"></a><figcaption><span class="figlab">Figure 3</span>End-to-end architecture: two nested loops joining memory-driven workflow self-evolution, parallel agent execution with overlap, and in-engine Relax hot-tuning.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Cold-restarting the training stack per candidate wastes 34.1%–86.2% of trial time; hot-test candidates inside the running job.</li><li>Partition parallel coding agents by code scope: naive parallelism had a 46.7% abort rate versus 14.8% with telemetry feedback.</li><li>Treat the gains cautiously: the authors adapted the InfraRSI baseline themselves and ran everything on their own stack.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>A persistent memory plus execution telemetry evolves the agent workflow, stages and parallel scopes between rounds.</li><li>Specialist agents work in isolated Git worktrees and queue patches while the GPU executor drains runs.</li><li>In-engine hot-tuning tests an operator or configuration inside an already-running job through REST control APIs.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>InfraRSI freezes one workflow and runs candidates serially under whole-node GPU locks; this evolves the workflow and runs parallel agents.</li><li>RSInfer and RSIPod hot-reload code in live engines; this adds REST control APIs, multi-DP A/B rollout and TP/CP/EP switching.</li><li>MetaGPT-style multi-agent frameworks target stateless CPU benchmarks; this handles GPU contention and Git merge conflicts.</li></ul><p class="cmp">Compared with: InfraRSI, Codex, RSInfer, RSIPod, MetaGPT</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Parallel overlap validated 23 of 27 candidates, 2.88× more than naive parallel agents at 8 of 15.</li><li>Hot-tuning a live multi-stage SFT job trained 73.44M tokens with 0 full-job restarts, 1.12× over static execution.</li><li>Autonomous data curation lifted a student model from 5.66% to 36.92% Val F1, versus 33.71% for Codex(/goal).</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>RedRSI-RL applies coding-agent recursive self-improvement to production post-training and RL infrastructure. It combines persistent cross-run memory that evolves the agent workflow, parallel agents on disjoint code scopes, and in-engine hot-tuning that tests operators or configurations inside a running job. On four scenarios over 24 GPUs it beats adapted InfraRSI and Codex(/goal), reaching 1.34× on DAPO and 3.18× on Inkling-2-Mini. Hot-tuning removes 98.5% of per-trial restart overhead on DAPO-Prod. The baselines were adapted by the authors and all runs use their own Relax stack.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>3. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17494/">Roblox&#39;s AI code review agent, with guarded autonomous merges</a> <span class="rt">(20 minute read)</span></h3>
+    <p class="il">Agentic coding · Kushan Mehta et al. (Roblox) · <em>Scaling Engineering Judgment at Roblox: Building Safe Autonomy into AI Code Review</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17494/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17494" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17494" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/107" target="_blank" rel="noopener">GitHub Issue #107</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17494/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17494/fig-1.png" alt="Figure 2: Review architecture: a pull request fans out to isolated exemplar sub-agents and multi-provider bug finders, findings are cross-checked and verified, then commented inline and learned from." loading="lazy"></a><figcaption><span class="figlab">Figure 2</span>Review architecture: a pull request fans out to isolated exemplar sub-agents and multi-provider bug finders, findings are cross-checked and verified, then commented inline and learned from.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Gate autonomous merges on blast radius (reach, severity, recoverability) as well as code correctness; a defect-free diff can still need a human.</li><li>Share one byte-identical diff prefix across parallel sub-agents: exemplar cache hits rose from 76% to 90%, cutting input-token cost roughly 40%.</li><li>Judge a review agent by acceptance rate and clean sign-off survival (73% and 91% here), not resolved comment threads.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Team standards become exemplars, each run as an isolated parallel sub-agent next to the open-ended bug review.</li><li>Every review runs an ensemble of models from at least two providers, whose candidate findings are cross-examined and verified against the codebase.</li><li>Autonomous merge needs in-scope changes, passing checks, zero unresolved findings, and confidence and risk thresholds; otherwise it routes to a human.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Versus packing guidance into an AGENTS.md file or single prompt, isolated exemplar sub-agents keep new rules from diluting context.</li><li>Versus single-vendor review tools, a cross-provider model ensemble is claimed to outperform them and catch deep logic bugs.</li><li>Versus off-the-shelf harness SDKs that spawn a subprocess per session, the in-house harness hosts 38× as many concurrent reviews per host.</li></ul><p class="cmp">Compared with: AGENTS.md, single-vendor review tools, off-the-shelf SDKs</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Review comments per pull request rose 59% year over year, with the agent supplying nearly two-thirds of actionable feedback.</li><li>Since its first autonomous merge in July 2026, the agent has landed more than 15,000 pull requests in opted-in repositories.</li><li>Average cost per review fell more than 86% and median latency improved 3×, with review quality reported unchanged.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>Roblox describes an AI code review agent that lets teams encode standards as isolated exemplar sub-agents and runs at least two models from different providers on every review. It has reviewed more than 400,000 pull requests; engineers act on 73% of findings and 91% of clean sign-offs hold up. Autonomous merges, more than 15,000 so far, require both correctness and an acceptable blast-radius score across reach, severity and recoverability, plus deterministic policy checks. A custom harness, clone orchestrator and prompt-cache coordination cut average review cost by more than 86% and improved median latency 3×. The authors also calibrate against open-source benchmarks and claim to outperform single-vendor tools, but the evidence is mostly internal production numbers and unverified.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>4. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17637/">Virtualized tool interfaces make live write tools safe to speculate</a> <span class="rt">(44 minute read)</span></h3>
+    <p class="il">Agentic coding · Suman Nath et al. (Microsoft) · <em>ToolVisor: Interface Virtualization for Speculative Tool Execution by AI Agents</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17637/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17637" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17637" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/108" target="_blank" rel="noopener">GitHub Issue #108</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17637/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17637/fig-1.png" alt="Figure 1: ToolVisor architecture: the handler simulates writes into a session store, merges session effects into live reads, and after approval a commit orchestrator replays writes and maps speculative to real identifiers." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>ToolVisor architecture: the handler simulates writes into a session store, merges session effects into live reads, and after approval a commit orchestrator replays writes and maps speculative to real identifiers.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Tuning against virtualized live tools beat mock-tuning: model-tuned task pass rate was 83.3% versus 66.7% for mocks (base 58.3%).</li><li>Keeping writes private lets tree search explore before committing: pass@1 reached 77.0%, versus 48.6% when committing at each write.</li><li>Expect gaps on search tools: 16 of the 25 inexact tools are search, where handlers approximate or reject.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>A proxy keeps a private session per trajectory; writes never reach the service and are recorded as modeled effects.</li><li>Reads go to the live service, and a service-specific handler merges the session&#39;s effects into the response.</li><li>Commit replays approved writes in order, swapping speculative identifiers for real ones only in declared reference fields.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Mocks and service virtualization reimplement data, pagination and errors; ToolVisor takes those from the live service and models only write effects.</li><li>LLM emulators such as ToolEmu and StableToolBench can diverge from live state; ToolVisor merges only the session&#39;s own effects into live reads.</li><li>Union file systems overlay private writes on a read-only base; ToolVisor does this at tool interfaces, via per-service handlers.</li></ul><p class="cmp">Compared with: Mocks / service virtualization, ToolEmu, StableToolBench, Test tenants, union file systems</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Model tuning gained 25.0 points of task pass rate over the base model, three times the 8.3-point gain from mocks.</li><li>Skill tuning reached a 48.0% task pass rate versus 38.2% for mock-tuned skills and 35.8% for the base agent.</li><li>Per-trajectory Office-tool latency was 11.0% lower than real tools in production, despite slower merged reads.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>ToolVisor lets AI agents run live write tools speculatively by virtualizing the tool interface instead of the service. Writes stay in a session-private log, and reads go to the live service with those effects merged in, so dependent calls see tentative changes. In Microsoft&#39;s Copilot Tuning it virtualizes 713 tools across 26 tool servers. Tuning with virtualized tools lifted model-tuning task pass rate from 66.7% (mocks) to 83.3%, and tree search reached 77.0% pass@1 versus 48.6% when committing at each write. Exact reconstruction is possible for 96.5% of tools, with search tools the main exception.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>5. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18769/">Benchmark for self-improving research agents across three tiers</a> <span class="rt">(37 minute read)</span></h3>
+    <p class="il">Autonomous research · Hypervolve Team (Hypervolve) · <em>RSI-Compass: An Extensible Framework for Evaluating Autonomous Research, Self-Improvement, and Recursive Self-Improvement</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18769/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.18769" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.18769" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/hypervolve-ai/rsi-compass" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/109" target="_blank" rel="noopener">GitHub Issue #109</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18769/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18769/fig-1.png" alt="Figure 1: RSI-Compass versus prior benchmarks: a containerized inner research loop and isolated outer evolution loop across Tier 0, Tier 1 and Tier 2, over five Base–Near task families." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>RSI-Compass versus prior benchmarks: a containerized inner research loop and isolated outer evolution loop across Tier 0, Tier 1 and Tier 2, over five Base–Near task families.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Do not crown one frontier research agent for everything; leaders differ by task family, so evaluate on your own domain.</li><li>Outer-loop self-improvement can lift a mid-tier agent past stronger static systems, so try it before paying for a bigger model.</li><li>Test transfer before trusting self-evolved gains: structural harness search regressed when the target scaled up, while advisory skills did not.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>Ten tasks across five Base–Near families; six GPU model tasks and four CPU harness tasks span two- to eight-hour horizons.</li><li>Six frozen frontier systems are scored at Tier 0; a mid-tier base is then evolved with three outer-loop paradigms at Tier 1.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>PostTrainBench and RSI Bench freeze the research system and grade one artifact; RSI-Compass also evolves the researcher itself and tests transfer.</li><li>EvoAgentBench and Evo-Bench rely on short-horizon non-R&amp;D tasks; RSI-Compass evolves agents on long-horizon ML and science engineering.</li><li>Waiting for Gödel and RSI4S-Bench begin separating editor from target; RSI-Compass adds a budget-matched two-branch control for second-order gains.</li></ul><p class="cmp">Compared with: PostTrainBench, RSI Bench, EvoAgentBench, Evo-Bench, Waiting for Gödel, RSI4S-Bench</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>HyperAgents reaches 52.21 on Decision20K, above the strongest static system, Gemini 4 Neon at 51.35.</li><li>Evolution also stabilizes training: Decision20K run-to-run standard deviation fell from 4.21 to 0.21 under HyperAgents.</li><li>HyperAgents and Hill Climb regress below the 55.78 native baseline on Mixed40K, by 2.82 and 5.59 points.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>RSI-Compass is an open benchmark for testing whether research agents improve themselves, organized in three tiers: baseline research, one round of self-improvement, and a locked two-branch test for recursive acceleration. Version 0.1 ships ten long-horizon tasks in five Base–Near families with containerized verification and policy audits. No single frontier system wins everywhere: Gemini 4 Neon leads six of ten tasks. Evolving a mid-tier base improved all ten completed in-task cells and 13 of 15 near-transfer cells, sometimes beating stronger static systems. Structural harness search regressed when the target model scaled up, and Tier 2 recursive results are not yet reported.</p></div>
+  </article>
+  <h2>➕ Also in this newsletter</h2>
+  <ol class="also">
+    <li value="6"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17463/">Controller decides when agents should build reusable tools</a> <span class="muted">(21 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17463/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17463" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17463v1" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/110" target="_blank" rel="noopener">GitHub Issue #110</a></li>
+    <li value="7"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17451/">Learning reusable partial-order skill libraries from agent traces</a> <span class="muted">(24 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17451/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17451" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17451" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/111" target="_blank" rel="noopener">GitHub Issue #111</a></li>
+    <li value="8"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17396/">Lower trading loss can reflect selected exits, not better execution</a> <span class="muted">(31 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17396/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17396" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17396" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/112" target="_blank" rel="noopener">GitHub Issue #112</a></li>
+    <li value="9"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17923/">LLM question probabilities give interpretable news signals for returns</a> <span class="muted">(119 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17923/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17923" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17923" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/113" target="_blank" rel="noopener">GitHub Issue #113</a></li>
+    <li value="10"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17685/">Hidden-state probes locate hallucinated blocks in generated code</a> <span class="muted">(21 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17685/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.17685" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.17685" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/114" target="_blank" rel="noopener">GitHub Issue #114</a></li>
+  </ol>
+  <h2>⚡ Quick Links</h2>
+  <p class="muted">The next items by rank below the newsletter's cut; one sentence each, written from the abstract only.</p>
+  <ol class="ql">
+    <li><strong><a href="https://arxiv.org/abs/2612.17952" target="_blank" rel="noopener">TOAST: Requirement Compilation and Trusted Refinement against Prompt Injection</a></strong> <span class="muted">(from abstract)</span>: TOAST defends tool-calling agents against indirect prompt injection by compiling the request into a security requirement and checking state-changing calls against it, without a model reading untrusted content.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.17436" target="_blank" rel="noopener">Decision Span: A Schedule-Independent Measure of Decision Time for LLM Agent Systems</a></strong> <span class="muted">(from abstract)</span>: Decision Span measures agent systems by the output-token-weighted longest path through their generation graph, showing parallel breadth matches serial depth&#39;s accuracy at 4.4x lower time on MATH-500.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.18291" target="_blank" rel="noopener">Stochastic Rounding Enables End-to-End Low-Precision Asynchronous RL</a></strong> <span class="muted">(from abstract)</span>: Stochastic rounding at each weight sync lets low-precision models be post-trained with RL end to end, matching 16-bit training while rollout engines hold 2.75x less weight memory.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.18128" target="_blank" rel="noopener">VEL: Verifiable Experiential Learning for Recursive Self-Improving Agents</a></strong> <span class="muted">(from abstract)</span>: VEL rewards agents for verifiable progress between consecutive attempts, yielding an average relative improvement of 49.3% from the first to the third attempt across four benchmarks.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.18022" target="_blank" rel="noopener">Budget-Distribution Reinforcement Learning (BDRL)</a></strong> <span class="muted">(from abstract)</span>: Budget-Distribution RL trains for expected success under a distribution of sampling budgets, avoiding GRPO&#39;s coverage loss at large budgets while keeping comparable pass@1.</li>
+  </ol>
+  <h2>🎲 Explore pick</h2>
+  <p class="explore"><strong><a href="https://arxiv.org/abs/2612.17692" target="_blank" rel="noopener">Fast-MOSAIC: Parallel Skill-Centric Manipulation Planning via Non-Sequential Search</a></strong> <span class="muted">(other · relevance 0.39/4 · from abstract)</span>: Composing diverse skills enables robots to solve long-horizon manipulation tasks.</p>
+  <p class="muted">Picked at random from below the cut, so your 👍/👎 also covers what the filter drops · <a href="https://github.com/jjakimoto/research-issues/issues/115" target="_blank" rel="noopener">GitHub Issue #115</a></p>
+</main>
+<footer class="narrow">
+  <p>👍/👎 or comment on the item Issues to tune future picks</p>
+</footer>
+</body>
+</html>

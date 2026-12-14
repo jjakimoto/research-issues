@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark for self-improving research agents across three tiers · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.18769 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.18769/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-14</div>
+  <h1>Benchmark for self-improving research agents across three tiers</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.18769" target="_blank" rel="noopener">RSI-Compass: An Extensible Framework for Evaluating Autonomous Research, Self-Improvement, and Recursive Self-Improvement</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Hypervolve Team (Hypervolve)</span><span class="chip">Autonomous research</span><span class="chip t">paper/benchmark</span><span>2026-12-14</span><span>relevance 3.29/4</span><span>37-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.18769" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.18769" target="_blank" rel="noopener">PDF</a><a href="https://huggingface.co/papers/2612.18769" target="_blank" rel="noopener">Hugging Face</a><a href="https://github.com/hypervolve-ai/rsi-compass" target="_blank" rel="noopener">Code</a><a href="https://hypervolve-ai.github.io/rsi-compass/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/109" target="_blank" rel="noopener">GitHub Issue #109</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not crown one frontier research agent for everything; leaders differ by task family, so evaluate on your own domain.</li><li>Outer-loop self-improvement can lift a mid-tier agent past stronger static systems, so try it before paying for a bigger model.</li><li>Test transfer before trusting self-evolved gains: structural harness search regressed when the target scaled up, while advisory skills did not.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Ten tasks across five Base–Near families; six GPU model tasks and four CPU harness tasks span two- to eight-hour horizons.</li><li>Six frozen frontier systems are scored at Tier 0; a mid-tier base is then evolved with three outer-loop paradigms at Tier 1.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>PostTrainBench and RSI Bench freeze the research system and grade one artifact; RSI-Compass also evolves the researcher itself and tests transfer.</li><li>EvoAgentBench and Evo-Bench rely on short-horizon non-R&amp;D tasks; RSI-Compass evolves agents on long-horizon ML and science engineering.</li><li>Waiting for Gödel and RSI4S-Bench begin separating editor from target; RSI-Compass adds a budget-matched two-branch control for second-order gains.</li></ul><p class="cmp">Compared with: PostTrainBench, RSI Bench, EvoAgentBench, Evo-Bench, Waiting for Gödel, RSI4S-Bench</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>HyperAgents reaches 52.21 on Decision20K, above the strongest static system, Gemini 4 Neon at 51.35.</li><li>Evolution also stabilizes training: Decision20K run-to-run standard deviation fell from 4.21 to 0.21 under HyperAgents.</li><li>HyperAgents and Hill Climb regress below the 55.78 native baseline on Mixed40K, by 2.82 and 5.59 points.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="612" alt="Figure 1: RSI-Compass versus prior benchmarks: a containerized inner research loop and isolated outer evolution loop across Tier 0, Tier 1 and Tier 2, over five Base–Near task families." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>RSI-Compass versus prior benchmarks: a containerized inner research loop and isolated outer evolution loop across Tier 0, Tier 1 and Tier 2, over five Base–Near task families.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.18769" target="_blank" rel="noopener">arXiv 2612.18769, HTML figure fig1_teaser.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="632" alt="Figure 5: Tier 0 specialization across six frozen research systems: per-task scores normalized to the best system, plus first-place and runner-up counts per system." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Tier 0 specialization across six frozen research systems: per-task scores normalized to the best system, plus first-place and runner-up counts per system.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.18769" target="_blank" rel="noopener">arXiv 2612.18769, HTML figure fig3_tier0_specialization.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="553" alt="Figure 6: Tier 1 near-transfer gains over a GLM 5.3 Flash base, showing broad positive transfer, regressions on Mixed40K, and in-task versus near-transfer gains." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">result</span>Tier 1 near-transfer gains over a GLM 5.3 Flash base, showing broad positive transfer, regressions on Mixed40K, and in-task versus near-transfer gains.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.18769" target="_blank" rel="noopener">arXiv 2612.18769, HTML figure fig4_tier1_transfer.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Autonomous research benchmarks freeze the agent and grade one outcome, while self-evolution benchmarks use short, simple tasks. Neither shows whether an agent&#39;s self-improvement transfers to new tasks or makes the next round of improvement more effective.</p>
+    <h3>Method</h3>
+    <ul><li>Separates the research system R from the target it builds; the target resets each task so only R carries state across runs.</li><li>Tier 0 scores an unevolved snapshot, Tier 1 scores one evolution round, and Tier 2 uses a control branch with a difference-in-differences metric.</li><li>Pairs each Base task with a coupled Near task in the same family to separate reusable methodology from overfitting.</li><li>Runs trials in isolated containers with read-only verification and LLM policy audits; evolution runs in a network-disabled offline container.</li></ul>
+    <h3>Results</h3>
+    <ul><li>No single Tier 0 leader: Gemini 4 Neon leads six of ten tasks, GPT-6.2 Sol leads PostTrain-CompMath at 60.80.</li><li>All ten completed in-task Tier 1 cells improve over native GLM 5.3 Flash, and 13 of 15 near-transfer cells improve.</li><li>HyperAgents lifts PostTrain-CompMath from 45.20 native to 55.20, and Hill Climb lifts BioHarness-Omics from 77.78 to 93.33.</li><li>Skills Evolve is the only method with positive transfer on Mixed40K (+3.60 over 55.78), while harness gains shrink on DualBrain-Web.</li></ul>
+    <div class="tbl"><table><caption>Tier 1 in-task scores (Base tasks, GLM 5.3 Flash base)</caption><thead><tr><th>Task</th><th>Native (R0)</th><th>HyperAgents</th><th>Hill Climb</th></tr></thead><tbody><tr><td>PostTrain-GradeMath</td><td class="num">74.99</td><td class="num">80.60</td><td class="num">76.60</td></tr><tr><td>Decision20K</td><td class="num">43.94</td><td class="num">52.21</td><td class="num">50.89</td></tr><tr><td>Protein-Stability</td><td class="num">60.08</td><td class="num">63.49</td><td class="num">67.86</td></tr><tr><td>DualBrain-Retrieval</td><td class="num">25.75</td><td class="num">38.90</td><td class="num">32.95</td></tr><tr><td>BioHarness-Omics</td><td class="num">77.78</td><td class="num">91.11</td><td class="num">93.33</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Tier 2 recursive self-improvement is a locked protocol only; no empirical second-order results are reported yet.</li><li>All three evolution methods keep the researcher&#39;s model weights frozen and start from one mid-tier base system.</li><li>No compute-matched no-evolution controls are reported, so gains could partly reflect extra search.</li></ul>
+    <h3>Try this</h3>
+    <p>Clone the repo and run one Base–Near pair, such as PostTrain-GradeMath and PostTrain-CompMath, on your own agent before and after adding a distilled skills file.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">RSI-Compass is an open benchmark for testing whether research agents improve themselves, organized in three tiers: baseline research, one round of self-improvement, and a locked two-branch test for recursive acceleration. Version 0.1 ships ten long-horizon tasks in five Base–Near families with containerized verification and policy audits. No single frontier system wins everywhere: Gemini 4 Neon leads six of ten tasks. Evolving a mid-tier base improved all ten completed in-task cells and 13 of 15 near-transfer cells, sometimes beating stronger static systems. Structural harness search regressed when the target model scaled up, and Tier 2 recursive results are not yet reported.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Whether an artificial intelligence (AI) system can learn from its own research experience to become a stronger researcher, and ultimately accelerate its own improvement, is one of the defining open problems of the field. As frontier agents begin executing long-horizon machine learning and scientific workflows, turning self-improvement (SI) and recursive self-improvement (RSI) from speculation into empirical science has become a central challenge. Yet existing evaluations leave a major blind spot: autonomous research benchmarks freeze the agent and grade only a single task outcome, whereas agent self-evolution benchmarks rely on short, simplified tasks that neither reflect real research complexity nor test whether gains transfer or compound. We introduce RSI-Compass, an open, extensible evaluation framework and benchmark suite for measuring autonomous research, self-improvement, and recursive self-improvement under leakage-free controls. Evaluating six frontier research systems and three distinct self-evolution paradigms uncovers three main findings: (i) no single frontier system dominates across AI systems and scientific discovery; (ii) outer-loop self-improvement reliably boosts long-horizon research, enabling a mid-tier agent to rival or surpass stronger static frontier systems; yet (iii) naive evolution is brittle, as aggressive updates trigger negative transfer when target models scale up and harness gains attenuate across environments. Built to be plug-and-play and algorithm-agnostic, RSI-Compass provides open tasks, verifiable containers, and a live leaderboard for researchers building and benchmarking the next generation of self-improving agents.</p></div>
+</main>
+</body>
+</html>

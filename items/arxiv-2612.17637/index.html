@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtualized tool interfaces make live write tools safe to speculate · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.17637 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.17637/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-14</div>
+  <h1>Virtualized tool interfaces make live write tools safe to speculate</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.17637" target="_blank" rel="noopener">ToolVisor: Interface Virtualization for Speculative Tool Execution by AI Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Suman Nath et al. (Microsoft)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-14</span><span>relevance 3.37/4</span><span>44-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.17637" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.17637" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/108" target="_blank" rel="noopener">GitHub Issue #108</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Tuning against virtualized live tools beat mock-tuning: model-tuned task pass rate was 83.3% versus 66.7% for mocks (base 58.3%).</li><li>Keeping writes private lets tree search explore before committing: pass@1 reached 77.0%, versus 48.6% when committing at each write.</li><li>Expect gaps on search tools: 16 of the 25 inexact tools are search, where handlers approximate or reject.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A proxy keeps a private session per trajectory; writes never reach the service and are recorded as modeled effects.</li><li>Reads go to the live service, and a service-specific handler merges the session&#39;s effects into the response.</li><li>Commit replays approved writes in order, swapping speculative identifiers for real ones only in declared reference fields.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Mocks and service virtualization reimplement data, pagination and errors; ToolVisor takes those from the live service and models only write effects.</li><li>LLM emulators such as ToolEmu and StableToolBench can diverge from live state; ToolVisor merges only the session&#39;s own effects into live reads.</li><li>Union file systems overlay private writes on a read-only base; ToolVisor does this at tool interfaces, via per-service handlers.</li></ul><p class="cmp">Compared with: Mocks / service virtualization, ToolEmu, StableToolBench, Test tenants, union file systems</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Model tuning gained 25.0 points of task pass rate over the base model, three times the 8.3-point gain from mocks.</li><li>Skill tuning reached a 48.0% task pass rate versus 38.2% for mock-tuned skills and 35.8% for the base agent.</li><li>Per-trajectory Office-tool latency was 11.0% lower than real tools in production, despite slower merged reads.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1115" height="780" alt="Figure 1: ToolVisor architecture: the handler simulates writes into a session store, merges session effects into live reads, and after approval a commit orchestrator replays writes and maps speculative to real identifiers." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>ToolVisor architecture: the handler simulates writes into a session store, merges session effects into live reads, and after approval a commit orchestrator replays writes and maps speculative to real identifiers.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17637" target="_blank" rel="noopener">arXiv 2612.17637, HTML figure ToolVisor-Architecture.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="875" alt="Figure 4: CDF over 548 production trajectories of Office-tool latency relative to real tools; values below the dashed line at 1 mean virtualization is faster." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>CDF over 548 production trajectories of Office-tool latency relative to real tools; values below the dashed line at 1 mean virtualization is faster.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.17637" target="_blank" rel="noopener">arXiv 2612.17637, HTML figure relative_latency_cdf-gnuplot.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent training, evaluation and search must run write tools (send email, edit meetings) without changing real data. Today that means mocks, which lack live state and drift from the real service, or sandboxes that need a separately maintained deployment.</p>
+    <h3>Method</h3>
+    <ul><li>A proxy sits between agent and tool servers, exposing the original tools unchanged and keeping one private session per speculative trajectory.</li><li>A write is simulated by a handler: it returns a schema-valid response (including a speculative identifier) and logs its effects.</li><li>A read passes through BaseRead, Relevant, Fold and Repair: live response, relevant effects, merge, then restore count, filter and sort invariants.</li><li>Commit replays the approved session in order, recording intent and outcome durably, and stops on an unknown outcome unless retry is safe.</li><li>A proposition gives when exact reconstruction is possible; otherwise handlers read more, approximate, or reject the call.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Model tuning (12 held-out tasks, real tools): task pass rate 83.3% virtualized, 66.7% mocks, 58.3% base.</li><li>Skill tuning (10 scenarios): task pass rate 48.0% virtualized, 38.2% mocks, 35.8% base; virtualized leads on all 10 scenarios.</li><li>AutomationBench, 600 tasks: MCTS with virtualization 77.0% pass@1, without 48.6%, single-shot 43.7%.</li><li>Virtualized SendEmail median 354.0 ms with the compliant store versus 923.1 ms for real sends; production trajectory tool latency 11.0% lower.</li><li>Handlers: median 598 lines per tool server; 25 of 713 tools (3.5%) hit interface-relative limits, 16 of them search.</li></ul>
+    <div class="tbl"><table><caption>Held-out, real-tool evaluation (Table 2)</caption><thead><tr><th>Tuning</th><th>Metric</th><th>Base</th><th>Mock</th><th>Virtualized</th></tr></thead><tbody><tr><td>Model</td><td>Task pass rate (%)</td><td class="num">58.3</td><td class="num">66.7</td><td class="num">83.3</td></tr><tr><td>Model</td><td>Rubric pass rate (%)</td><td class="num">76.4</td><td class="num">77.8</td><td class="num">91.7</td></tr><tr><td>Skill</td><td>Task pass rate (%)</td><td class="num">35.8</td><td class="num">38.2</td><td class="num">48.0</td></tr><tr><td>Skill</td><td>Rubric pass rate (%)</td><td class="num">65.0</td><td class="num">72.3</td><td class="num">78.4</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>No snapshot isolation or atomic commit: reads see live external changes, and if a later write fails the applied prefix stays visible.</li><li>25 of 713 tools, mostly search, cannot always be reconstructed exactly; the effect of approximations on agents was not measured.</li><li>Tuning evidence is small and Microsoft-internal: 12 held-out tasks for model tuning, one HR agent, handlers written by the authors&#39; team.</li></ul>
+    <h3>Try this</h3>
+    <p>If you tune or search over agents with write tools, route calls through a proxy that logs writes per rollout and merges them into live reads, starting with one tool server&#39;s create, get and list calls.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">ToolVisor lets AI agents run live write tools speculatively by virtualizing the tool interface instead of the service. Writes stay in a session-private log, and reads go to the live service with those effects merged in, so dependent calls see tentative changes. In Microsoft&#39;s Copilot Tuning it virtualizes 713 tools across 26 tool servers. Tuning with virtualized tools lifted model-tuning task pass rate from 66.7% (mocks) to 83.3%, and tree search reached 77.0% pass@1 versus 48.6% when committing at each write. Exact reconstruction is possible for 96.5% of tools, with search tools the main exception.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>AI agents increasingly call tools that modify external services. Training, evaluation, and planning often need to execute such calls speculatively: observing their consequences without exposing their side effects. Because live writes can be irreversible, current practice replaces real tools with mocks, which lack live state and drift from real service behavior. We present ToolVisor, which makes live write tools safe for speculative execution by virtualizing tool interfaces rather than the underlying services. Without releasing writes or replicating service state, ToolVisor keeps each write’s effects in a session-private log and merges them into live read responses, so dependent calls observe speculative changes. A shared runtime provides stable identities for objects that do not yet exist and controlled release of deferred writes; service-specific handlers define how each write changes later reads. We also characterize when speculative reads can be reconstructed exactly and what handlers do otherwise. ToolVisor is deployed in Microsoft’s Copilot Tuning, where it virtualizes 713 tools across 26 tool servers and, in one tenant, served 12.28 million tool calls in November 2026. Tuning with virtualized tools instead of mocks raises task pass rates from 66.7% to 83.3% for model tuning and from 38.2% to 48.0% for skill tuning. In inference-time search, virtualization lets tree search explore alternative writes before committing, raising pass@1 on 600 AutomationBench tasks from 48.6% to 77.0%. In production tuning, virtualization also cuts per-trajectory tool latency by 11% across 548 trajectories. Handlers need a median of 598 lines per tool server, and inspection finds that exact reconstruction is possible for 96.5% of tools; the rest, mostly search tools, depend on service semantics that their interfaces do not expose.</p></div>
+</main>
+</body>
+</html>
