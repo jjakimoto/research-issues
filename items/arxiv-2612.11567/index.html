@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-improving AI infrastructure gated by independent operator verification · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.11567 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.11567/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-14</div>
+  <h1>Self-improving AI infrastructure gated by independent operator verification</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.11567" target="_blank" rel="noopener">Armil: Verifiable Recursive Self-Improvement of AI Infrastructure</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xingyu Yi et al. (INTOSYN AI Labs)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-07</span><span>relevance 3.37/4</span><span>29-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.11567" target="_blank" rel="noopener">arXiv</a><a href="https://github.com/INTOSYN/aritheia" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/119" target="_blank" rel="noopener">GitHub Issue #119</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Never let the optimizer judge its own changes; gate promotions on independent, specification-derived operator checks rather than aggregate metrics.</li><li>Aggregate screening can lock in early faults: replay promoted a faulty kernel, and final validation loss ended 9.1–9.5% above baseline.</li><li>Expect heavy rejection in training: only 8 of 16 A100 configurations passed both the timing and loss criteria.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A self-hosted model proposes patches and schedules trials, while a separate automated controller handles promotion and rollback outside its reach.</li><li>Aritheia computes host references directly from operator specifications, using exact, bounded and consistency checks.</li><li>Failed checks, crashes, or top-1 token agreement below 98% after precision reduction trigger rollback without any model call.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>InfraRSI and RSIBench-Infra optimize workloads while the optimizer runs elsewhere; Armil serves the optimizer on the stack it improves.</li><li>STOP and the Darwin Gödel Machine self-modify prompts, tools and scaffolding; Armil also modifies kernels and runtimes under verification.</li><li>RSIBench-Infra relies on task-level quality gates and bounded-horizon replay; Armil adds specification-based operator checks and an inheritance benchmark.</li></ul><p class="cmp">Compared with: InfraRSI, RSIBench-Infra, STOP, Darwin Gödel Machine, Gödel machines</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Serving throughput rose 10.17× over configuration 0, from 75.40 to 766.51 correct answers per minute.</li><li>Replay of the optimizer&#39;s own recorded tasks fell from 493.3 s to 56.7 s, an 8.70× speedup.</li><li>On TPU, two of four workloads were accepted at 1.61×–1.64× over the original implementation.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="567" alt="Figure 1: The error ratchet: aggregate replay screening promotes a faulty kernel and blocks a valid repair later, while independent operator verification blocks the defect early and promotes the verified repair." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>The error ratchet: aggregate replay screening promotes a faulty kernel and blocks a valid repair later, while independent operator verification blocks the defect early and promotes the verified repair.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.11567" target="_blank" rel="noopener">arXiv 2612.11567, HTML figure figure-1.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="496" alt="Figure 2: Armil trust boundary: the served model proposes and schedules inside an untrusted plane; operator contracts, Aritheia references and the controller sit across the boundary and promote only verified stacks." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Armil trust boundary: the served model proposes and schedules inside an untrusted plane; operator contracts, Aritheia references and the controller sit across the boundary and promote only verified stacks.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.11567" target="_blank" rel="noopener">arXiv 2612.11567, HTML figure figure-2.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="1384" alt="Figure 3: The same served model diagnoses, modifies and inherits its inference stack, with Aritheia checks on a separate host and rollback on token-agreement failure." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>The same served model diagnoses, modifies and inherits its inference stack, with Aritheia checks on a separate host and rollback on token-agreement failure.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.11567" target="_blank" rel="noopener">arXiv 2612.11567, HTML figure figure-3.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>When a model optimizes the stack that runs it, an accepted numerical fault becomes part of its own speed and accuracy baseline. Aggregate metrics and comparisons against the incumbent implementation can miss such faults and later reject valid repairs.</p>
+    <h3>Method</h3>
+    <ul><li>One self-hosted model acts as optimizer, verifier and scheduler on the stack it modifies, restarting on each promoted version.</li><li>Aritheia checks every candidate against host references derived from operator specifications, on a separate host.</li><li>Model roles cannot edit existing verification templates, references or thresholds; new checks enter only through a registration self-test.</li><li>An automated controller restarts services, benchmarks, promotes or rolls back, and checks token agreement after precision reductions.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Serving throughput rose from 75.40 to 766.51 correct answers per minute (10.17×) across 11 promoted configurations.</li><li>Replay time for the optimizer&#39;s own tasks fell from 493.3 s to 56.7 s (8.70×).</li><li>Against eager execution, tolerances of 0.01 and 0.001 both gave 216/360 correct decisions; Aritheia&#39;s integer reference gave 360/360.</li><li>Replay screening promoted a faulty backward kernel in generation 1 and rejected the correct 0.96× repair in generation 3.</li></ul>
+    <div class="tbl"><table><caption>Training decisions per generation (shared proposal schedule)</caption><thead><tr><th>Generation</th><th>64-update Text GRPO replay</th><th>Aritheia</th></tr></thead><tbody><tr><td class="num">1</td><td>Promote faulty backward (1.50×)</td><td>Reject on all ten cases per process</td></tr><tr><td class="num">2</td><td>Promote compiled faulty step (2.02×)</td><td>Reject slower compiled baseline (0.71×)</td></tr><tr><td class="num">3</td><td>Reject slower correct repair (0.96×)</td><td>Promote correct compiled step (2.82×)</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Training experiments hold proposer weights fixed; closing the outer loop that trains the next weights is left as future work.</li><li>Many candidates were rejected, and the serving evidence is one model on one eight-GPU A100 host run by the authors.</li><li>VRSI-Bench is not yet released, and the Aritheia beta used in most experiments differs from the public v0.1.0.</li></ul>
+    <h3>Try this</h3>
+    <p>Before letting an agent promote its own kernel changes, add an independent reference check, such as exact integer-input comparison, and gate speed timing behind it.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Armil lets an LLM optimizer run on, and improve, its own execution stack, promoting each version only after independent operator verification by Aritheia and an automated controller. DeepSeek V4.1 Flash raised its own eight-GPU serving throughput 10.17× over 11 promoted versions while keeping a 1M-token context, and replay of its own tasks ran 8.70× faster. On TPU, Claude Fable 5.1 sped up two of four training workloads by 1.61× to 1.64× after gradient checks. In a controlled three-generation test, replay screening locked in a faulty kernel and raised final validation loss by 9.1–9.5%. The training tests used only small models (TinyMoE and SmolLM2-135M/360M), and the serving evidence comes from a single eight-GPU host.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Large language models can now optimize the kernels and runtimes that execute them, enabling an optimizer to accelerate its own infrastructure across rounds. Yet when a model runs on and inherits its own modifications, gating promotions solely by aggregate metrics admits silent numerical errors that corrupt the baseline and lock out later repairs. We introduce Armil, a system for verifiable recursive self-improvement (VRSI). In Armil, a self-hosted optimizer improves its own execution stack and continues on each promoted version only after independent operator verification by Aritheia and promotion by Armil’s automated controller. In serving, DeepSeek V4.1 Flash ran on and autonomously improved its own eight-GPU stack across 11 promoted versions while preserving a 1M-token context. Throughput rose 10.17x under adaptive trial lengths (75.40 to 766.51 correct answers per minute at concurrency 128), and replay time across 128 of the optimizer’s own tasks fell by 88.5% (493.3 to 56.7 s, 8.70x). In training, Claude Fable 5.1 accelerated two of four TPU workloads by 1.61x to 1.64x while passing gradient and validation-loss checks. On VRSI-Bench, four controlled faulty candidates passed replay or output tolerances but failed Aritheia, while both accepted the valid fusion. Across three generations, replay screening promoted a faulty backward kernel and its compiled form, then rejected the correct repair at 0.96x speed, raising final validation loss by 9.1-9.5%, whereas Aritheia rejected the fault in generation 1 and matched baseline loss. Together, these results show that pairing closed-loop self-hosted optimization with independent verification and automated promotion enables an optimizer to safely compound its own execution speed across generations.</p></div>
+</main>
+</body>
+</html>
