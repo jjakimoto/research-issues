@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool documentation quietly changes agent benchmark conclusions · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7779562 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7779562/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-15</div>
+  <h1>Tool documentation quietly changes agent benchmark conclusions</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7779562" target="_blank" rel="noopener">Tool Documentation Is Part of the Benchmark for LLM Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xiaobo Chen et al. (University of Massachusetts Amherst)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-14</span><span>relevance 3.46/4</span><span>70-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7779562" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/130" target="_blank" rel="noopener">GitHub Issue #130</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Report results under at least two documentation versions; a contrast that vanishes under another version is an instrument effect.</li><li>State the output format in every prompt that asks for actions, so no policy depends on documentation that others do not see.</li><li>For small open models prefer a JSON schema with a worked example; clear prose fixed one model and worsened another.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>A JSON schema instead of ambiguous prose cut rejected-action workflows by 16.1 points and raised exact completion by 8.9 points.</li><li>The effect is concentrated in gpt-oss-20b and Llama-3.1-8B; the two Qwen families showed 0–6% schema errors under every condition.</li><li>Under ambiguous docs, gpt-oss-20b&#39;s delegation arm completed 58.3 points below its single agent; under the schema the gap was 0.0.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Four small open families ran 576 workflows on 12 fresh WorkBench-based roots, scored by exact state diff with no LLM judge.</li><li>A frontier replication used two hosted models on 48 new roots, 1152 workflows in all, one execution each.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Frontier models made no schema errors, yet under D0 delegation completed 10.4 (sol) and 31.2 (terra) points below the single agent.</li><li>On 24 fresh roots, the schema cut schema-error workflows by 14.6 points and raised completion by 20.3 points.</li><li>Without the delegation arm, the pooled completion gain shrinks to 5.6 points and is not distinguishable from zero.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="810" height="1200" alt="Table 6: Outcome rates by family and documentation condition (D0, D1, D2): schema errors, truncation, parse failures and exact completion for four open families." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 6 from the paper</span><span class="kind">result</span>Outcome rates by family and documentation condition (D0, D1, D2): schema errors, truncation, parse failures and exact completion for four open families.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7779562" target="_blank" rel="noopener">SSRN PDF, page 18</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="810" height="1200" alt="Table 16: Documentation effect on frontier models versus open families: schema-error workflows and completion under D0 and D2, with per-root differences." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 16 from the paper</span><span class="kind">result</span>Documentation effect on frontier models versus open families: schema-error workflows and completion under D0 and D2, with per-root differences.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7779562" target="_blank" rel="noopener">SSRN PDF, page 26</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent benchmarks report scores as if only the model and policy matter, but the tool documentation is part of the measuring instrument and is rarely varied or reported. The authors hit this when a pilot&#39;s ambiguous &#39;duration minutes&#39; signature made one model emit a literal bad key, and asked how much documentation quality changes what a benchmark concludes.</p>
+    <h3>Method</h3>
+    <ul><li>Preregistered ablation changing only the documentation block: ambiguous prose (D0), clear prose with types and units (D1), JSON schema with one worked example (D2).</li><li>Tasks, prompts, policies and the exact state-diff scorer stay fixed; four coordination arms from single agent to on-demand delegation (A3).</li><li>Follow-ups add the format line to D0, test WorkBench&#39;s own docstrings, and rerun D0 vs D2 on 24 new roots.</li><li>A frontier replication repeats the ablation on two hosted models with 48 new roots.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Pooled over four open families, schema-error workflows fell 16.1 points and completion rose 8.9 points from D0 to D2.</li><li>gpt-oss-20b schema-error workflows fell from 47.9% to 8.3%; Llama-3.1-8B from 25.0% to 0%; Qwen families were nearly unaffected.</li><li>Under D0, delegation completed 58.3 points below the single agent for gpt-oss-20b; under D2 the contrast was 0.0.</li><li>Adding only the format line to D0 did not reduce schema errors overall; D2 still had 18.8 fewer schema-error points than that variant.</li><li>WorkBench&#39;s own documentation performed about as well as D2 on schema errors (+0.6 points, not supported).</li></ul>
+    <div class="tbl"><table><caption>Completion (%), ambiguous docs (D0) vs schema (D2)</caption><thead><tr><th>Model</th><th>D0</th><th>D2</th><th>Delta (pp)</th></tr></thead><tbody><tr><td>GPT-6.1-sol</td><td class="num">97.4</td><td class="num">100.0</td><td class="num">+2.6</td></tr><tr><td>GPT-6.1-terra</td><td class="num">90.6</td><td class="num">99.5</td><td class="num">+8.9</td></tr><tr><td>gpt-oss-20b</td><td class="num">39.6</td><td class="num">54.2</td><td class="num">+14.6</td></tr><tr><td>Llama-3.1-8B</td><td class="num">4.2</td><td class="num">6.2</td><td class="num">+2.1</td></tr><tr><td>Qwen3-8B</td><td class="num">4.2</td><td class="num">8.3</td><td class="num">+4.2</td></tr><tr><td>Qwen3.6-35B-A3B</td><td class="num">25.0</td><td class="num">39.6</td><td class="num">+14.6</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The main ablation has 12 roots, one seed, and a D0 written by the authors, which combines ambiguous prose with a missing format line.</li><li>Frontier completion was near ceiling (90.6–100.0%), so effects on harder tasks are untested; the open models ran 4-bit locally.</li><li>D2 costs 25–46% more tokens, and much of the completion effect runs through the single delegation arm.</li></ul>
+    <h3>Try this</h3>
+    <p>Rerun your agent benchmark with two documentation versions and diff the arm contrasts; check that every arm&#39;s prompt states the action format itself.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors ablate only the tool documentation inside a fixed multi-agent benchmark, using an ambiguous prose version, clear prose, and a JSON schema with one worked example. On four small open model families (576 workflows), the schema cut workflows with a rejected action by 16.1 points and raised completion by 8.9 points, mostly for gpt-oss-20b and Llama-3.1-8B. Much of the effect ran through the on-demand delegation arm, whose prompt relied on one output-format line that the ambiguous documentation lacked. Two frontier models made no schema errors, yet the missing line still made delegation look harmful. Documentation should be reported, versioned and controlled like the rest of the harness.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>In one of our pilots, the tool documentation described an argument as &#34;duration minutes&#34;. gpt-oss-20b copied the phrase as a literal key, and the benchmark rejected 63 of its actions. We then ran preregistered ablations in which only the tool documentation changed: ambiguous prose without an output-format line (D0), clear prose with types and units (D1), or a JSON schema with one worked example (D2). Tasks, prompts, policies and the exact state-diff scorer stayed fixed. On four small open model families (576 workflows on fresh WorkBench-based tasks), workflows with a rejected action fell by 16.1 points from D0 to D2, and exact completion rose by 8.9 points. gpt-oss-20b and Llama-3.1-8B changed, while the two Qwen families hardly did. The documentation also changed what the benchmark said about policies. Under D0, on-demand delegation completed 33 to 58 points less than the single agent or a fixed team for the two strongest open families. Under D2, this penalty disappeared. It came from one missing output-format line that the delegation prompt relied on. We then repeated the ablation on two frontier models, GPT-6.1-sol and GPT-6.1-terra, with 1,152 workflows on 48 new roots. They made no schema errors under any documentation, and completion was near the ceiling. Yet the missing format line still made delegation look harmful. Under D0, delegation completed 10.4 (sol) and 31.2 (terra) points less than the single agent. Under D1 and D2, the gap was zero. Without the delegation arm, the documentation barely changed frontier completion. Clear names and schemas mattered for the small models. The missing format line distorted the delegation results for open and frontier models alike. Tool documentation is part of the benchmark, and it should be reported, versioned and controlled like the rest of the harness.</p></div>
+</main>
+</body>
+</html>

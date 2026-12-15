@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race-safe Linux sandbox for self-evolving agents · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.20339 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.20339/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-15</div>
+  <h1>Race-safe Linux sandbox for self-evolving agents</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.20339" target="_blank" rel="noopener">Decide on a Copy, Act on Behalf: What a Process Sandbox, Can and Cannot Guarantee for Self-Evolving Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yusheng Zheng et al. (UC Santa Cruz)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-15</span><span>relevance 3.49/4</span><span>28-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.20339" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.20339" target="_blank" rel="noopener">PDF</a><a href="https://github.com/multikernel/sandlock" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/128" target="_blank" rel="noopener">GitHub Issue #128</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Never answer continue after checking a pointer argument: a check-then-continue supervisor let 25,108 racing connections reach the forbidden address.</li><li>Revocation only affects new operations; an established connection still completed 1,000 of 1,000 round trips, so close handles before narrowing access.</li><li>Treat the sandbox as one layer: credential mode, replace versus add-only, decides whether an attacker&#39;s key passes, and rollback needs agent-level state.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>SBX (Sandlock) confines an ordinary unprivileged Linux process with Landlock and seccomp, with a user-space supervisor resolving context-dependent calls.</li><li>The supervisor decides on its own copy of each argument and performs connects and file opens on the worker&#39;s behalf.</li><li>Writes are staged until the controller commits, and the proxy injects credentials so no worker ever holds the key.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Syd also mediates via user notification but judges only the executed path; SBX judges argv before the kernel copies it.</li><li>Janus and Systrace interposed on system calls and suffered races; SBX keeps notification but adds the copy, act-on-behalf discipline.</li><li>CaMeL tracks data flow at the interpreter; SBX tracks none but confines arbitrary code at the OS level beneath such defenses.</li></ul><p class="cmp">Compared with: Syd, Janus, Systrace, CaMeL, Progent, IsolateGPT</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Racing connect: the baseline let 25,108 reach the forbidden address; SBX let none, and all 50,680 accepted hit the allowed one.</li><li>A MAP_SHARED peer with a single-threaded caller still ran forbidden argv in 358 of 3,000 trials, a release-path gap in SBX itself.</li><li>A sandbox starts in a median 1.62 ms, versus a median 191 ms for docker run on the same VM.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: Sandlock in the data agent&#39;s runtime: the controller sets each worker&#39;s policy and envelope and commits staged writes; the supervisor decides held calls on its own copy." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Sandlock in the data agent&#39;s runtime: the controller sets each worker&#39;s policy and envelope and commits staged writes; the supervisor decides held calls on its own copy.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.20339" target="_blank" rel="noopener">arXiv PDF, page 3</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 1: Forbidden effects under a racing writer for the check-then-continue baseline versus Sandlock, for connect and execve." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 1 from the paper</span><span class="kind">result</span>Forbidden effects under a racing writer for the check-then-continue baseline versus Sandlock, for connect and execve.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.20339" target="_blank" rel="noopener">arXiv PDF, page 5</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents that run generated code over private data, save skills and hold API keys can be steered by one poisoned input into exfiltrating data or persisting malicious skills. Seccomp user notification is the natural tool for policy, but continuing a call after checking pointers invites a TOCTOU race.</p>
+    <h3>Method</h3>
+    <ul><li>Landlock and a seccomp filter are installed before exec, so confinement covers every descendant and cannot be removed.</li><li>The supervisor reads each pointer argument once, decides on that copy, and runs network calls itself via pidfd_getfd.</li><li>Opens needing supervisor logic are performed by the supervisor and installed with SECCOMP_IOCTL_NOTIF_ADDFD.</li><li>For execve under a callback, a ptrace freeze of every task that could write argv precedes a re-read, failing closed.</li><li>An HTTP proxy parses the request authority once and injects secrets held only by the supervisor, after the ACL admits the request.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Baseline: 25,108 of 100,000 racing connections reached the forbidden address; SBX: 0 for a sibling thread.</li><li>Execve with a sibling-thread writer: baseline ran forbidden argv 715 of 3,000 times; SBX 0.</li><li>MAP_SHARED peer with a single-threaded caller: baseline 739, SBX 358 of 3,000 trials.</li><li>Staged rollback left the working directory identical in all 50 runs of a failing script.</li><li>Sandbox start 1.62 ms versus 191 ms for Docker.</li></ul>
+    <div class="tbl"><table><caption>Forbidden effects under a racing writer</caption><thead><tr><th>Racing writer</th><th>Baseline</th><th>Sandlock</th></tr></thead><tbody><tr><td>connect: sibling thread (of 100,000)</td><td class="num">25,108</td><td class="num">0</td></tr><tr><td>execve: sibling thread (of 3,000)</td><td class="num">715</td><td class="num">0</td></tr><tr><td>execve: peer, caller has a sibling thread (of 3,000)</td><td class="num">783</td><td class="num">0</td></tr><tr><td>execve: peer, single-threaded caller (of 3,000)</td><td class="num">739</td><td class="num">358</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The exec freeze is incomplete against peers of single-threaded callers until the release barrier is fixed.</li><li>Revocation is prospective only, designation outside the HTTP proxy is by IP address, and staging covers one working directory.</li><li>The supervisor runs unconfined and is trusted; agent-level benchmarks and closed-loop protocols were not measured.</li></ul>
+    <h3>Try this</h3>
+    <p>Run your agent&#39;s generated code under Sandlock with the planner and executor in separate sandboxes, and set credential routes to replace mode.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">SBX (the Sandlock sandbox) confines agent-generated code as an unprivileged Linux process using Landlock, seccomp user notification, staged writes and proxy-side credential injection. Its key rule is to decide on a supervisor-owned copy of each syscall argument and to perform connects and opens on the worker&#39;s behalf. A check-then-continue baseline let 25,108 of 100,000 racing connections reach a forbidden address, while SBX let no thread-based attack through. A sandbox starts in a median 1.62 ms versus 191 ms for Docker. The authors also report a release-path gap in their own exec freeze and show that revocation is only prospective.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>An agent can write and run code over private data, saves successful scripts as skills, and call a hosted services using a secret key. A single poisoned input can turn this workflow against its owner: generated code may upload private data under an attacker’s key, persist a malicious skill, or race the sandbox charged with containing it. Containment must hold even when the model is steered. We present SBX, an unprivileged Linux process sandbox for self-evolving agents. SBX combines Landlock, seccomp with staged writes and proxy-side credential injection. Its central challenge is a TOCTOU race in user notification: after a supervisor checks pointer arguments and permits a syscall to continue, the kernel may reread attacker-modified memory. SBX follows a mediation discipline: decide on a supervisor-owned copy, execute network calls and file opens on the worker’s behalf, and continue only where Landlock or a sandbox-wide ptrace freeze protects the kernel’s reread. We evaluate SBX with adversarial race harnesses. A check-then-continue baseline allowed 25,108 of 100,000 racing connections to reach forbidden destinations and 2,237 of 9,000 racing execs to execute forbidden arguments. SBX blocked every tested thread-based attack. We also test credential injection against malicious uploads, revocation of network and file authority, and rollback of staged skill changes without ptrace. SBX starts in a median 1.62 ms, compared with 191 ms for a Docker container. An authority model identifies the conditions for these guarantees and where process confinement must be complemented by agent-level state and effect control.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolving workspace memory tops four agent-memory benchmarks · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.20547 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.20547/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-15</div>
+  <h1>Evolving workspace memory tops four agent-memory benchmarks</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.20547" target="_blank" rel="noopener">WorkMem: Evolving Workspace Memory for Long-Horizon Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zirui Tang et al. (Shanghai Jiao Tong University, ByteDance)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-15</span><span>relevance 3.60/4</span><span>54-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.20547" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.20547" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/126" target="_blank" rel="noopener">GitHub Issue #126</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>WorkMem scores 72.16% on ProjectBench, 16.16 points above Mem++, the strongest baseline.</li><li>Do not just append or overwrite agent memory; keep versioned items linked to source records so revisions stay auditable.</li><li>Watch state tracking: WorkMem answers 59 of 86 dynamic-state questions correctly versus 66 for ReMe on LongMemEval-V2-small.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Replay aggregates daily records into weekly views and overlapping 28-day monthly windows, keeping links to original evidence.</li><li>Memory candidates carry source links and applicability scope; validated ones reconcile into versioned Memory, unresolved ones stay pending.</li><li>Agents consult memory and source records through an MCP interface with browse, search, expand and read operations.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Structured memories like A-MEM and Mem0 extract by predefined fields; WorkMem builds memory from replayed Context and prior Memory.</li><li>GraphRAG and HippoRAG 2 depend on extracted relations; WorkMem lets the agent expand from derived views to original records.</li><li>Skill memory such as Agent Workflow Memory abstracts trajectories into procedures, which can drop requirements; WorkMem tracks requirements and supersession.</li></ul><p class="cmp">Compared with: A-MEM, Mem0, GraphRAG, HippoRAG 2, Agent Workflow Memory</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>ProjectBench: 72.16% weighted score, 16.16 points above the strongest baseline, Mem++.</li><li>LongMemEval-S∗: 84.67%, 3.67 points above ReMe; V2-small: 58.54%, 5.99 above HippoRAG 2 and ReMe; AMA-Bench: 68.19%.</li><li>ProjectBench fact recall and attribution: 73.87% versus 52.53% for Mem++.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="749" alt="Figure 1: Evolving workspace memory: the same request implies different requirements in different workspaces, and memory must recover, verify and carry forward changed requirements such as a new p95 latency comparison." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Evolving workspace memory: the same request implies different requirements in different workspaces, and memory must recover, verify and carry forward changed requirements such as a new p95 latency comparison.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.20547" target="_blank" rel="noopener">arXiv 2612.20547, HTML figure hippocampus-figure-1.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="583" alt="Figure 4: Overview of WorkMem: organized source evidence and hierarchical Replay views feed Memory construction; agents progressively access indexes, Memory and original evidence, and work outputs drive Memory evolution." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">method</span>Overview of WorkMem: organized source evidence and hierarchical Replay views feed Memory construction; agents progressively access indexes, Memory and original evidence, and work outputs drive Memory evolution.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.20547" target="_blank" rel="noopener">arXiv 2612.20547, HTML figure framework-wide-v6.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="467" alt="Figure 5: Hierarchical Replay: daily Context aggregates into weekly and overlapping 28-day monthly views with a 21-day stride, then serially consolidates into a cumulative state, retaining links to original evidence." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">method</span>Hierarchical Replay: daily Context aggregates into weekly and overlapping 28-day monthly views with a 21-day stride, then serially consolidates into a cumulative state, retaining links to original evidence.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.20547" target="_blank" rel="noopener">arXiv 2612.20547, HTML figure context-organization-v5-flat.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents doing continuing work must recover requirements that were set in earlier messages, meetings and documents and are not restated in the new instruction. They must also decide which earlier decisions still apply after later revisions.</p>
+    <h3>Method</h3>
+    <ul><li>Workspace Context keeps timestamped source records and their relations; Workspace Memory is a revisable interpretation of them.</li><li>Hierarchical Replay builds daily, weekly and overlapping monthly views, then serially consolidates them into a cumulative project state.</li><li>Memory candidates (facts, procedures, preferences, experiences) are validated against sources and scope, then reconciled with version links.</li><li>Task-time access is progressive: the agent picks level, scope and operation, and follows links to original records.</li><li>Task outputs and feedback are fed back as evidence for later memory revisions.</li></ul>
+    <h3>Results</h3>
+    <ul><li>ProjectBench overall: 72.16% for WorkMem versus 56.00% for Mem++ and 53.39% for HippoRAG 2.</li><li>LongMemEval-S∗ overall: 84.67% versus 81.00% for ReMe; temporal reasoning 66 of 75 versus 60 for T2Mem.</li><li>AMA-Bench: 68.19% versus 67.39% for ReMe, a 0.80-point margin.</li><li>ProjectBench evidence traceability: 81.26% versus 69.25% for ReMe.</li></ul>
+    <div class="tbl"><table><caption>Overall accuracy (%) on four benchmarks</caption><thead><tr><th>Method</th><th>LongMemEval-S∗</th><th>LongMemEval-V2-small</th><th>AMA-Bench</th><th>ProjectBench</th></tr></thead><tbody><tr><td>WorkMem</td><td class="num">84.67</td><td class="num">58.54</td><td class="num">68.19</td><td class="num">72.16</td></tr><tr><td>Mem++</td><td class="num">72.00</td><td class="num">30.16</td><td class="num">65.50</td><td class="num">56.00</td></tr><tr><td>ReMe</td><td class="num">81.00</td><td class="num">52.55</td><td class="num">67.39</td><td class="num">50.02</td></tr><tr><td>HippoRAG 2</td><td class="num">68.33</td><td class="num">52.55</td><td class="num">65.14</td><td class="num">53.39</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Trails baselines on dynamic state tracking (59 of 86 versus 66 for ReMe) and AMA-Bench state updating (68.62% versus 69.55% for A-MEM).</li><li>Weak at abstaining and premise checks: 3 of 13 unanswerable LongMemEval-S∗ questions handled, and V2-small premise awareness at most 27 of 128.</li><li>ProjectBench has only 41 questions from two participants, and the paper reports no ablation isolating Replay or reconciliation.</li></ul>
+    <h3>Try this</h3>
+    <p>Add source-linked, versioned requirement notes to your agent&#39;s project memory and have it check the latest decision records before each task.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">WorkMem is an agent memory system for long-running workplace tasks where earlier decisions change what the next task requires. It keeps source records in a temporal graph, replays them hierarchically into daily, weekly and monthly views, and distills source-linked, versioned memory. Agents then browse, search and read this memory and the original records during a task. On ProjectBench, built from 12 months of real Lark records and 41 questions, it scores 72.16%, 16.16 points above Mem++. It also leads on three public benchmarks, but trails on some state-tracking questions.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Long-horizon agents must carry work across sessions while goals, decisions, and constraints evolve. Since new user instructions rarely restates this history, agents must (1) recover requirements established in earlier messages, meetings, and documents; and (2) determine which decisions still apply and what they imply for the current task. Drawing on real-world workflows in Lark and Doubao Work, we formulate Evolving Workspace Memory as the maintenance of evidence-grounded task requirements across an evolving workspace. It separates the evidence of what happened (Workspace Context) from a revisable account of what that evidence implies for subsequent work (Workspace Memory). When a team decision changes the acceptance criteria for the next deliverable, memory must reflect the change while preserving earlier records and carrying forward requirements that still apply. To help agents carry these revisions across tasks, we propose WorkMem, a user-centric memory system that organizes workspace records into a temporal graph and uses hierarchical replay to reconstruct work episodes across timescales and distill them into source-linked memory. Agents consult this memory and its supporting records to determine which requirements apply, while new outcomes and feedback inform subsequent revisions. We evaluate this approach on three public memory benchmarks and on ProjectBench, a benchmark we build to test whether agents can recover current requirements from evolving work histories. Its 41 questions draw on 12 months of authorized workspace records from two participants in Lark and require connecting evidence across sources and over time. WorkMem scores highest among the evaluated methods on all four benchmarks, exceeding the strongest ProjectBench baseline by 16.16 percentage points in weighted score.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution dependencies, not the LLM, should pick retrieval targets · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.22756 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.22756/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-15</div>
+  <h1>Execution dependencies, not the LLM, should pick retrieval targets</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.22756" target="_blank" rel="noopener">Active Tool Discovery and Retrieval for LLM Agents: From Relevance to Execution</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Asadolahi et al. (University of North Texas)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-15</span><span>relevance 3.69/4</span><span>32-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.22756" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.22756" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/123" target="_blank" rel="noopener">GitHub Issue #123</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Showing an LLM the unmet-prerequisite list does not steer it: 80.1% of its retrieval targets still fall off that list.</li><li>Let program logic, not the LLM, choose what to retrieve next: it solved 34 of 60 tasks versus 5 of 60.</li><li>Budget for overhead and scope: model requests per attempted task rise to 38.2 versus 24.7 for BRIA, on typed retail tasks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>ToolDerive keeps a task-local dependency model of tool input and output kinds, built from observed interfaces and execution outcomes.</li><li>When execution stalls, a controller regresses from the goal to an unmet output kind and issues a producer query.</li><li>The LLM only interprets tool interfaces and supports recovery; the controller, not a generative writer, selects the target.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>BRIA lets the language model name the missing capability; ToolDerive derives the target from unresolved execution dependencies instead.</li><li>NaviAgent learns a global API navigation graph; ToolDerive derives the next capability from evolving execution dependencies, before its producer is known.</li><li>Reverse Chain leaves API selection to the model; ToolDerive separates target selection from query rendering and tests each independently.</li></ul><p class="cmp">Compared with: BRIA, NaviAgent, Reverse Chain, MCP-Zero</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>ToolDerive solves 70.7% of shared PlanBench-XL tasks versus 17.3% for BRIA&#39;s released implementation (53 versus 13 of 75).</li><li>On 49 MCP-Atlas tasks, mean claim coverage gain is +0.251 over MCP-Zero and +0.397 over BRIA.</li><li>At fixed states, execution-derived targets add 0.139 route gain over matched alternatives under identical query rendering.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="416" alt="Figure 2: ToolDerive&#39;s feedback loop: on a typed stall, the controller regresses to an unmet kind, builds a producer query, and updates the dependency model from retrieved interfaces and execution feedback." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>ToolDerive&#39;s feedback loop: on a typed stall, the controller regresses to an unmet kind, builds a producer query, and updates the dependency model from retrieved interfaces and execution feedback.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.22756" target="_blank" rel="noopener">arXiv 2612.22756, HTML figure acquisition_refined.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="1109" alt="Figure 3: Full ToolDerive architecture: semantic interface interpretation, typed backward acquisition and optional planner recovery. Feasible execution takes priority; regression happens only on a typed stall." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Full ToolDerive architecture: semantic interface interpretation, typed backward acquisition and optional planner recovery. Feasible execution takes priority; regression happens only on a typed stall.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.22756" target="_blank" rel="noopener">arXiv 2612.22756, HTML figure toolderive_user_figure_clean.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A tool can be relevant yet unusable because its inputs come from a producer the task never names, so task-text retrieval misses it. Agents must acquire capabilities as execution dependencies emerge, and it is unclear who should decide the next retrieval target.</p>
+    <h3>Method</h3>
+    <ul><li>Separate target selection (which capability to seek) from query rendering (how to phrase the retrieval query).</li><li>Maintain a task-local typed dependency model from retrieved interfaces and accepted values.</li><li>On a typed stall, take the first eligible unmet input kind and query for a tool that returns it.</li><li>Allow at most two producer queries per kind, with bounded forward exploration and optional planner recovery.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Frontier-exposed writer picks an off-frontier target in 257 of 321 decisions; explicit instruction lifts on-frontier choice from 64/321 to 246/321.</li><li>Prespecified intervention on 60 tasks: controller 34/60 (56.7%) versus writer 5/60 (8.3%), with fewer model calls (44.1 versus 74.4).</li><li>ToolDerive solves 53 of 75 tasks versus 13 for BRIA; across all 146 tasks it solves 103 (70.5%).</li><li>MCP-Atlas subset of 49 tasks: coverage 0.797 versus 0.547 (MCP-Zero) and 0.401 (BRIA).</li></ul>
+    <div class="tbl"><table><caption>Shared-harness PlanBench-XL comparison, official scorer, 75 tasks</caption><thead><tr><th>Method</th><th>Tasks solved</th><th>Requests per solved task</th></tr></thead><tbody><tr><td>BRIA, released code</td><td>13/75</td><td class="num">142.4</td></tr><tr><td>ToolDerive</td><td>53/75</td><td class="num">54.0</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Controlled evidence comes from one retail benchmark whose tools declare a single output type; untyped interfaces are untested.</li><li>The frontier holds a single unmet kind in 316 of 321 states, so prioritising among several prerequisites is barely tested.</li><li>No direct comparison with other dependency-aware retrieval methods, and MCP-Atlas does not isolate the target-selection effect.</li></ul>
+    <h3>Try this</h3>
+    <p>In an agent that retrieves tools on demand, compute the missing input kinds yourself and query for their producers, rather than asking the LLM what to fetch next.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Agents often fail to retrieve the tool that execution needs next, because it is semantically distant from the task text. The authors show that LLMs shown the list of unmet prerequisites still pick an off-list retrieval target in 80.1% of decisions. Their ToolDerive controller instead regresses from the goal to an unmet input kind and retrieves its producer. In a prespecified test on 60 tasks, switching target selection to the controller raised completion from 5 to 34 tasks. It also beats BRIA (70.7% versus 17.3%) and MCP-Zero on shared benchmarks.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>LLM agents discover tools in large catalogs such as Model Context Protocol (MCP) servers and Agent Skills, where the capabilities needed for execution may be semantically distant from the task description. We study active tool discovery as an acquisition-control problem, separating which capability to seek (target selection) from how to express the retrieval query (query rendering). We identify the Prerequisite Exposure-Selection Gap: when shown the inferred frontier of unmet prerequisites, LLMs given discretion select an on-frontier capability in at most 20% of decisions across the evaluated model families and reasoning-effort settings. Explicit instruction raises this rate to 77% in the main policy comparison. We formulate Execution-Grounded Capability Acquisition (EGCA), in which evolving execution dependencies determine which capability an agent seeks next. ToolDerive implements EGCA by reasoning backward from the goal when typed execution stalls, identifying an unmet input requirement and retrieving a tool that can supply it without a precompiled dependency graph. At fixed execution states and with identical query rendering, execution-derived targets recover more missing tools from reference routes than matched alternatives. In a prespecified intervention, shifting target selection from an LLM given prerequisite information to the dependency model raises PlanBench-XL task completion from 8.3% to 56.7%. In full-system evaluations with a 20-retrieval cap and the official scorer, ToolDerive solves 70.7% of tasks versus 17.3% for BRIA and 13.3% for MCP-Zero. On MCP-Atlas, it reaches 79.7% mean claim coverage versus 40.1% for BRIA and 54.7% for MCP-Zero.</p></div>
+</main>
+</body>
+</html>

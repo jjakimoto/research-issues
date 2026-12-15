@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding agents rewrite stalled RL tasks online, doubling gains · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.21970 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.21970/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-15</div>
+  <h1>Coding agents rewrite stalled RL tasks online, doubling gains</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.21970" target="_blank" rel="noopener">ArtRL: Adaptively Rewriting Tasks Online for Agentic RL</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yichuan Wang et al. (UC Berkeley, Meta Superintelligence Labs)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-15</span><span>relevance 3.77/4</span><span>32-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.21970" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.21970" target="_blank" rel="noopener">PDF</a><a href="https://ArtRL.ai" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/122" target="_blank" rel="noopener">GitHub Issue #122</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Rewriting stalled tasks online lifts Qwen3.5-9B to 40.2% on Terminal-Bench 2.1, versus 31.0% for fixed-task RL.</li><li>Asynchronous rewriting costs no training time: median step 416.5 s versus 419.6 s for fixed-task RL.</li><li>Gains transfer beyond terminals: SWE-bench Pro V2 resolves 57.2% of issues, versus 54.1% for fixed-task RL.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>When a task&#39;s attempts all pass or all fail, a coding agent rewrites its instruction, environment, solution and verifier from the rollouts.</li><li>A separate verifier author never sees the reference solution or the policy&#39;s attempts, so the verifier checks what the instruction asks.</li><li>Task-refresh workers run asynchronously beside the trainer through a signal queue and a versioned task set on disk.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>DAPO drops all-pass or all-fail groups and RLVE hardens procedural problems; ArtRL instead rewrites arbitrary tasks, including environment and verifier, from rollouts.</li><li>AutoEnvScaling pauses training and checks tasks against a same-agent solution; ArtRL rewrites asynchronously and keeps verification blind.</li><li>Offline difficulty filtering drops 631 of 1,235 seeds before training and cannot reshape tasks; ArtRL rewrites them online.</li></ul><p class="cmp">Compared with: DAPO, RLVE, AutoEnvScaling, offline difficulty filtering</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>ArtRL beats Tmax-9B (26.5%) by 13.7 points on Qwen3.5-9B while training on under a tenth of its data.</li><li>On 122B-A10B ArtRL reaches 56.0% versus 50.8% for fixed-task RL at step 200.</li><li>Zero-gradient groups take 12–17% of late steps under ArtRL versus 38–47% under fixed-task RL.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="1203" alt="Figure 2: A task is rewritten whenever its group gives no gradient; lineage and peer memory calibrate difficulty, and a verifier author blind to the solution writes the updated verifier." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>A task is rewritten whenever its group gives no gradient; lineage and peer memory calibrate difficulty, and a verifier author blind to the solution writes the updated verifier.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.21970" target="_blank" rel="noopener">arXiv 2612.21970, HTML figure method_detail.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="445" alt="Figure 3: Synchronous rewrites stop training for each rewrite; ArtRL runs the rewrites in parallel beside the trainer so training never waits." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Synchronous rewrites stop training for each rewrite; ArtRL runs the rewrites in parallel beside the trainer so training never waits.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.21970" target="_blank" rel="noopener">arXiv 2612.21970, HTML figure async_compare.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="566" alt="Figure 4: Terminal-Bench 2.1 avg@5 over RL steps at three model sizes: ArtRL keeps improving after fixed-task RL saturates, with Tmax-9B and offline filtering as baselines." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Terminal-Bench 2.1 avg@5 over RL steps at three model sizes: ArtRL keeps improving after fixed-task RL saturates, with Tmax-9B and offline filtering as baselines.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.21970" target="_blank" rel="noopener">arXiv 2612.21970, HTML figure main_split_filter.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Fixed agentic RL task sets lose learning signal as the policy improves: easy tasks are always solved and hard or broken ones never are. Filtering and reordering cannot reshape the tasks, so the hardest seed bounds progress.</p>
+    <h3>Method</h3>
+    <ul><li>Trace-guided rewriting: after all-fail groups add guidance or scaffolding where attempts get stuck; after all-pass groups add real requirements.</li><li>Two-level memory: lineage memory holds a task&#39;s past revisions; peer memory samples other tasks&#39; results to calibrate difficulty.</li><li>Decoupled verification: the verifier author sees only the environment, instruction and prior verifier; the solution must pass it and an untouched workspace must fail.</li><li>Failed checks go to a repair loop of at most two rounds; unrepaired revisions are discarded.</li><li>Asynchronous refresh: rewrites take a median of 13 minutes, longer than a 7-minute step, so workers run beside the trainer.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Terminal-Bench 2.1: Qwen3.5-9B rises from 22.2% to 40.2%, against 31.0% for fixed-task RL and 30.3% for offline filtering.</li><li>On AutomationBench full pass rate goes from 10.6% to 21.7%, against 16.2% for fixed-task RL.</li><li>Under four unseen harnesses ArtRL beats fixed-task RL by 5 to 11 avg@5 points.</li><li>On Impossible-LiveCodeBench it passes no unsolvable tasks and keeps the highest honest pass, 74.0% versus 73.0% for fixed-task RL.</li></ul>
+    <div class="tbl"><table><caption>Terminal-Bench 2.1 avg@5 (%)</caption><thead><tr><th>Model</th><th>Base</th><th>Fixed-task RL</th><th>ArtRL</th></tr></thead><tbody><tr><td>Qwen3.5-9B</td><td class="num">22.2</td><td class="num">31.0</td><td class="num">40.2</td></tr><tr><td>Qwen3.5-35B-A3B</td><td class="num">31.7</td><td class="num">39.6</td><td class="num">46.1</td></tr><tr><td>Qwen3.5-122B-A10B</td><td class="num">42.9</td><td class="num">50.8</td><td class="num">56.0</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The 122B-A10B model was trained for only 200 steps because of compute limits, so its curve is truncated.</li><li>It needs frontier coding agents for rewriting; an open-weight Qwen3.8-27B author reached 35.1% versus 40.2% for Claude Opus 5.5.</li><li>Rewriting adds external API cost, estimated at about 5% of training GPU and sandbox cost, and making tasks harder is difficult.</li></ul>
+    <h3>Try this</h3>
+    <p>Add a hook that queues every all-pass or all-fail group&#39;s traces to a coding agent, and hot-swap accepted rewrites into your task set while keeping a blind verifier author.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">ArtRL keeps agentic RL tasks near the edge of the policy&#39;s ability by rewriting them online. When a task&#39;s group of attempts all pass or all fail, a coding agent reads the rollouts and rewrites the instruction, environment, solution and verifier, while a second agent writes the verifier blind to the solution. Rewrites run asynchronously beside the trainer, so step time is unchanged. On Qwen3.5-9B it lifts Terminal-Bench 2.1 from 22.2% to 40.2%, against 31.0% for fixed-task RL. Gains also hold at 35B-A3B and 122B-A10B, on held-out benchmarks and under unseen harnesses.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agentic reinforcement learning (RL) on long-horizon tasks is now a key stage of LLM training. As the policy improves, more fixed tasks become trivially solved, while those out of reach stay unsolved; neither provides a learning signal, and performance plateaus. We introduce ArtRL (Adaptively Rewriting Tasks Online for Agentic RL), a new paradigm in which every training task adapts its difficulty to the policy. When a task gives no signal, a coding agent reads its rollouts and rewrites the task&#39;s instruction, environment, reference solution, and verifier. Yet doing this well online is hard: each rewrite must exercise a real skill, match the policy&#39;s ability, and stay correctly graded, without stalling training. ArtRL meets this with four designs: trace-guided rewriting adds scaffolding where attempts get stuck and real domain requirements where all pass; two-level task memory, spanning each task&#39;s history and results on other tasks, calibrates difficulty; decoupled verification has a second agent write the verifier blind to the reference solution, so it checks what is asked, not how; and asynchronous task refresh runs alongside RL, adding zero wall-clock time. With RL alone (no SFT) on only 1,235 seed tasks, ArtRL lifts Qwen3.5-9B from 22.2% to 40.2% on Terminal-Bench 2.1, more than doubling the gain of fixed-task RL (31.0%) and setting open-source SOTA at this scale, with over 4x the gain of Tmax-9B, trained on 15K tasks (26.5%). On 35B-A3B and 122B-A10B, it rises from 31.7% and 42.9% to 46.1% and 56.0%, while fixed-task RL stalls at 39.6% and 50.8%. Gains transfer to held-out coding, enterprise, and other benchmarks and unseen harnesses, with the least reward hacking on a reward-hacking benchmark. ArtRL turns training data from a fixed input into a living part of the loop: AI agents rewrite the tasks that train other agents, a concrete step toward recursive self-improvement (RSI).</p></div>
+</main>
+</body>
+</html>
