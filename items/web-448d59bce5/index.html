@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine principles for keeping autonomous agent loops stable · Article TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · article page · web-448d59bce5 · <a href="https://jjakimoto.github.io/research-issues/items/web-448d59bce5/">permalink</a></nav>
+  <div class="eyebrow">Article TLDR · 2026-12-16</div>
+  <h1>Nine principles for keeping autonomous agent loops stable</h1>
+  <p class="paper-title"><a class="art" href="https://jonathannen.com/principles-of-loop-engineering/" target="_blank" rel="noopener">Principles of Loop Engineering</a></p>
+  <div class="meta"><span class="kb article">📰 Article</span><span>jonathannen.com</span><span class="chip">Agentic coding</span><span class="chip t">article/analysis</span><span>2026-12-15</span><span>relevance 2.91/4</span><span>564 HN points</span><span>10-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="art primary" href="https://jonathannen.com/principles-of-loop-engineering/" target="_blank" rel="noopener">Article</a><a href="https://github.com/jjakimoto/research-issues/issues/138" target="_blank" rel="noopener">GitHub Issue #138</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Cap open PRs per loop and pause the loop when the cap is reached, so reviewers are never swamped.</li><li>Give each loop one owner and one measurable purpose, so loops do not undo each other&#39;s work.</li><li>Keep instructions in the repo and let a separate supervisor loop edit them, so every fix compounds.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💬 Argument</div><div class="sv"><ul><li>Close the loop by anchoring on trusted measures such as usage and bugs, then layer in more.</li><li>Split work into single-purpose loops, such as docs in their own loop, because agents develop tunnel vision on the feature at hand.</li><li>A complete loop set can subtract code, and no loop may rewrite its own instructions.</li></ul></div></div>
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>On a 100-PR day, 23 automerged and 77 were merged by hand: throughput is 77 / (1 − 0.23).</li><li>Shortening the build feedback loop took CI from ten minutes to ninety seconds over a few weeks.</li><li>PRs graded C or worse by a cold-read judge fell from 33% in September to 8% in November.</li></ul></div></div>
+    <div class="row"><div class="lab">⚠️ Caveats</div><div class="sv"><ul><li>Only support docs, patching and customer-reported bugs run without the author; a human still sets the macro direction.</li><li>Guaranteeing write ownership between coding agents is hard, so merge conflicts serve only as a proxy.</li><li>User feedback loops can be slow, and the post gives no method for measuring them.</li></ul></div></div>
+  </section>
+  <h2>Images</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1024" height="630" alt="Image 2: Throughput rises from 10 PRs a day at 0% automerge to 20 at 50%, 50 at 80%, 100 at 90% and 200 at 95%, with 10 manual reviews a day." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 2 from the article</span><span class="kind">result</span>Throughput rises from 10 PRs a day at 0% automerge to 20 at 50%, 50 at 80%, 100 at 90% and 200 at 95%, with 10 manual reviews a day.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://jonathannen.com/images/2026-12-14-principles-of-loop-engineering-throughput-light.png" target="_blank" rel="noopener">image on jonathannen.com</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Context</h3>
+    <p>Teams adopting AI agent loops often build only the shipping half, so loops pile up reviews, undo one another or run unmeasured. The post asks how to keep loops improving and stoppable.</p>
+    <h3>Details</h3>
+    <ul><li>Backpressure: stop a loop at a limit L of open PRs.</li><li>Avoid cycles: treat loops as a DAG, with one owner per output.</li><li>Close the loop: anchor on trusted measures such as usage and bugs.</li><li>Keep the harness in the codebase, and let a supervisor loop rewrite instructions.</li><li>Add stop triggers and a kill switch, with cheap deploys and easy rollback.</li></ul>
+    <h3>Numbers</h3>
+    <ul><li>Merged 100 PRs in a day, 23 automerged and 77 by hand.</li><li>Raised that to 200 PRs by improving automerge, not by reviewing more.</li><li>CI builds fell from ten minutes to ninety seconds.</li><li>PRs graded C or worse fell from 33% in September to 8% in November.</li></ul>
+    <h3>Limitations</h3>
+    <ul><li>Single-author account of one product setup, with no external comparison.</li><li>Only part of the codebase improves itself so far.</li><li>Ownership between coding agents cannot be guaranteed.</li></ul>
+    <h3>Try this</h3>
+    <p>Add a cap on open PRs to your busiest agent loop and have it pause when the cap is hit.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The author describes nine principles for building agent loops that keep improving and pause when they do not. Loops need a measurable goal and a tolerance for regression that can be measured and reverted. Practical rules include capping open PRs, giving each loop one owner and one purpose, and keeping the harness in the repo. He reports 100 PRs merged in a day, CI builds cut from ten minutes to ninety seconds, and fewer weakly described PRs. The evidence is one practitioner&#39;s own setup.</p>
+  <div class="abstract"><div class="ablab">Lede</div><p>Loop Engineering aims to design loops that allow AI to work autonomously, evaluate results, and provide corrections. Repeatedly.</p></div>
+</main>
+</body>
+</html>

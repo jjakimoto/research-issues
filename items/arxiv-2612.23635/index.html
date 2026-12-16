@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill-applicability probing fails to beat plain execution scaffolding · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.23635 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.23635/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-16</div>
+  <h1>Skill-applicability probing fails to beat plain execution scaffolding</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.23635" target="_blank" rel="noopener">SkillSkepticBench: Auditing Skill Applicability and Precondition Gating via Counterfactual Pairs</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Haozhe Zhang et al. (Trine University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/benchmark</span><span>2026-12-16</span><span>relevance 3.36/4</span><span>40-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.23635" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.23635v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/136" target="_blank" rel="noopener">GitHub Issue #136</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not assume a pre-execution probe beats plain execution scaffolding: not significant on either model (Haiku +12.0 pp, pHolm=0.0625; DeepSeek −8.0 pp).</li><li>Execution scaffolding is the lever that worked: it lifted DeepSeek Einapp pass rate +16.00 pp (nominal p=0.0039) and replicated in Study 3.</li><li>Treat agent-ablation gains as suspect until bug-audited: Study 2&#39;s +25.3 pp synergy fell to +1.3 pp after harness fixes.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>SkillSkepticBench has 35 task pairs with byte-identical instructions and skills, differing only in whether the workspace makes the skill valid.</li><li>An 8-gate validator checks each pair: the skill&#39;s own solution passes the applicable workspace and fails the inapplicable one.</li><li>A pre-registered seven-arm study compares a zero-leakage probe against scaffolding, generic profiling and fixed-label adaptation controls.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>SkillsBench paired with/without-skill runs in one environment; this adds byte-identical applicable and inapplicable workspaces to test precondition checking.</li><li>Regression-tax and harmful-skills studies measure skills that hurt; this adds an applicable twin so avoiding all skills is not rewarded.</li></ul><p class="cmp">Compared with: SkillsBench, skill regression tax, harmful skills</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Haiku: probe plus scaffolding scored 38.67% on Einapp vs. 26.67% for scaffolding alone (+12.00 pp), failing Holm correction (pHolm=0.0625).</li><li>DeepSeek: probe plus scaffolding trailed scaffolding alone, 49.33% vs. 57.33% (−8.00 pp, exact pHolm=0.3335).</li><li>Scaffolding alone cut DeepSeek missing-solve.py failures from 27 to 12 and combined wall time by 19.6 s.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="515" alt="Fig. 1: Counterfactual skill lift and skepticism effects across 720 Study 1 held-out episodes, with 95% task-level cluster-bootstrap confidence intervals." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 1 from the paper</span><span class="kind">result</span>Counterfactual skill lift and skepticism effects across 720 Study 1 held-out episodes, with 95% task-level cluster-bootstrap confidence intervals.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.23635" target="_blank" rel="noopener">arXiv 2612.23635, HTML figure fig1_counterfactual_asymmetry.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="405" alt="Fig. 2: Study 1 five-arm evaluation over 1,200 Track 1 episodes: compute-accuracy frontier, per-model Einapp accuracy, and Stage-1 routing of valid probes versus fallbacks." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 2 from the paper</span><span class="kind">result</span>Study 1 five-arm evaluation over 1,200 Track 1 episodes: compute-accuracy frontier, per-model Einapp accuracy, and Stage-1 routing of valid probes versus fallbacks.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.23635" target="_blank" rel="noopener">arXiv 2612.23635, HTML figure fig5_contract_gate_5arm.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="417" alt="Fig. 6: Pre-registered Study 3 across 25 unedited tasks: seven-arm Einapp pass rates, the primary contrast (not confirmed under Holm), secondary and control contrasts, and probe diagnostics." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 6 from the paper</span><span class="kind">result</span>Pre-registered Study 3 across 25 unedited tasks: seven-arm Einapp pass rates, the primary contrast (not confirmed under Holm), secondary and control contrasts, and probe diagnostics.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.23635" target="_blank" rel="noopener">arXiv 2612.23635, HTML figure fig7_study3_confirmatory.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Single-environment skill benchmarks cannot tell whether an agent verified a skill&#39;s assumptions or followed SKILL.md blindly. Safe deployment needs agents that recover when a mounted skill silently becomes inapplicable.</p>
+    <h3>Method</h3>
+    <ul><li>35 counterfactual pairs (5 dev, 30 held-out) share byte-identical instruction.md and skills/, differing only in workspace data, bounds or statistics.</li><li>Four failure mechanisms: algorithmic scalability, resource limits, statistical or signal violations, and data or schema shifts.</li><li>Study 1 (1,440 held-out episodes) found Stage-1 prompt leakage and Stage-2 scaffolding confounds in the unablated gating arm.</li><li>Study 2 (exploratory) was invalidated by a NumPy JSON serialization bug and asymmetric budget reporting.</li><li>Study 3 (2,100 episodes, 25 unedited tasks, r=3) is pre-registered: seven interleaved arms with two mechanism controls and Holm-corrected paired sign-flip tests.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Primary contrast (probe+scaffold minus scaffold, Einapp): Haiku +12.00 pp (pHolm=0.0625), DeepSeek −8.00 pp (pHolm=0.3335); a 21-task cue-free sensitivity is also non-significant.</li><li>A 1,200-episode concurrency-controlled replication agrees: Haiku +12.0 pp (pHolm=0.188), DeepSeek −12.0 pp (pHolm=0.216).</li><li>Scaffolding replicates on DeepSeek: +16.00 pp Einapp in Study 3 (nominal p=0.0039) and +24.0 pp in replication (nominal p=0.0085).</li><li>Verbal skepticism in Study 1 added +14.29 s latency (pHolm=0.002) with no accuracy gain over the standard skill.</li></ul>
+    <div class="tbl"><table><caption>Study 3 Einapp strict pass rate (%), 25 tasks, r=3</caption><thead><tr><th>Arm</th><th>DeepSeek-v4.1-Flash</th><th>Claude-Haiku-4.5</th></tr></thead><tbody><tr><td>A0 (no skill)</td><td class="num">49.33</td><td class="num">37.33</td></tr><tr><td>B0 (skill)</td><td class="num">41.33</td><td class="num">24.00</td></tr><tr><td>B+S (scaffold)</td><td class="num">57.33</td><td class="num">26.67</td></tr><tr><td>E-S (probe only)</td><td class="num">32.00</td><td class="num">30.67</td></tr><tr><td>E+S (probe + scaffold)</td><td class="num">49.33</td><td class="num">38.67</td></tr><tr><td>P+S (generic profiling)</td><td class="num">62.67</td><td class="num">28.00</td></tr><tr><td>B+S+ADAPT (fixed label)</td><td class="num">53.33</td><td class="num">26.67</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Only two cheaper models (DeepSeek-v4.1-Flash, Claude-Haiku-4.5) were confirmatory; frontier models saturate, so the result may not transfer.</li><li>Verifier-neutral design mainly audits recovery from misleading skills, not the cost of ignoring a useful skill.</li><li>Concurrency rose mid-run without randomization, inflating DeepSeek timeouts; non-confirmation is also not evidence of no effect.</li></ul>
+    <h3>Try this</h3>
+    <p>Add an inapplicable-workspace twin to one of your own skill evals, and compare a skill-mounted agent against one with execution scaffolding before adding a probe stage.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">SkillSkepticBench pairs 35 tasks whose instructions and skills are byte-identical but whose workspaces make the skill applicable or not. A pre-registered seven-arm study on DeepSeek-v4.1-Flash and Claude-Haiku-4.5 tested whether a zero-leakage probe beats execution scaffolding on inapplicable workspaces. It did not: Haiku gained +12.0 pp (pHolm=0.0625) and DeepSeek lost 8.0 pp (pHolm=0.3335). Scaffolding alone lifted DeepSeek by +16.00 pp and replicated. An earlier exploratory synergy of +25.3 pp vanished once harness bugs were fixed.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Skills (SKILL.md) often boost pass rates; however, single-environment benchmarks cannot distinguish verified applicability from blind following. We introduce SkillSkepticBench, 35 counterfactual task pairs with byte-identical instructions and skills across applicable (Eapp) and inapplicable (Einapp) workspaces; Studies 2–3 evaluate DeepSeek-v4.1-Flash and Claude-Haiku-4.5 on 25 unedited pairs. Our pre-registered primary hypothesis—that zero-leakage probing beats execution scaffolding on Einapp—is not confirmed (Haiku +12.0 pp, pHolm=0.0625; DeepSeek −8.0 pp, pHolm=0.3335), and a 1,200-episode concurrency-controlled replication agrees. In pre-specified secondary analyses, standalone Einapp drops are non-significant; DeepSeek’s scaffolding gain (+16.0 pp, nominal p=0.0039) recurs upon replication, while Haiku’s +28.0 pp skill-by-environment interaction (nominal p=0.023) was re-estimated at +13.3 pp (non-significant). Study 2’s synergy failed to replicate after fixing serialization and budget-reporting bugs, underscoring the need for bug-audited, pre-registered agent ablations.</p></div>
+</main>
+</body>
+</html>
