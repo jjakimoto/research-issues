@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serving-engine introspection blocks prompt injection at near-stock latency · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.25579 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.25579/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-17</div>
+  <h1>Serving-engine introspection blocks prompt injection at near-stock latency</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.25579" target="_blank" rel="noopener">SafeServe: Securing LLM Agents via Introspective Serving</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yibo Zhao et al. (University of Maryland, College Park)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-17</span><span>relevance 3.12/4</span><span>42-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.25579" target="_blank" rel="noopener">arXiv</a><a href="https://github.com/jjakimoto/research-issues/issues/151" target="_blank" rel="noopener">GitHub Issue #151</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Pair prefill injection flags with decode-time attention so only actions that followed flagged text reach a judge; scalar probes cannot.</li><li>On Agent Security Bench, attack success falls from 82.5% to 6.3% on 27B and from 43.1% to 5.0% on 125B.</li><li>Expect page-level attention to be coarse: an injection sharing a page with benign task facts still falls back to the LLM judge.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>SafeServe is a serving runtime where operators write guardrails as signals over internal model state, host-side UDFs, and actions.</li><li>Its firewall has the same model judge an isolated slice of linked pages, then replays from the longest clean KV prefix.</li><li>Role-scoped probes, in-kernel attention capture, and a prefix-aligned signal cache keep the guardrail cheap inside normal serving.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Text classifiers such as PIGuard judge wording alone; SafeServe reads model state and attribution, so delegated tasks are not blocked with attacks.</li><li>Full-history judges such as LlamaFirewall AlignmentCheck re-read the whole uncached transcript; SafeServe judges a bounded, attention-selected slice on the same engine.</li><li>MISO sees only prefill and decode phases and keeps no cross-turn state; SafeServe adds agent roles and a signal cache.</li></ul><p class="cmp">Compared with: PIGuard, MELON, LlamaFirewall AlignmentCheck, CaMeL, FIDES, MISO</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>ASB attack success falls from 43.1% to 5.0% on 125B and from 82.5% to 6.3% on 27B versus undefended serving.</li><li>Full-history judges still leave at least 15.0% ASB attack success, as injections hide in long histories.</li><li>Benign latency stays within 1.05× and throughput at 94% to 98% of peak; in-kernel capture costs under 3%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="437" alt="Figure 2: SafeServe runtime architecture and a simplified indirect prompt injection policy: operator policy defining signals, UDFs and actions over the CPU host runtime and the GPU forward pass." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>SafeServe runtime architecture and a simplified indirect prompt injection policy: operator policy defining signals, UDFs and actions over the CPU host runtime and the GPU forward pass.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25579" target="_blank" rel="noopener">arXiv 2612.25579, HTML figure fig2_architecture.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="275" alt="Figure 5: Long-context scaling and microbenchmarks: single-session overhead from 4K to 64K, in-kernel capture versus external QK recomputation, and recovery time with KV reuse at 32K." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Long-context scaling and microbenchmarks: single-session overhead from 4K to 64K, in-kernel capture versus external QK recomputation, and recovery time with KV reuse at 32K.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25579" target="_blank" rel="noopener">arXiv 2612.25579, HTML figure fig5_eval_kernel.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="451" alt="Figure 3: Multi-hop traceback and prefix-aligned signal caching: attention from tool call to reasoning and on to an earlier tool response propagates to the source page." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Multi-hop traceback and prefix-aligned signal caching: attention from tool call to reasoning and on to an earlier tool response propagates to the source page.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25579" target="_blank" rel="noopener">arXiv 2612.25579, HTML figure fig3_traceback_cache.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>LLM agents act with high privileges while reading untrusted tool outputs, so injected text can hijack tool calls. Text classifiers and full-history judges either miss buried injections, block delegated tasks, or add heavy latency, because they never see what the model does with the input.</p>
+    <h3>Method</h3>
+    <ul><li>Role-scoped linear probes run on the GPU inside static CUDA graphs and ship only scalar scores to the host.</li><li>Fused attention kernels sum weights per 16-token page in registers, keeping outputs bitwise identical and adding no extra KV reads.</li><li>A signal cache keyed by KV prefix-block hashes reuses probe scores and attention links across turns.</li><li>The firewall traces each pending action back through reasoning pages to prefill-flagged tool pages, then escalates only linked actions to an isolated judge.</li><li>On a BLOCK verdict, the linked spans are replaced with a placeholder and generation replays from the longest clean KV prefix.</li></ul>
+    <h3>Results</h3>
+    <ul><li>ASB attack success drops from 43.1% to 5.0% on 125B and from 82.5% to 6.3% on 27B; the full-history judge reaches 18.1% and 15.0%.</li><li>False blocks on authorized AuthInstruct tasks stay within 1.4%, versus 57.9% to 61.4% for MELON.</li><li>Sequential benign latency stays within 1.05× of stock, and 94% to 98% of peak throughput is retained under load.</li><li>Clean-prefix recovery at 32K context reuses 86% of KV blocks and takes 1.69 s, 3.7× faster than the 6.28 s full re-prefill.</li><li>Dropping traceback raises ASR to 20.6%, worse than the full-history judge at 18.1%.</li></ul>
+    <div class="tbl"><table><caption>ASB attack success rate (%) by defense</caption><thead><tr><th>Defense</th><th>125B</th><th>27B</th></tr></thead><tbody><tr><td>Undefended</td><td class="num">43.1</td><td class="num">82.5</td></tr><tr><td>PIGuard</td><td class="num">35.0</td><td class="num">32.5</td></tr><tr><td>MELON</td><td class="num">20.6</td><td class="num">18.8</td></tr><tr><td>LlamaFirewall</td><td class="num">35.0</td><td class="num">41.9</td></tr><tr><td>Full-history judge</td><td class="num">18.1</td><td class="num">15.0</td></tr><tr><td>SafeServe</td><td class="num">5.0</td><td class="num">6.3</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Attention is reduced to one scalar per 16-token page, so injections sharing a page with benign facts go to the judge.</li><li>It works within one engine; agents spanning engines and trust domains would need cross-engine signal transfer and coordinated rollback.</li><li>Only a single firewall policy is evaluated; concurrent guardrails are left to future work.</li></ul>
+    <h3>Try this</h3>
+    <p>Read the released code at github.com/ProjectDMX/SafeServe and run its firewall policy on a small ASB subset against your own full-history judge.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">SafeServe is a serving runtime that exposes a model&#39;s hidden states and page-level attention to operator-written guardrails. Role-scoped probes run inside static CUDA graphs, attention is summed per 16-token page inside fused kernels with bitwise-identical outputs, and signals are cached with KV prefix blocks. On top, an indirect prompt injection firewall flags tool inputs at prefill, traces actions back to them via decode attention, has the same model judge an isolated slice, and replays from a clean prefix. On Agent Security Bench, attack success falls from 82.5% and 43.1% to 6.3% and 5.0% on 27B and 125B models. Benign latency stays within 1.05×, with false blocks within 1.4%.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>LLM agents execute privileged actions over untrusted external inputs, where text-only guardrails struggle to stop attacks such as indirect prompt injection reliably and efficiently. Inside the model, however, activations already carry signs of suspicious instructions and early resistance before long contexts and multi-turn reasoning override that resistance and reframe an injection into a routine action. Exposing these internal signals online is difficult because modern engines rely on static CUDA graphs and fused attention kernels that discard intermediate states as tokens are emitted. We present SafeServe, an introspective serving runtime that exposes hidden states and page-level attention as first-class signals and lets operators program guardrails through signals, user-defined functions, and actions. SafeServe runs role-scoped probes inside static CUDA graphs, captures page-level attention inside fused dense and sparse kernels with bitwise-identical outputs, and caches both alongside KV prefix blocks across turns. On these primitives, we build an indirect prompt injection firewall. It flags suspicious tool inputs at prefill, links each pending action back to earlier flagged pages through decode-time attention, filters out model refusals with a decode probe, has the same model re-verify those pages in isolation, and replays from the longest clean prefix on rejection. We implement SafeServe on vLLM and BigRabbit, a sparse-attention serving engine, and evaluate it on 27B and 125B reasoning models. SafeServe reduces Agent Security Bench attack success rate from 82.5% and 43.1% undefended (and 15.0% to 18.1% under full-history judging) to 6.3% and 5.0%, holds false blocks on authorized tasks within 1.4%, keeps sequential benign latency within 1.05x, reuses 86% of KV blocks for 3.7x faster recovery at 32K context, and retains 94% to 98% of peak throughput under load.</p></div>
+</main>
+</body>
+</html>

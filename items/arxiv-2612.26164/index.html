@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One streaming model forecasts order flow across six horizons · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.26164 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.26164/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-17</div>
+  <h1>One streaming model forecasts order flow across six horizons</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.26164" target="_blank" rel="noopener">TickSSM 3: Nested Multi-Horizon Order-Flow Forecasting with Fused Continuous-Time Scans</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Pandey et al. (IIT Delhi)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-17</span><span>relevance 3.12/4</span><span>23-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.26164" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.26164" target="_blank" rel="noopener">PDF</a><a href="https://huggingface.co/papers/2612.26164" target="_blank" rel="noopener">Hugging Face</a><a href="https://github.com/koderAP/tickssm" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/152" target="_blank" rel="noopener">GitHub Issue #152</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>A single nested head gives 100% monotone forecasts across six horizons, versus 96.8% for independent linear volatility heads.</li><li>Keep tree baselines for short-horizon volatility: LightGBM on 20 engineered features still leads it under the 5-day-gap protocol.</li><li>Treat trading gains cautiously: one random seed and trade-only input without order-book depth.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A 3.54M-parameter continuous-time order-flow model with a constant 192 KB streaming state.</li><li>One head emits monotone forecasts of volatility, trade count, return, imbalance and jump probability; a fused Triton scan runs 34.2× faster.</li><li>A session-local adapter calibrates forecasts only after each horizon elapses, while the backbone stays frozen.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>TickSSM v1 and v2 process raw trades but need separate linear probes per horizon; here one head serves all horizons.</li><li>Fixed-clock time-series foundation models (Ansari et al., 2024) resample trades onto uniform bars; this model reads raw asynchronous trades.</li><li>Autoregressive trade-stream Transformers (Wheeler and Varner, 2024) scale linearly in context length; this model keeps constant memory.</li></ul><p class="cmp">Compared with: TickSSM v1 and v2, Fixed-clock time-series foundation models, autoregressive trade-stream Transformers</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Zero-shot order-flow imbalance at 5 minutes reaches +0.185 rank correlation versus −0.006 for LightGBM.</li><li>A frozen TickSSM 3 state beats TickSSM v2.0.0 on 19 of 20 targets under the same probe protocol.</li><li>Zero-shot gating lifts the 60s order-flow-imbalance book&#39;s gross PnL 3.19× over the uncoupled book, ranking first on all four books.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="604" alt="Figure 1: TickSSM 3 architecture: a fused-scan selective SSM backbone, an anchored nested DecisionHead for monotone 5s to 15min forecasts, then a causal RunAdapter and strategy coupling." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>TickSSM 3 architecture: a fused-scan selective SSM backbone, an anchored nested DecisionHead for monotone 5s to 15min forecasts, then a causal RunAdapter and strategy coupling.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.26164" target="_blank" rel="noopener">arXiv 2612.26164, HTML figure fig_v3_architecture.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="503" alt="Figure 2: Strict 5-day-gap zero-shot evaluation: order-flow imbalance is swept at all four horizons, and trade-count RankIC ties or beats LightGBM." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Strict 5-day-gap zero-shot evaluation: order-flow imbalance is swept at all four horizons, and trade-count RankIC ties or beats LightGBM.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.26164" target="_blank" rel="noopener">arXiv 2612.26164, HTML figure fig_v3_strict_5day.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="531" alt="Figure 5: Strategy-coupling PnL on five held-out BTC/ETH sessions: first at 60s, and smaller adverse-regime losses at 300s than LightGBM." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Strategy-coupling PnL on five held-out BTC/ETH sessions: first at 60s, and smaller adverse-regime losses at 300s than LightGBM.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.26164" target="_blank" rel="noopener">arXiv 2612.26164, HTML figure fig_v3_pnl.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Continuous-time state-space models such as TickSSM v2 stream raw trades cheaply but need a separate probe for each target and horizon. Independent probes can contradict each other across horizons and give no online calibration.</p>
+    <h3>Method</h3>
+    <ul><li>16-dimensional strictly causal microstructure input stream feeding six selective state-space layers with unit-DC-gain zero-order-hold discretization.</li><li>Fused Triton forward/backward scan: 34.2× faster than PyTorch (403.3 ms to 11.8 ms) and 4.89 GB peak training memory.</li><li>Anchored nested DecisionHead: volatility and count are positive partial sums anchored to trailing 300-second scales, so monotonicity holds by construction.</li><li>Session-local RunAdapter updates only after a horizon has elapsed; couple_position sizes or vetoes an external strategy without flipping its sign.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Strict 5-day-gap BTC/ETH test, zero-shot: order-flow imbalance first at all four horizons (+0.222, +0.180, +0.185, +0.113).</li><li>Frozen-state probe beats TickSSM v2.0.0 on 19 of 20 targets; with 20 features it wins 13 of 20 outright.</li><li>Five venues: zero-shot volatility transfer improves over v2.0.0 on all five, including live Polymarket order books (+0.418 vs. LightGBM +0.350).</li><li>60-day unseen SUIUSDT: zero-shot Vol-60s RankIC +0.809 and QLIKE 1.182, 5.40× lower than LightGBM.</li></ul>
+    <div class="tbl"><table><caption>Order-flow imbalance RankIC, strict 5-day-gap test</caption><thead><tr><th>Horizon</th><th>LightGBM (20)</th><th>TickSSM v2.0.0 (Probe)</th><th>TickSSM 3 (0-shot)</th></tr></thead><tbody><tr><td>15s</td><td class="num">+0.201</td><td class="num">+0.217</td><td class="num">+0.222</td></tr><tr><td>60s</td><td class="num">+0.112</td><td class="num">+0.164</td><td class="num">+0.180</td></tr><tr><td>5min</td><td class="num">-0.006</td><td class="num">+0.023</td><td class="num">+0.185</td></tr><tr><td>15min</td><td class="num">+0.057</td><td class="num">+0.057</td><td class="num">+0.113</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>LightGBM still leads 15s to 5min volatility and Spot FX/Gold; HAR leads on 2012 NASDAQ equities.</li><li>Only trade executions are used, with no order-book queue depth.</li><li>The main training run uses a single random seed, so variance is unmeasured.</li></ul>
+    <h3>Try this</h3>
+    <p>Load the released TickSSM-3-3.5M weights and run the zero-shot head on one liquid symbol, comparing 5-minute order-flow imbalance rank correlation against a LightGBM baseline.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">TickSSM 3 is a 3.54M-parameter continuous-time state-space model that reads raw trade streams with constant 192 KB state. A single anchored head emits monotone forecasts of volatility, trade count, return, order-flow imbalance and jump probability from 5 seconds to 15 minutes. A fused Triton scan trains 34.2× faster, and a session adapter calibrates forecasts only after each horizon elapses. Zero-shot, it sweeps order-flow imbalance on a strict 5-day-gap BTC/ETH test and beats TickSSM v2.0.0 on 19 of 20 probed targets. LightGBM still leads short-horizon volatility, and training used a single seed.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Continuous-time state-space models such as TickSSM v2 learn compact representations from raw asynchronous trade streams with O(1) per-tick inference, but still need a separate downstream probe for each horizon. TickSSM 3 is a 3.54M-parameter continuous-time order-flow model (width 216, six selective layers, 192 KB constant streaming state). It adds a 16-dimensional causal microstructure stream with a fused Triton zero-order-hold scan, one anchored nested decision head that emits monotone forecasts of realized volatility, trade count, return, order-flow imbalance, and jump probability from 5 seconds to 15 minutes, and a session-local adapter that calibrates only after each horizon has elapsed. On a five-day-gap non-overlapping BTC/ETH transfer test, the zero-shot head leads on order-flow imbalance at 15 seconds, 60 seconds, 5 minutes, and 15 minutes, and on several return, trade-count, and jump targets. Under the same January 8-10, 2025 probe protocol as the tree and linear baselines, a frozen TickSSM 3 state beats TickSSM v2 on 19 of 20 targets. The paper also reports five-venue transfer, a 24-shard futures probe, strategy-coupling markouts on the held-out sessions, and a 60-day zero-shot evaluation on unseen SUIUSDT through 12 December 2026.</p></div>
+</main>
+</body>
+</html>

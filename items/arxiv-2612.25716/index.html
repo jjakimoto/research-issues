@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procedure-first agents learn from failure via outcome probes · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.25716 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.25716/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-17</div>
+  <h1>Procedure-first agents learn from failure via outcome probes</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.25716" target="_blank" rel="noopener">PinPatch: Self-Evolving Agent Procedures that Learn from Failure without Self-Diagnosis</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jiaxing Zhao et al. (Jilin University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-17</span><span>relevance 3.27/4</span><span>23-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.25716" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.25716" target="_blank" rel="noopener">PDF</a><a href="https://github.com/BaiCubed/PinPatch" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/149" target="_blank" rel="noopener">GitHub Issue #149</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Let programs induced from demonstrations do the routine acting, and call a small LLM only at decision points, repair or finish.</li><li>Do not rely on a small model&#39;s self-diagnosis to order repairs; outcome-trained probes on its hidden states find fixes in fewer tries.</li><li>Expect 4.8 LLM calls per ScienceWorld episode with this design, against 24–54 for prompting baselines.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A controller retrieves the nearest demonstration, fills its slots from the observation and executes it as a program.</li><li>A constraint head and an outcome gate, both probes on frozen hidden states, block doomed actions and assign failure credit.</li><li>Credit-ordered procedure edits become patches only if re-running earlier successes confirms them; no step asks the LLM to write a lesson.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Reflexion, ExpeL, Dynamic Cheatsheet and ACE keep text memories in the prompt; PinPatch stores executable procedures instead.</li><li>Voyager stores executable skills written by a strong proprietary model; PinPatch induces them from demonstrations and edits them through replay-validated patches.</li><li>AgentSpec and OntoGuard guard actions with rules; PinPatch learns its constraint from outcomes with a probe on the policy&#39;s hidden states.</li></ul><p class="cmp">Compared with: Reflexion, ExpeL, Dynamic Cheatsheet, ACE, Voyager, AgentSpec, OntoGuard</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>With Qwen2.5-7B the strongest prompting baselines solve 46, 136 and 13 on TextCraft, ALFWorld and ScienceWorld; PinPatch solves 99, 190 and 118.</li><li>Without training the policy, it beats fine-tuned models on three environments; on ScienceWorld RFT solves 129 against 118.</li><li>A ScienceWorld episode costs 4.8k tokens, against 28k–30k for the fine-tuned models and 32k–107k for prompting.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="757" height="310" alt="Figure 2: PinPatch overview: procedures act, the LLM is consulted only to decide, repair or finish, and failed training episodes yield credit-ordered, replay-validated patches." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>PinPatch overview: procedures act, the LLM is consulted only to decide, repair or finish, and failed training episodes yield credit-ordered, replay-validated patches.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25716" target="_blank" rel="noopener">arXiv 2612.25716, HTML figure fig_pipeline.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="867" alt="Figure 4: Credit makes repair search cheaper: failures repaired within B tries for the outcome gate versus random order and the LLM&#39;s own diagnosis, plus held-out successes by replay budget." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Credit makes repair search cheaper: failures repaired within B tries for the outcome gate versus random order and the LLM&#39;s own diagnosis, plus held-out successes by replay budget.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25716" target="_blank" rel="noopener">arXiv 2612.25716, HTML figure fig_budget.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="966" alt="Figure 3: Learned constraint versus hand-written rules on ScienceWorld test: catastrophic episodes fall from 47 without constraints to 39 with a learned head and 26 with hand rules." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Learned constraint versus hand-written rules on ScienceWorld test: catastrophic episodes fall from 47 without constraints to 39 with a learned head and 26 with hand rules.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25716" target="_blank" rel="noopener">arXiv 2612.25716, HTML figure fig_constraints.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Small open LLMs fail long-horizon interactive tasks, mostly by running out of steps, and self-evolving agents that learn from failures by writing a verbal diagnosis depend on exactly what small models do poorly.</p>
+    <h3>Method</h3>
+    <ul><li>Procedures with slots, measure-until-change loops and a navigation macro are induced from training demonstrations and stored in a library by task type.</li><li>The LLM is called at decision points, for repair when an action fails, and to finish when the plan is exhausted.</li><li>A logistic constraint head on layer-20 hidden states blocks actions predicted to end the episode in failure.</li><li>A noisy-OR outcome gate trained on episode outcomes scores each step; edits (another demonstration, drop a slot, skip a step) are tried in credit order.</li><li>A repairing edit becomes a patch, discarded if it breaks any training episode that succeeded with that demonstration.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Evolution raises ScienceWorld test success from 107 to 118, a gain of 10–14 in each of three sampled seeds.</li><li>The gate needs 3.57 tries to find the first repair, against 4.37 for random order and 4.23 when Qwen2.5-7B ranks edits itself.</li><li>The learned constraint cuts catastrophic ScienceWorld episodes from 47 to 39 without rules; hand rules reach 26 and both together 20–21.</li><li>On four other model families PinPatch solves 91–123 ScienceWorld and 189–191 ALFWorld tasks; apart from phi-4 on ScienceWorld, ReAct and Reflexion solve none.</li></ul>
+    <div class="tbl"><table><caption>Test successes with Qwen2.5-7B-Instruct (TextCraft /100, others /200)</caption><thead><tr><th>Method</th><th>TextCraft</th><th>ALFWorld</th><th>ScienceWorld</th><th>WebShop</th></tr></thead><tbody><tr><td>ReAct</td><td class="num">35</td><td class="num">77</td><td class="num">6</td><td class="num">6</td></tr><tr><td>RPMS</td><td class="num">34</td><td class="num">136</td><td class="num">13</td><td class="num">31</td></tr><tr><td>RFT (fine-tuned)</td><td class="num">64</td><td class="num">161</td><td class="num">129</td><td class="num">137</td></tr><tr><td>ETO (fine-tuned)</td><td class="num">68</td><td class="num">170</td><td class="num">123</td><td class="num">134</td></tr><tr><td>PinPatch</td><td class="num">99</td><td class="num">190</td><td class="num">118</td><td class="num">139</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Controllers include hand-written parts, such as observation parsers, goal parsers and guard rules, so it is not fully learned.</li><li>Transfer needs a close demonstration: removing a test task&#39;s type drops ScienceWorld success from 113 to 63, and thermometer tasks fall from 14 to 0.</li><li>Each configuration is one greedy run, and patch generalization is named as the next bottleneck.</li></ul>
+    <h3>Try this</h3>
+    <p>Clone the released code and run it on ALFWorld, then compare LLM calls per episode against a ReAct baseline on the same backbone.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">PinPatch is an agent for small open LLMs in which executable procedures, induced from expert demonstrations, do most of the acting. The LLM is called only to decide, repair or finish. Probes on the frozen policy&#39;s hidden states, trained only on episode outcomes, block doomed actions and assign credit to the procedure steps responsible, and credit-ordered edits are kept only if replay confirms them. With Qwen2.5-7B on four AgentGym environments it beats all prompting baselines and a model fine-tuned on 8.6k expert trajectories, with 4.8 LLM calls per ScienceWorld episode. Ordering repairs by the LLM&#39;s own diagnosis was no better than random.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agents built on small open LLMs fail on long-horizon interactive tasks, and self-evolving agents try to learn from these failures by verbalized self-diagnosis, which small models do poorly. We present PinPatch, in which executable procedures induced from demonstrations do most of the acting and the LLM is consulted only to decide, repair or finish. PinPatch learns from failure without verbalization: probes on the frozen policy’s hidden states, supervised only by episode outcomes, block actions that doom an episode, including ones hand-written guards miss, and assign credit for a failure to the procedure steps responsible, and credit-ordered edits are kept only if re-execution confirms them. With Qwen2.5-7B on four AgentGym environments, PinPatch outperforms all prompting baselines with far fewer LLM calls and, without training the policy, a model fine-tuned on 8.6k expert trajectories; the results hold across five model families. Our analysis also supports the premise of learning without self-diagnosis: ordering candidate repairs by the LLM’s own diagnosis is no better than random, whereas outcome-supervised credit finds a repair in fewer tries. Code: https://github.com/BaiCubed/PinPatch.</p></div>
+</main>
+</body>
+</html>

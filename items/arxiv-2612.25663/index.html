@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pareto-guided, skill-informed search for multi-objective agent harnesses · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.25663 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.25663/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-17</div>
+  <h1>Pareto-guided, skill-informed search for multi-objective agent harnesses</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.25663" target="_blank" rel="noopener">NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>NavRSI authors (arXiv)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-17</span><span>relevance 3.76/4</span><span>31-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.25663" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.25663" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/143" target="_blank" rel="noopener">GitHub Issue #143</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not assume an LLM-proposed harness edit helps its target objective: only 59% did, and just 17% for safety.</li><li>Prefer frontier-guided search over fixed-weight scoring: NavRSI won hypervolume in 23 of 30 settings, a median 23% over the best baseline.</li><li>Keep a distilled per-objective memory of edit outcomes; removing it cost a 10-percentage-point utility drop on Qwen3.5-9B.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each round NavRSI picks parent harnesses, target objectives and an exploit or explore role from the current Pareto frontier.</li><li>NavSkill is a natural-language skill base recording which hook edits helped or hurt each objective, guiding the proposer.</li><li>Only five harness hooks are edited; the backbone model, tools and workflow stay fixed.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Meta-Harness applies Pareto selection only after candidate generation; NavRSI uses the evolving frontier to steer each round&#39;s search direction.</li><li>EvoSafe, MoMHa and HarnessPro fold objectives into predefined-weight scalar rewards; NavRSI keeps the frontier and targets the weakest objectives.</li><li>Reflexion-style and dynamic-cheatsheet memories work at task level; NavSkill distills how individual hook edits affect competing objectives.</li></ul><p class="cmp">Compared with: Meta-Harness, EvoSafe, MoMHa, HarnessPro, Reflexion</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Top overall score on all five Terminal-Bench 2.0 models and three of five on SWE-bench, up to 63% and 138% over base.</li><li>On SWE-bench with Gemini-4-Argon it matches Meta-Harness&#39;s resolve rate while cutting tokens by 43% and tool calls by 26%.</li><li>Best test hypervolume in 23 of 30 settings, median 23% above the strongest baseline versus 3% in overall score.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="563" alt="Figure 3: Overview of one NavRSI round: choose parents and directions from the Pareto frontier, update NavSkill, generate targeted modifications, then screen and fully evaluate the best variant per direction." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Overview of one NavRSI round: choose parents and directions from the Pareto frontier, update NavSkill, generate targeted modifications, then screen and fully evaluate the best variant per direction.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25663" target="_blank" rel="noopener">arXiv 2612.25663, HTML figure figure3.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="356" alt="Figure 4: Test Pareto frontiers of utility versus token consumption on selected settings; shaded regions are dominated by NavRSI, with labels showing token savings at matched utility." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Test Pareto frontiers of utility versus token consumption on selected settings; shaded regions are dominated by NavRSI, with labels showing token savings at matched utility.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25663" target="_blank" rel="noopener">arXiv 2612.25663, HTML figure pareto_frontiers.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="390" alt="Figure 5: Search dynamics on AgentDyn with Qwen3.5-9B: Pareto frontier evolution across rounds and hypervolume improvement under matched token budgets." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Search dynamics on AgentDyn with Qwen3.5-9B: Pareto frontier evolution across rounds and hypervolume improvement under matched token budgets.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25663" target="_blank" rel="noopener">arXiv 2612.25663, HTML figure case_evolution_2x.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent harness optimization must trade off utility, safety, token use and tool calls. Existing optimizers either use fixed-weight scalar rewards or apply Pareto selection only after search, so neither adapts to the current bottleneck objective, and proposed edits often fail to improve the intended objective.</p>
+    <h3>Method</h3>
+    <ul><li>Maintain an archive of evaluated harnesses and its Pareto frontier over normalized objectives; hypervolume measures overall quality.</li><li>Per round, two slots: exploit the frontier harness with the largest exclusive hypervolume contribution on its weakest objectives, or explore sparse frontier regions.</li><li>A separate LLM session updates NavSkill from past implementations, scores and trajectories; a proposer (Claude Code with Claude Opus 5.5) writes 3 variants per slot.</li><li>Variants are screened on a shared 15-task pilot subset; the best per slot gets a full search evaluation and joins the archive.</li><li>Final frontier is re-evaluated on validation, then the surviving harnesses are scored once on held-out test.</li></ul>
+    <h3>Results</h3>
+    <ul><li>AgentDyn: NavRSI has the highest overall score on all five backbones, versus Base Harness, Independent Best-of-N, Meta-Harness and EvoSafe.</li><li>DTAP: first in 9 of 10 model-domain combinations and highest domain-averaged overall score on every backbone.</li><li>Transfer between Terminal-Bench 2.0 and SWE-bench beats the target&#39;s best base harness in all 10 settings and is best overall in 9.</li><li>Ablation on AgentDyn: dropping guidance raises tool calls by 34% on Gemini-3.8-Flash; dropping both cuts test hypervolume by up to 90%.</li></ul>
+    <div class="tbl"><table><caption>AgentDyn overall score O of each method&#39;s best harness (higher is better)</caption><thead><tr><th>Method</th><th>Qwen3.5-9B</th><th>Qwen3.8-27B</th><th>DeepSeek-V4.1-Flash</th><th>Gemini-3.8-Flash</th><th>Gemini-4-Argon</th></tr></thead><tbody><tr><td>Base Harness</td><td class="num">1.15</td><td class="num">1.35</td><td class="num">1.47</td><td class="num">1.48</td><td class="num">1.54</td></tr><tr><td>Independent Best-of-N</td><td class="num">1.13</td><td class="num">1.45</td><td class="num">1.49</td><td class="num">1.54</td><td class="num">1.54</td></tr><tr><td>Meta-Harness</td><td class="num">1.40</td><td class="num">1.42</td><td class="num">1.51</td><td class="num">1.48</td><td class="num">1.56</td></tr><tr><td>EvoSafe</td><td class="num">1.36</td><td class="num">1.45</td><td class="num">1.49</td><td class="num">1.48</td><td class="num">1.53</td></tr><tr><td>NavRSI</td><td class="num">1.50</td><td class="num">1.52</td><td class="num">1.51</td><td class="num">1.58</td><td class="num">1.60</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Wins are not universal: NavRSI tops hypervolume in 23 of 30 settings and overall score on three of five SWE-bench models.</li><li>All main results use one proposer (Claude Code with Claude Opus 5.5); alternative proposer and harness were tested only on Qwen3.5-9B.</li><li>Small splits: the Terminal-Bench 2.0 test split has 17 tasks, so single-task changes move scores noticeably.</li></ul>
+    <h3>Try this</h3>
+    <p>Log each harness edit with its per-objective score deltas, summarize them into a short per-objective notes file, and feed that plus the weakest objective of a frontier harness to your edit-proposing agent.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">NavRSI automates optimization of an LLM agent&#39;s harness hooks across utility, safety, token cost and tool-call cost. Each round it reads the evolving Pareto frontier to choose which harness and objectives to improve, while NavSkill, a natural-language memory of past edits, guides the proposer. Under matched token budgets on four benchmarks and five backbone models, it reaches the highest test hypervolume in 23 of 30 settings, a median 23% above the strongest baseline. Harnesses also transfer between Terminal-Bench 2.0 and SWE-bench. Ablations show both Pareto guidance and NavSkill contribute.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Automated harness optimization is a central research direction in the recursive self-improvement (RSI) of large language model (LLM) agents, aiming to improve agent capabilities through iterative harness modifications without updating model weights. In practice, however, Agent RSI must balance multiple competing objectives, including task utility, safety, token consumption, and tool-call cost. This raises two fundamental questions: (1) Can existing Agent RSI identify the right optimization direction? (2) Once the direction is identified, can it effectively modify the harness to achieve reliable multi-objective gains? To address these questions, we propose NavRSI, a closed-loop framework for multi-objective Agent RSI. The framework uses the evolving Pareto frontier to dynamically guide search, improving underperforming objectives while exploring under-covered trade-off regions. We further introduce NavSkill, a lightweight, evolving skill base that distills per-objective experience from previous successes and failures to guide targeted hook modifications while preserving previous gains. Experiments across four agent benchmarks and five backbone models under matched optimization token budgets demonstrate that our approach outperforms representative baselines in both best-harness overall score and Pareto frontier hypervolume, while exhibiting strong cross-benchmark generalization and robustness to alternative proposers and agent harnesses.</p></div>
+</main>
+</body>
+</html>

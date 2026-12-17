@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High reasoning effort rarely pays off in capped AI review · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.25690 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.25690/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-17</div>
+  <h1>High reasoning effort rarely pays off in capped AI review</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.25690" target="_blank" rel="noopener">What does it cost an AI reviewer to find a bug?</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tuhin Kanti Sharma (Salesforce)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-17</span><span>relevance 3.26/4</span><span>34-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.25690" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.25690" target="_blank" rel="noopener">PDF</a><a href="https://github.com/tuhinkanti/papers/tree/main/cost-of-a-bug" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/150" target="_blank" rel="noopener">GitHub Issue #150</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Set a comment cap before each review; under a two-comment cap, high effort raised cost per matched bug for every model.</li><li>Compare models at low effort first: Haiku matched 68 bugs, Sonnet 73, but Sonnet cost about 12 times more per match.</li><li>Track cost per human-confirmed serious bug across all incoming PRs, including silent reviews, bot PRs and failed calls.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Uncapped recall gains for Neon, Hydrogen and Sol vanished when high-effort reviews were cut to the low-effort comment count.</li><li>Under a two-comment cap only Sol gained significantly from high effort: +4.63 pp mean PR recall (95% CI +1.63 to +8.08).</li><li>Luna&#39;s high-effort gain fell from +8.73 pp on 23 PRs to +1.97 pp on 75 PRs, so small benchmarks mislead.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Seven models reviewed 150 benchmark PRs and 180 open-source PRs; blind LLM judges matched comments to expert-verified bug lists.</li><li>Open-source PRs lack bug lists, so a bug counts only when two AI judges confirm it; cost uses uncached list rates.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>At low effort Haiku matched 68 bugs to Sol&#39;s 45, at one-twelfth the cost per matched bug.</li><li>High effort raised cost per matched bug by a factor of 1.19 to 2.57 across the five models under the cap.</li><li>Haiku high-effort passes cost 1.8 times (OpenFeature) and 2.5 times (Metabase) as much per bug as low passes.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="482" alt="Figure 1: Change in mean PR recall from low to high effort on 16 PRs with bugs: large uncapped gains vanish when high-effort reviews are cut to the low-effort comment count." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Change in mean PR recall from low to high effort on 16 PRs with bugs: large uncapped gains vanish when high-effort reviews are cut to the low-effort comment count.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25690" target="_blank" rel="noopener">arXiv 2612.25690, HTML figure fig1_volume_illusion.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="496" alt="Figure 2: Gains from high effort with a two-comment cap for five models on 75 PRs, and the Study B repeatability check on Luna." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Gains from high effort with a two-comment cap for five models on 75 PRs, and the Study B repeatability check on Luna.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25690" target="_blank" rel="noopener">arXiv 2612.25690, HTML figure fig2_k2_forest.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="551" alt="Figure 3: Cost per matched bug and mean PR recall of five models at low effort (K=2), including the estimate if 10% of PRs have bugs." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Cost per matched bug and mean PR recall of five models at low effort (K=2), including the estimate if 10% of PRs have bugs.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.25690" target="_blank" rel="noopener">arXiv 2612.25690, HTML figure fig3_model_cost_recall.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>AI code reviewers can catch more bugs simply by posting more comments, but each comment costs developer time, and reviews of clean PRs still cost tokens. Benchmarks that ignore comment counts and only price PRs with known bugs can overstate what extra reasoning effort buys.</p>
+    <h3>Method</h3>
+    <ul><li>Equalise comment counts two ways: cut high-effort reviews to the low-effort count, and instruct a cap of K=2 comments before the review.</li><li>Seven models at low and high effort on 150 benchmark PRs (AACR-Bench plus 16 clean PRs) and 180 open-source PRs from OpenFeature and Metabase.</li><li>Blind LLM judges (GLM-5.3, with Astra and Opus audits) match comments to known bugs; open-source bugs need two judges to agree.</li><li>Cost per bug is total review cost, including silent and failed reviews, over matched or confirmed bugs at uncached list rates.</li><li>A pre-specified 75-PR test and a 98-PR repeatability study check how stable the gains are.</li></ul>
+    <h3>Results</h3>
+    <ul><li>No-cap high-effort gains for Neon (+11.53 pp), Hydrogen (+5.55 pp) and Sol (+3.69 pp) became about zero after matching comment counts.</li><li>At K=2 on 75 PRs only Sol gained significantly (+4.63 pp); high effort cost 1.19x to 2.57x more per matched bug.</li><li>Low effort: Haiku matched 68 bugs and Sonnet 73, with Sonnet at about 12 times the cost per match.</li><li>Luna and Haiku replays on 160 historical PRs: one low pass had the lowest cost per confirmed bug for both models.</li><li>Silent reviews can miss bugs: two auditors found 19 bugs in 12 of 56 silent user PRs.</li></ul>
+    <div class="tbl"><table><caption>High effort vs one low pass, two-comment cap, 75 PRs</caption><thead><tr><th>Model</th><th>High - low1 mean PR recall (pp)</th><th>Cost per matched bug, high vs low1</th></tr></thead><tbody><tr><td>GPT-6 Luna</td><td class="num">+1.97</td><td>1.48x</td></tr><tr><td>Claude Haiku 5.5</td><td class="num">+2.76</td><td>1.59x</td></tr><tr><td>Gemini 4 Hydrogen</td><td class="num">+0.02</td><td>2.57x</td></tr><tr><td>GPT-6.2 Sol</td><td class="num">+4.63</td><td>1.19x</td></tr><tr><td>Claude Sonnet 5.5</td><td class="num">+0.92</td><td>1.40x</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>One non-maintainer author rated all 138 human-audit items, and the AI judges left some grades unresolved.</li><li>Only the two-comment cap was tested on the 75 PRs; historical replays covered just Luna and Haiku with at most 10 confirmed bugs per policy.</li><li>Study B ran later than the first runs, so run-to-run noise cannot be separated from model or judge changes.</li></ul>
+    <h3>Try this</h3>
+    <p>Cap your reviewer at two comments, run your candidate models at low effort on a sample of recent PRs, and compare cost per human-confirmed bug including silent reviews.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The study asks whether more reasoning effort helps an AI code reviewer that may post only a few comments. Seven models reviewed 150 benchmark pull requests and 180 open-source ones. Gains from high effort without a comment limit disappeared once comment counts were matched. Under a two-comment cap, high effort raised the cost per matched bug for all five models, and only GPT-6.2 Sol gained significantly. At low effort, Claude Haiku 5.5 matched 68 bugs against 73 for Claude Sonnet 5.5, at about one-twelfth of the cost per match.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Does more reasoning effort help an AI code reviewer find more bugs when it can post only a few comments? We tested seven AI models on 150 benchmark pull requests and on 160 historical and 20 new open-source pull requests. Without a comment limit, three of four models found a larger share of known bugs at high effort. These three models also posted more comments, and the gains disappeared when we matched comment counts. Under a two-comment limit, high effort increased the cost per matched bug for all five models. Only GPT-6.2 Sol found a significantly larger share of known bugs at high effort. At low effort, Claude Haiku 5.5 matched more known bugs than GPT-6.2 Sol and almost as many as Claude Sonnet 5.5, at one-twelfth of the cost per match. We replayed the historical pull requests with GPT-6 Luna and Claude Haiku 5.5. For both models, one low-effort pass cost less per bug that two AI judges confirmed than a high-effort pass or two low-effort passes. To control review cost and comment volume, we recommend that teams set a comment limit before each review and compare models at low effort. We also recommend that teams measure the cost per human-confirmed serious bug across all incoming pull requests, including reviews with no comments.</p></div>
+</main>
+</body>
+</html>
