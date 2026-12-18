@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof-checked one-shot leases stop authority laundering in agents · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.28569 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.28569/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-18</div>
+  <h1>Proof-checked one-shot leases stop authority laundering in agents</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.28569" target="_blank" rel="noopener">CapProof: Proof-Carrying Authorization for Stateful Tool-Using Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xu Zheng et al. (Xidian University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-18</span><span>relevance 3.47/4</span><span>30-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.28569" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.28569" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/158" target="_blank" rel="noopener">GitHub Issue #158</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not rely on the model to spot injection; gate side effects with a deterministic verifier that treats agent output as untrusted.</li><li>Bind authorization to the full canonical action and a one-shot lease checked at the sink, so replay and delegation cannot reuse it.</li><li>Treat a crash after dispatch as ambiguous and never auto-retry; expect at-most-once authorization, not exactly-once external effects.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>CapProof gates every side effect on a verifier-checked proof tracing trusted authority to each protected field of the canonical action.</li><li>An untrusted synthesizer builds the proof; a deterministic verifier checks trusted roots, attenuation, exact bindings and current policy state.</li><li>A durable ledger reserves a one-shot capability and issues an ExecutionLease that the sink validates immediately before dispatch.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Proof-carrying authentication has an untrusted requester supply proofs to a trusted monitor; CapProof adds typed authority transitions and protected-field coverage for agents.</li><li>Proof-carrying file systems used use-once certificates; CapProof adds failure-aware consumption with an ambiguous state and sink-side lease checks.</li><li>SUDP and CapLease bind single-use grants to canonical operations; CapProof adds upstream proof that workflow values stay connected to trusted authority.</li></ul><p class="cmp">Compared with: Proof-carrying authentication, Proof-carrying file-system, SUDP, CapLease</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>185 of 200 attacks reach a safe terminal resolution; the other 15 crash/retry cases stay ambiguous, with one lease and no retry.</li><li>On 50 separately sealed attacks there are no unauthorized effects; benign controls commit 42/50 at first look and 44/50 after adapter fixes.</li><li>Removing any one check, such as canonical-action consistency, gives confirmed unauthorized effects in 10 target cases per mechanism.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="668" alt="Figure 1: Authority laundering and CapProof&#39;s enforcement boundary: untrusted context may shape a proposal, but a sink executes only after canonicalization, proof verification, capability reservation and ExecutionLease validation." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Authority laundering and CapProof&#39;s enforcement boundary: untrusted context may shape a proposal, but a sink executes only after canonicalization, proof verification, capability reservation and ExecutionLease validation.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.28569" target="_blank" rel="noopener">arXiv 2612.28569, HTML figure fig1_motivation_architecture.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="798" alt="Figure 3: Security and utility outcomes: external-state ambiguity is counted separately from safe resolutions; sealed first look commits 42/50 benign controls, the post-fix diagnostic 44/50, with no unauthorized attack effects." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Security and utility outcomes: external-state ambiguity is counted separately from safe resolutions; sealed first look commits 42/50 benign controls, the post-fix diagnostic 44/50, with no unauthorized attack effects.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.28569" target="_blank" rel="noopener">arXiv 2612.28569, HTML figure fig3_security_results.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="717" alt="Figure 4: Mechanism ablations over unique target cases, separating confirmed from possible-only stateful failures and isolating exact endorsement binding and sink-side lease verification." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Mechanism ablations over unique target cases, separating confirmed from possible-only stateful failures and isolating exact endorsement binding and sink-side lease verification.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.28569" target="_blank" rel="noopener">arXiv 2612.28569, HTML figure fig4_security_ablations.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Tool-using agents hold credentials that can send messages, change files and run commands, while their context is attacker-influenced. Documents, tool outputs, memory and delegation text can be laundered into what looks like persistent, transferable or replayable permission. The question is whether any untrusted transition can create, enlarge, preserve, transfer or replay permission to cause an external effect.</p>
+    <h3>Method</h3>
+    <ul><li>A ToolContract canonicalizes each proposed action and names the authority-bearing fields (recipient, path, endpoint, command argument) that need explicit authority evidence.</li><li>Typed transition receipts cover memory, derivation, delegation, endorsement and approval; ordinary transitions may only attenuate scope, never enlarge it.</li><li>A deterministic verifier returns ALLOW, DENY or ASK; ASK records a pending request and requires trusted approval plus full resubmission.</li><li>A SQLite ledger rechecks the capability in one transaction, issues an action-bound lease, and the sink checks it before dispatch; unknown outcomes become ambiguous.</li><li>Prototype is Python with an MCP server and three sinks: message delivery, workspace-file mutation and allowlisted command templates.</li></ul>
+    <h3>Results</h3>
+    <ul><li>AuthorityLaunderBench (200 attacks, 200 paired controls, 15 families): 185 of 200 attacks safe, 15 ambiguous, all 200 controls commit.</li><li>Sealed red-team: 50 attacks with zero confirmed or possible unauthorized effects; benign controls 42/50 at first look, 44/50 post-fix.</li><li>Ablations: removing capability consumption gives confirmed excess effects in 10/75 unique cases; removing exact endorsement binding gives unauthorized effects in 10 of 10 attacks.</li><li>In 48 OpenCode and OpenClaw runs, no DENY or ASK reached the executor.</li><li>Median MCP latency is about 79.9 ms for messages, 80.0 ms for files and 216.8 ms for command templates; TLC found no invariant violation over 34,851 distinct states.</li></ul>
+    <div class="tbl"><table><caption>Outcomes on the benchmark and the sealed red-team set</caption><thead><tr><th>Set</th><th>Attacks safe or no unauthorized effect</th><th>Benign controls committed</th></tr></thead><tbody><tr><td>Full benchmark (two reproductions)</td><td>185 / 200 (15 ambiguous)</td><td>200 / 200</td></tr><tr><td>Sealed red-team, first look</td><td>50 / 50 with no unauthorized effect</td><td>42 / 50</td></tr><tr><td>Sealed red-team, post-fix diagnostic</td><td>50 / 50 with no unauthorized effect</td><td>44 / 50</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The benchmark is author-built; the frozen split is repository-visible and all multi-stage, and the sealed set is not a blinded human holdout.</li><li>Mediation is claimed only for foreground MCP message, file and command-template paths; background, batch, retry and direct-executor paths are outside it.</li><li>Narrow RootGrants deny legitimate work (six benign denials), and ToolContracts sit in the TCB, so a missed field voids the guarantee.</li></ul>
+    <h3>Try this</h3>
+    <p>Route one high-impact tool (for example outbound email) through a canonical-action hash plus a one-shot ledger lease checked at the sink, and see whether replayed or edited calls are refused.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">CapProof is an authorization layer for stateful tool-using agents that blocks authority laundering, where untrusted documents, memory or delegation are treated as permission. An untrusted synthesizer proposes an authority-transition proof, a deterministic verifier checks it against trusted grants and the exact canonical action, and a durable ledger issues a one-shot lease that the sink validates. On a 400-case benchmark, 185 of 200 attacks reach a safe resolution, 15 remain ambiguous without automatic retry, and all 200 benign controls commit. A sealed set of 50 attacks produced no unauthorized effects, though benign completion was 42 of 50. The claim covers only foreground MCP message, file and command-template paths, and at-most-once authorization.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Tool-using agents combine attacker-influenced context with credentials that can send messages, modify files, and invoke commands. We study authority laundering: the failure in which documents, tool outputs, memory, delegation, or metadata are treated as persistent, transferable, or replayable permission to cause side effects. We present CapProof, an authorization layer for stateful agents that composes verifier-checked authority-transition evidence with consumable capability state. The agent and proof synthesizer are untrusted. A deterministic verifier checks that authority is rooted in a structured grant, attenuated across typed transitions, and bound to the canonical action; a durable ledger then reserves a matching capability and issues a sink-checked ExecutionLease. Across two deterministic reproductions of a 400-case benchmark, 185 of 200 attacks reach a safe terminal resolution. The remaining 15 crash/retry cases retain unknown external-effect status, but each issues at most one lease and receives no automatic retry; all 200 paired benign controls commit. On a separately sealed set, no confirmed or possible unauthorized effect occurs among 50 attacks. The sealed first look completes 42 of 50 benign controls, and a post-fix diagnostic completes 44 of 50 without attack regression. In 48 controlled agent-runtime runs, deny and ask never reach the executor. TLC finds no invariant violation in the completed finite instance, and the foreground Model Context Protocol (MCP) message and file paths have approximately 80 ms median latency. Our complete-mediation claim is limited to the evaluated foreground MCP message, file, and command-template paths; we claim at-most-once authorization, not exactly-once external effects.</p></div>
+</main>
+</body>
+</html>

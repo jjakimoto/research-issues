@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimized single agents match or beat multi-agent systems · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.28759 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.28759/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-18</div>
+  <h1>Optimized single agents match or beat multi-agent systems</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.28759" target="_blank" rel="noopener">What Do Additional Agents Buy? A Controlled Comparison of Single- &amp; Multi-Agent Systems</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Max Ruiz Luyten et al. (University of Cambridge, Google Cloud AI Research)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-18</span><span>relevance 3.38/4</span><span>28-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.28759" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.28759" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/162" target="_blank" rel="noopener">GitHub Issue #162</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>On Sonnet 5 and Gemini 3.8 Flash, optimize a single-agent system first; a MAS rarely beats it and usually costs more.</li><li>Fresh subagent contexts help only on weaker backbones like Sonnet 4.6 and Qwen3-235B, countering early stopping and plateaus.</li><li>Reach for parallel subagents when tail latency matters: they buy speed on concurrent subtasks, not accuracy, and cost more.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Outside BrowseComp-Plus, no MAS significantly beats its single-context version on any model, and several score significantly worse.</li><li>Sonnet 5 shared-context phases get roughly 10, 4 and 3 calls versus 12 to 13 per subagent, so separate contexts add compute.</li><li>MAS gain over continuation at 4× shrinks with capability: +15.8 points on Qwen3-235B down to −0.3 on Gemini 3.8 Flash.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Controlled four-backbone comparison covers BBEH, AutomationBench and BrowseComp-Plus; SWE-bench Lite is only a Sonnet 4.6 comparison against HyperAgent.</li><li>Systems are compared by paired MAS-minus-SAS difference on identical test tasks, in percentage points.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On SWE-bench Lite with Sonnet 4.6, the optimized SAS scores 66.2% at $0.87 per instance versus HyperAgent&#39;s 60.0% at $1.29.</li><li>On WideSearch, the notebook SAS matches or beats A-MapReduce on all four models, at a third the cost only on frontier models.</li><li>Allowed to build MAS, GEPA returned one in only 1 of 24 BBEH searches and 1 of 28 BrowseComp-Plus searches.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="467" alt="Figure 1: A SAS follows one persistent context while a MAS uses two or more separate contexts; both sides are optimized from the same starting agent and compared on held-out splits." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>A SAS follows one persistent context while a MAS uses two or more separate contexts; both sides are optimized from the same starting agent and compared on held-out splits.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.28759" target="_blank" rel="noopener">arXiv 2612.28759, HTML figure figure1.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="993" height="1404" alt="Table 2: Test scores of the starting agent, optimized SAS and optimized MAS per benchmark and model, with paired MAS minus SAS differences and confidence intervals." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 2 from the paper</span><span class="kind">result</span>Test scores of the starting agent, optimized SAS and optimized MAS per benchmark and model, with paired MAS minus SAS differences and confidence intervals.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.28759" target="_blank" rel="noopener">arXiv PDF, page 6</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="993" height="1404" alt="Table 4: BrowseComp-Plus accuracy and cost at 1x, 2x and 4x budgets for continuation, independent attempts and communicating MAS across four models." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 from the paper</span><span class="kind">result</span>BrowseComp-Plus accuracy and cost at 1x, 2x and 4x budgets for continuation, independent attempts and communicating MAS across four models.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.28759" target="_blank" rel="noopener">arXiv PDF, page 8</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Multi-agent LLM systems are a popular design for hard tasks, but gains attributed to them may come from better workflows or more test-time compute rather than from separate agents. The authors test whether an equally optimized single-agent system can match them on modern backbones.</p>
+    <h3>Method</h3>
+    <ul><li>Compare published SAS and MAS optimizers (GEPA, AutoSaddler, AFlow, FlowBank) under shared development tasks and optimization budgets.</li><li>Hand-design matched SAS and MAS on BrowseComp-Plus and SWE-bench Lite, selecting on validation and testing on held-out tasks.</li><li>Run each MAS&#39;s exact program as sequential turns of one continuing context to isolate the effect of separate contexts.</li><li>Scale BrowseComp-Plus budget to 2x and 4x with continuation, independent attempts and communicating MAS.</li><li>Pit optimized SAS against published MAS: HyperAgent, A-MapReduce and ScientistOne&#39;s discovery system.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Sonnet 5 and Gemini 3.8 Flash: the selected MAS beats the selected SAS significantly only on AutomationBench with Gemini 3.8 Flash (+8.8 points), where that SAS overfit validation.</li><li>Hand-designed SWE-bench Lite: SAS matches or leads MAS on all four models (for example 69.8 vs 66.8 on Gemini 3.8 Flash).</li><li>BrowseComp-Plus at 4x budget: MAS gain over continuation is +15.8 on Qwen3-235B, +5.4 on Sonnet 4.6, +1.6 on Sonnet 5, -0.3 on Gemini 3.8 Flash.</li><li>SWE-bench Lite vs HyperAgent on Sonnet 4.6: SAS 66.2% at $0.87 per instance, HyperAgent 60.0% at $1.29.</li><li>Mixed-capability check: the Sonnet 5 base agent beats the 2x Sonnet 5 coordinator with Haiku 4.5 researchers on both accuracy and cost.</li></ul>
+    <div class="tbl"><table><caption>Hand-designed systems, test score (%)</caption><thead><tr><th>Benchmark</th><th>Model</th><th>SAS</th><th>MAS</th><th>MAS - SAS (points)</th></tr></thead><tbody><tr><td>BrowseComp-Plus</td><td>Claude Sonnet 5</td><td class="num">79.0</td><td class="num">77.3</td><td class="num">-1.7</td></tr><tr><td>BrowseComp-Plus</td><td>Gemini 3.8 Flash</td><td class="num">86.1</td><td class="num">83.4</td><td class="num">-2.7</td></tr><tr><td>SWE-bench Lite</td><td>Claude Sonnet 5</td><td class="num">74.3</td><td class="num">72.7</td><td class="num">-1.7</td></tr><tr><td>SWE-bench Lite</td><td>Gemini 3.8 Flash</td><td class="num">69.8</td><td class="num">66.8</td><td class="num">-3.0</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The mixed-capability test covers a single coordinator-worker pairing, so it supports no general claim about heterogeneous MAS.</li><li>Selecting among many candidates on about 100 validation tasks can overfit, as seen on AutomationBench with Gemini 3.8 Flash.</li><li>Highly parallel MAS may still cut latency substantially; the study measures accuracy and cost per token more than wall-clock gains.</li></ul>
+    <h3>Try this</h3>
+    <p>Before building a multi-agent pipeline, run the same workflow as sequential turns in one compacting context at equal call budget and compare accuracy and cost.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors ask whether extra agents beat a well-optimized single agent. They compare optimized single-agent (SAS) and multi-agent (MAS) systems on reasoning, business automation, document search and coding tasks across four models. On Sonnet 5 and Gemini 3.8 Flash, no MAS significantly beats the best SAS, and an optimizer allowed to build either usually returns a SAS. Running a MAS workflow in one context matches or beats it, except on BrowseComp-Plus, where matching compute closes the gap. MAS help mainly on weaker backbones, Sonnet 4.6 and Qwen3-235B, or to cut tail latency.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Should developers optimize a single-agent system (SAS) or build a multi-agent system (MAS)? Intuition suggests that additional agents, through specialized workflows and separate context windows, should improve performance by scaling test-time compute, dividing subtasks, and avoiding context contamination; we ask whether an optimized SAS can match those gains on modern backbones. We compare optimized SAS and MAS across reasoning, business automation, document research, and software engineering tasks with Claude Sonnet 4.6 and 5, Gemini 3.8 Flash, and Qwen3-235B. With the newest models tested (Sonnet 5 and Gemini 3.8 Flash), SAS match or beat every MAS across our benchmarks, usually at lower cost (up to three times cheaper) and up to three times lower median latency. In fact, when an optimizer can build either, it explores both but usually returns a SAS, as SAS candidates score best. More generally, on these models, no MAS outperforms running the same workflow in one context, provided the SAS uses the same test-time compute. On SWE-bench Lite, WideSearch, ADRS, and SkyDiscover, our SAS also match or beat human-designed published MAS, including recent systems reporting state-of-the-art or expert-level results. Across all settings, a MAS outperforms the best SAS only on the older or weaker backbones, Sonnet 4.6 and Qwen3-235B, where fresh subagent contexts counteract early stopping or accuracy plateaus on long trajectories. These results support a practical default on modern backbones: optimize a SAS first, and add agents only when a controlled comparison shows that they help.</p></div>
+</main>
+</body>
+</html>

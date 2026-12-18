@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failure-driven optimization makes package-specific agent skills actually work · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.27552 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.27552/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-18</div>
+  <h1>Failure-driven optimization makes package-specific agent skills actually work</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.27552" target="_blank" rel="noopener">acumen: optimizing package-specific agentic skills</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Pau Badia-i-Mompel et al. (Stanford University, scverse)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-18</span><span>relevance 3.65/4</span><span>34-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.27552" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.27552" target="_blank" rel="noopener">PDF</a><a href="https://github.com/scverse/acumen" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/157" target="_blank" rel="noopener">GitHub Issue #157</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Skills drafted from source code alone barely help: 54% success without a skill versus 59% with Fable-authored drafts.</li><li>Optimizing a skill from agent failures lifted held-out success from 54% to 93% with Fable-authored skills; do not ship one-shot drafts.</li><li>The skill-writing model matters: Astra-authored optimized skills reached only 62% success, far below Fable-authored ones.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A meta-agent reads failure transcripts from a panel of agent models and writes, then iteratively refines, a package-specific skill.</li><li>Each version is scored on validation tasks for success, skill loading and cost; the best is tested on held-out tasks.</li><li>acumen ship adds a console script so the winning skill installs into Claude Code or Codex from the package itself.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>GEPA optimizes single prompts; acumen optimizes multi-file skills for one software package.</li><li>EvoSkill, Trace2Skill, SkillOpt and WikiSkill inject skills into context; acumen measures whether agents load them on their own.</li><li>Those frameworks target general benchmarks like spreadsheets and math, not package usage, and do not ship skills with the package.</li></ul><p class="cmp">Compared with: GEPA, EvoSkill, Trace2Skill, SkillOpt, WikiSkill</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Agents loaded Fable-authored optimized skills in 85% of runs, versus 45% for initial Fable drafts and 56% for Astra-authored skills.</li><li>Conditional on loading, Fable-authored skills added 45 percentage points of success over no skill, against 11 for Astra-authored.</li><li>Smaller models gained most with Fable-authored skills: Claude Haiku 4.5 rose from 15% to 81%, GPT-6 Luna from 24% to 71%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="782" alt="Figure 1: Overview of acumen: a meta-agent analyzes agent failures on training tasks, refines the skill each epoch, and the best version by validation is tested on held-out tasks and shipped with the package." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Overview of acumen: a meta-agent analyzes agent failures on training tasks, refines the skill each epoch, and the best version by validation is tested on held-out tasks and shipped with the package.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.27552" target="_blank" rel="noopener">arXiv 2612.27552, HTML figure acumen_abstract.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="800" alt="Figure 3: Held-out task success against cost per run, plus skill load rate, for no skill versus Fable- and Astra-authored optimized skills across seven agent models." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Held-out task success against cost per run, plus skill load rate, for no skill versus Fable- and Astra-authored optimized skills across seven agent models.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.27552" target="_blank" rel="noopener">arXiv 2612.27552, HTML figure fig_pareto_no-wiki.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1600" height="747" alt="Figure 4: Transfer of optimized skills across Claude and GPT agent families, and validation success over optimization epochs for each meta-agent." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Transfer of optimized skills across Claude and GPT agent families, and validation success over optimization epochs for each meta-agent.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.27552" target="_blank" rel="noopener">arXiv 2612.27552, HTML figure fig_transfer_convergence_no-wiki.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding agents struggle with specialized scientific packages, and package-specific skills are usually handwritten or generated once by an agent, with little evidence that agents load them or that they help. The paper asks whether skills can be optimized empirically and shipped with the package.</p>
+    <h3>Method</h3>
+    <ul><li>Tasks with exact-match answers are split into training, validation and test instances that exercise the same workflows with different inputs.</li><li>A panel of seven agent models from Anthropic and OpenAI attempts the tasks in fresh sandboxes with and without the skill.</li><li>A meta-agent with the package source and training transcripts only drafts and refines the skill each epoch; validation picks the best version.</li><li>Optional wiki-style memory stores per-task observations across epochs; the tested case study is decoupler 2.3.1 with eight curated tasks.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Pooled held-out success: 54% no skill, 59% Fable draft, 57% Astra draft, 93% Fable optimized, 62% Astra optimized.</li><li>Mean cost per agent run stayed at $0.126 without a skill and with Fable-optimized skills.</li><li>Fable-optimized skills raised the two hard tasks from approximately 0% to over 90%.</li><li>Wiki memory gave 91% (Fable) and 58% (Astra) success, not significantly different from 93% and 62% without it.</li><li>A full optimization run cost roughly $200-440, 86-98% of it spent on agent evaluations.</li></ul>
+    <div class="tbl"><table><caption>Held-out test results on decoupler, pooled over seven agent models</caption><thead><tr><th>Condition</th><th>Test success</th><th>Skill load rate</th><th>Cost per run</th></tr></thead><tbody><tr><td>No skill</td><td class="num">54%</td><td>n/a</td><td class="num">$0.126</td></tr><tr><td>Fable-authored draft</td><td class="num">59%</td><td class="num">45%</td><td class="num">$0.138</td></tr><tr><td>Astra-authored draft</td><td class="num">57%</td><td class="num">46%</td><td class="num">$0.127</td></tr><tr><td>Fable-authored optimized</td><td class="num">93%</td><td class="num">85%</td><td class="num">$0.126</td></tr><tr><td>Astra-authored optimized</td><td class="num">62%</td><td class="num">56%</td><td class="num">$0.129</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Only one Python package and eight manually curated task types; test instances share workflows with training instances.</li><li>Only three optimization runs per condition, and the two meta-agents differ in both model and harness.</li><li>Exact-match grading ignores partial correctness and the quality of the analysis; transfer to unseen agent models is untested.</li></ul>
+    <h3>Try this</h3>
+    <p>Write 5-10 exact-answer tasks for your own package, run agents with and without a drafted skill, and feed the failure transcripts back to a strong model to refine it.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">acumen is a framework that optimizes package-specific agent skills by having a meta-agent refine them from the failure transcripts of a panel of coding agents. Applied to the decoupler package, skills drafted from the source alone gave no significant gain over the no-skill baseline (59% versus 54% success). Skills optimized by Claude Fable 5.1 raised held-out success to 93% across seven models and skill loading to 85%, at unchanged cost per run. Skills optimized by GPT-6 Astra reached only 62%, and wiki-style memory added nothing measurable. The evidence covers one package, eight tasks and three optimization runs per condition.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>General-purpose coding agents can use written instructions (agent skills) to acquire package-specific knowledge without modifying model parameters. It remains unclear whether most available skills improve agent performance on relevant tasks or whether agents even decide to load them. Here, we introduce acumen, a framework for developing and optimizing package-specific skills through iterative, quantitative evaluation across agent models. acumen measures task success, skill loading, and execution cost on curated tasks and iteratively refines instructions using feedback from agent failures, optionally supported by wiki-style long-term memory. The best-performing version is selected using validation tasks, evaluated on held-out test instances, and can be distributed with the package. We applied acumen to decoupler, a Python package for enrichment analysis of omics data. We generated and optimized skills independently using Claude Fable 5.1 and GPT-6 Astra, and evaluated them across seven agent models from Anthropic and OpenAI. Skills generated from the codebase with a single prompt, without further optimization, provided no significant improvement over the no-skill baseline. In contrast, skills optimized using Claude Fable 5.1 increased mean held-out task success across models from 54% without skills to 93% and the mean skill loading rate from 45% with unoptimized skills to 85%. Optimization improved performance across all seven models and both providers without increasing the mean cost per agent run. Outcomes depended strongly on the optimization model, with skills optimized using GPT-6 Astra achieving mean held-out task success of only 62% and a mean skill loading rate of 56%. These findings establish acumen as a framework for generating, empirically validating, and distributing package-specific agent skills that improve agent reliability when using specialized scientific software.</p></div>
+</main>
+</body>
+</html>

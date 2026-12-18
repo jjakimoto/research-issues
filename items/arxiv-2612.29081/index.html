@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick agent memories by logged outcome lift, not similarity · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.29081 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.29081/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-18</div>
+  <h1>Pick agent memories by logged outcome lift, not similarity</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.29081" target="_blank" rel="noopener">From Relevance to Decision Value: Low-Overhead Trajectory-Grounded Memory Valuation and Selection for LLM Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Hao Zhou et al. (Samsung Research America)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-18</span><span>relevance 3.37/4</span><span>24-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.29081" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.29081" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/163" target="_blank" rel="noopener">GitHub Issue #163</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>If your agent logs trajectories with outcomes, rank memories by the with-versus-without reward gap instead of embedding similarity.</li><li>Check occurrence counts before trusting a memory score: memories seen once or twice, only in successes, can look falsely valuable.</li><li>Treat the score as a proxy for hint benefit; it fails for terminal-action memories, so validate with interventions.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>VAM scores a memory as mean logged utility with the memory minus mean without it, then picks the Top-K.</li><li>Selection needs no trained selector, candidate-specific rollouts or extra LLM generation at inference time.</li><li>VRA turns the memory-outcome table into a one-sided Fisher exact test to show how well logs support a score.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Unlike BM25, embedding similarity and MMR, which rank by relatedness or novelty, VAM ranks by logged downstream outcome difference.</li><li>Unlike Reflexion or Agent Workflow Memory, which leave value implicit in an LLM judgment, VAM gives an explicit value without selector generation.</li><li>Unlike Memory-R1, MemRL or MACLA, which need training, interaction or memory construction, VAM reuses already logged trajectories directly.</li></ul><p class="cmp">Compared with: BM25, MMR, Reflexion, Agent Workflow Memory, Memory-R1, MemRL, MACLA</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>ALFWorld: VAM reaches 97.0% success, comparable to Reflection at 98.0%, with no generative selection stage.</li><li>ToolBench: VAM matches LLM Selector at 69.8% success using 9.8K input tokens, while Procedural gets 72.1% at 15.5K.</li><li>Cross-task ALFWorld: VAM scores 95.3% on held-out games versus 65.6% for PMR and 43.5% with no memory.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="959" alt="Figure 1: Overview of the trajectory-grounded, decision-centric framework: logged trajectories yield per-memory values that drive Top-K selection." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Overview of the trajectory-grounded, decision-centric framework: logged trajectories yield per-memory values that drive Top-K selection.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.29081" target="_blank" rel="noopener">arXiv 2612.29081, HTML figure fig-overall.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="476" alt="Figure 2: Performance-cost trade-off across datasets, plotting downstream performance against total input tokens for selection and execution." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Performance-cost trade-off across datasets, plotting downstream performance against total input tokens for selection and execution.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.29081" target="_blank" rel="noopener">arXiv 2612.29081, HTML figure performance_cost_tradeoff.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1600" height="277" alt="Figure 4: VAM improves progressively with accumulated execution history on ALFWorld, for K=1 to 4 selected memory units over all 100 games." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>VAM improves progressively with accumulated execution history on ALFWorld, for K=1 to 4 selected memory units over all 100 games.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.29081" target="_blank" rel="noopener">arXiv 2612.29081, HTML figure temporal_vam_evolution.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent memory pools grow, and selecting a few memories per task usually relies on relevance, which ignores outcomes, or on LLM selectors and learned policies, which cost tokens, training or interaction. Production agents repeat a bounded set of workflows and already log trajectories with outcomes.</p>
+    <h3>Method</h3>
+    <ul><li>Value of a memory is its query-conditioned contribution to downstream utility, estimated as the presence-absence difference in mean logged reward.</li><li>Under matched contexts, the value equals the average marginal contribution of supplying the memory (Proposition 3.1).</li><li>VRA is one minus a one-sided Fisher exact p-value on the memory-by-outcome table for binary outcomes.</li><li>Top-K by estimated value gives the selected set; no training, rollouts or LLM calls at selection time.</li></ul>
+    <h3>Results</h3>
+    <ul><li>HotpotQA: 0.485 Joint F1 with 493 tokens; LLM Selector 0.497 at 2,021 tokens and Reflection 0.501 at 6,901.</li><li>ALFWorld: 97.0% success versus 53.0% no memory and 93.0% PMR; ToolBench: 69.8% versus 48.8% no memory and 62.8% PMR.</li><li>Held-out ALFWorld games: 95.3% with PDDL matching and 83.2% with text matching, versus 43.5% no memory.</li><li>Controlled test: high-scoring non-terminal memories beat low-scoring ones in 24 of 30 games, a 34.40 pp mean gain advantage.</li><li>With history, ALFWorld K=4 success rises from 84.0% at 2 executions to 97.5% at 8.</li></ul>
+    <div class="tbl"><table><caption>Same-instance performance (Table 1)</caption><thead><tr><th>Method</th><th>HotpotQA Joint F1</th><th>ALFWorld success</th><th>ToolBench success</th></tr></thead><tbody><tr><td>No Memory</td><td class="num">0.000</td><td class="num">53.0%</td><td class="num">48.8%</td></tr><tr><td>Embedding Similarity</td><td class="num">0.222</td><td class="num">84.0%</td><td class="num">55.8%</td></tr><tr><td>PMR</td><td class="num">0.415</td><td class="num">93.0%</td><td class="num">62.8%</td></tr><tr><td>LLM Selector</td><td class="num">0.497</td><td class="num">93.0%</td><td class="num">69.8%</td></tr><tr><td>Reflection</td><td class="num">0.501</td><td class="num">98.0%</td><td class="num">62.8%</td></tr><tr><td>Procedural</td><td class="num">0.469</td><td class="num">97.0%</td><td class="num">72.1%</td></tr><tr><td>VAM</td><td class="num">0.485</td><td class="num">97.0%</td><td class="num">69.8%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Logs must show comparable contexts with and without a memory; this is not guaranteed, and the value is a hint-benefit proxy that fails for terminal transitions.</li><li>Sparse evidence can give high values from one or two successful occurrences; VRA flags this, but hard filtering reduced Joint F1.</li><li>With cached reuse, baselines can become cheaper on ALFWorld; the setting assumes bounded recurring workflows with accumulated logs.</li></ul>
+    <h3>Try this</h3>
+    <p>Join your agent&#39;s logged runs to the memories each used, compute mean outcome with minus without per memory, and compare Top-K against your similarity retriever on a held-out slice.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">VAM scores each memory in an agent&#39;s pool by how much higher logged trajectories score with it than without it, then takes the Top-K with no extra LLM calls. A companion score, VRA, uses Fisher&#39;s exact test to show how well the logs support each value. On HotpotQA, ALFWorld and ToolBench it nears LLM-selector quality at the lowest token cost, reaching 97.0% success on ALFWorld versus 53.0% with no memory. Values learned from training trajectories also transfer to 183 held-out games, reaching 95.3%. The value is only a proxy for hint benefit and fails for terminal-action memories.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Memory selection for large language model (LLM) agents hinges on a fundamental question: How should the value of a memory unit be defined? Existing methods often approximate memory value through relevance or novelty, while generative selectors and learned memory policies can require additional training and interaction. A practical observation is that many real-world agents operate repeatedly within bounded workflow domains, naturally accumulating execution histories over time. Motivated by this setting, we take a decision-centric view and define memory value by its query-conditioned contribution to downstream task utility. Based on this definition, we propose a practical trajectory-grounded Value-aware Memory (VAM) estimator, which directly induces a low-overhead Top-K memory selection method without additional learned selectors and rollouts. First, when does the estimated value meaningfully reflect downstream memory contribution? Second, how much trajectory evidence is enough to make the valuation reliable? We answer the first through an average marginal-contribution interpretation, and the second by deriving a Valuation Reliability Assessment (VRA) method to quantify how strongly the available trajectory evidence supports the reliability of the resulting valuation. Experiments on HotpotQA, ALFWorld, and ToolBench demonstrate a favorable performance-cost trade-off across tool use, multi-hop question answering, and interactive decision making. Cross-task evaluation on ALFWorld further shows that values estimated solely from training-task trajectories support effective memory selection for structurally matched, unseen test tasks, without using test-task trajectories for valuation. Additional analyses show that VRA characterizes trajectory-evidence sufficiency for reliable valuation and that VAM progressively improves downstream utility as execution history accumulates.</p></div>
+</main>
+</body>
+</html>

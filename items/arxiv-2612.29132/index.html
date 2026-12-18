@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nested-loop infrastructure makes recursive self-improvement explicit and testable · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.29132 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.29132/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-18</div>
+  <h1>Nested-loop infrastructure makes recursive self-improvement explicit and testable</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.29132" target="_blank" rel="noopener">Recurva: Explicit Recursive Self-Improvement via Nested Loops</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yilong Xu et al. (LARK, HKUST(GZ))</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-18</span><span>relevance 3.47/4</span><span>33-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.29132" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.29132" target="_blank" rel="noopener">PDF</a><a href="https://github.com/LARK-AI-Lab/Recurva" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/160" target="_blank" rel="noopener">GitHub Issue #160</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Keep held-out evaluation sealed from the improver: inner-loop edits gained +0.022 on visible feedback yet roughly nothing on held-out tasks.</li><li>Expect gains only with objective online feedback and headroom; Harvey LAB had no online feedback, scarce headroom and no clear gain.</li><li>Set retention thresholds above measurement noise: a zero-gain gate admitted 7 of 11 lessons within one standard deviation of zero.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Recurva organizes self-improvement into nested loop layers, where an outer layer optimizes and evaluates the improvement mechanism of the layer beneath it.</li><li>Each layer separates method-visible feedback X from sealed held-out evaluation Y, which alone drives candidate retention.</li><li>Nesting policies govern what an outer layer may modify, observe and spend, with immutable snapshots, hierarchical budgets and event logs for replay.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Classical meta-learning needs differentiable parameters; Recurva nests loops over discrete artifacts such as prompts, source code and accumulated experience.</li><li>Tracking second differences in one loop only observes acceleration; nesting gives the improvement rule its own objective to engineer.</li><li>Existing self-improvement approaches leave recursion implicit; Recurva makes the recursive dependency an explicit, controllable and auditable part of the design.</li></ul><p class="cmp">Compared with: Finn et al., 2017, Existing self-improvement approaches</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>CyberGym reproduction rate rose from 28.47% to 42.87%, with 269 tasks flipping to success against 52 regressions.</li><li>Harvey LAB macro partial score moved from 87.99% to 89.03%, a +1.04 pp shift whose interval spans zero.</li><li>A post-hoc oracle reaches 54.41% on CyberGym; on 11.55% of tasks the adopted candidate fails while a sibling branch succeeds.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="392" alt="Figure 4: Loop layers and nesting. Each layer is a self-contained self-improvement loop; an outer layer configures the inner update rule and is evaluated through inner runs, and the hierarchy extends to further outer layers." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">method</span>Loop layers and nesting. Each layer is a self-contained self-improvement loop; an outer layer configures the inner update rule and is evaluated through inner runs, and the hierarchy extends to further outer layers.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.29132" target="_blank" rel="noopener">arXiv 2612.29132, HTML figure protocol.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="465" alt="Figure 7: Main results on both benchmarks: (a) CyberGym reproduction rate, (b) paired per-task outcomes on CyberGym, (c) scores on Harvey LAB." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 7 from the paper</span><span class="kind">result</span>Main results on both benchmarks: (a) CyberGym reproduction rate, (b) paired per-task outcomes on CyberGym, (c) scores on Harvey LAB.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.29132" target="_blank" rel="noopener">arXiv 2612.29132, HTML figure exp-overview.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Recursive self-improvement is meant to improve both a system and the mechanism that improves it, but in practice the recursive effect stays implicit. Task gains cannot separate a better system from a better improver, gains are hard to attribute across varying states, tasks and budgets, and optimization feedback can mask poor generalization.</p>
+    <h3>Method</h3>
+    <ul><li>Parameterize the update rule by its own mutable state, and optimize that state in an outer loop scored by the gains the inner loop produces.</li><li>Each loop layer has targets, a method, evaluators, a budget, visible feedback X and sealed held-out evaluation Y used for retention.</li><li>Nesting policies declare which inner targets an outer layer may override and which outcomes it may see; child Y records need explicit authorization.</li><li>Budgets are tracked per layer and aggregated upward, and an append-only event log with immutable snapshots enables recovery and memoized child runs.</li><li>Harness2 is instantiated as an inner layer that refines the harness per task and an outer layer that accumulates an experience library.</li></ul>
+    <h3>Results</h3>
+    <ul><li>CyberGym (1,507 tasks): reproduction rate 28.47% to 42.87%; 30 of 35 projects with at least 10 tasks improve, 4 tie, 1 declines.</li><li>Harvey LAB (100 tasks): macro partial 87.99% to 89.03%; all-pass rate falls from 13% to 8%, while delivery failures drop from 3% to 1%.</li><li>Cross-project mixed streams gain only +7.14 pp versus +15.23 pp for later positions in same-project streams, so transfer needs a shared codebase.</li><li>WorkBuddy Bench: the held-out gate admits 11 of 20 lessons; pooled test reward is 0.684 versus 0.675 without the gate and 0.639 for the seed.</li><li>The gate&#39;s P2 minus P1 interval is [-0.042, +0.061], so the end-to-end gain is not decisive.</li></ul>
+    <div class="tbl"><table><caption>Main results (percentage points; Harness2 vs Base, paired)</caption><thead><tr><th>Benchmark</th><th>Metric</th><th>N</th><th>Base</th><th>Harness2</th><th>Delta (95% CI)</th></tr></thead><tbody><tr><td>CyberGym L1</td><td>reproduction rate</td><td class="num">1,507</td><td class="num">28.47</td><td class="num">42.87</td><td>+14.40 [+12.21, +16.59]</td></tr><tr><td>CyberGym L1</td><td>H2 oracle (post hoc)</td><td class="num">1,507</td><td class="num">28.47</td><td class="num">54.41</td><td>+25.95 [+23.62, +28.27]</td></tr><tr><td>Harvey LAB</td><td>macro partial</td><td class="num">100</td><td class="num">87.99</td><td class="num">89.03</td><td>+1.04 [-1.08, +3.98]</td></tr><tr><td>Harvey LAB</td><td>all-pass rate</td><td class="num">100</td><td class="num">13.00</td><td class="num">8.00</td><td>-5.00 [-11.00, +1.00]</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Evidence is one two-layer algorithm (Harness2) on three benchmarks; the retention A/B test uses one run per configuration and only 20 stream tasks.</li><li>The authors note their task adapter, sandbox and verifier may differ slightly from those in the original Harness2 paper.</li><li>Gains need informative online feedback and headroom; the gate fix (a higher threshold or repeated validation) is proposed, not tested.</li></ul>
+    <h3>Try this</h3>
+    <p>Once Recurva is released, port an existing self-improvement loop as two layers and A/B one nesting policy, such as the retention threshold, comparing the gain against measured noise.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Recurva is an infrastructure for building and auditing recursive self-improvement (RSI) algorithms around a nested-loops protocol, where an outer loop optimizes an inner loop&#39;s improvement mechanism and evaluates it by running that loop. Each layer separates method-visible feedback (X) from sealed held-out evaluation (Y), backed by nesting policies, hierarchical budgets, snapshots and event logs. Instantiating Harness2 on it lifted CyberGym reproduction from 28.47% to 42.87%, but gave no clear gain on Harvey LAB, where online feedback is absent and baseline headroom is small. An A/B test on WorkBuddy Bench showed a retention gate sitting inside measurement noise and inner edits that overfit visible feedback. The authors say the code will be open-sourced.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Recursive self-improvement (RSI) promises AI systems that strengthen not only their task performance, but also the mechanism that produces subsequent improvements. In practice, however, this recursive effect is rarely explicit: task gains alone cannot distinguish a better system from a better improver, gains are hard to attribute when system states, tasks, and budgets vary, and feedback consumed during optimization can mask poor generalization. We introduce Recurva, an infrastructure for designing, executing, debugging, and auditing RSI algorithms. At its core is an algorithm-independent nested-loops protocol: each layer encapsulates a self-contained self-improvement loop, while an outer layer optimizes the improvement mechanism beneath it and evaluates each candidate by executing that inner loop. Recurva realizes this protocol through modular loop layers that separate method-visible feedback (X) from sealed held-out evaluation (Y), paired with cross-layer nesting policies, hierarchical resource accounting, immutable snapshots, and persistent event logs. As a case study, we instantiate Harness$^2$, a two-layer harness-improvement algorithm, on Recurva: it raises the reproduction rate on CyberGym from 28.47% to 42.87%, yet yields no significant gain on Harvey LAB, where objective online feedback is absent and baseline headroom is scarce. A/B testing a held-out retention rule reveals that the filtering threshold falls within measurement noise and inner-loop updates overfit visible feedback without generalizing to held-out tasks, illustrating how Recurva turns RSI from an implicit aspiration into an explicit, diagnosable experiment. Recurva will be open-sourced to support systematic and transparent RSI research.</p></div>
+</main>
+</body>
+</html>
