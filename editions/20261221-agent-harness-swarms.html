@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research TLDR: 2026-12-21</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap narrow nl">
+  <nav class="crumb">Research TLDR · 20261221-daily</nav>
+  <div class="eyebrow">Daily newsletter · papers and articles</div>
+  <h1>Research TLDR: 2026-12-21</h1>
+  <p class="theme">Agent performance increasingly depends on the harness and organization around the model, from swarm coordination to co-trained harnesses.</p>
+  <p class="muted">7 items picked from 570 scored: 7 papers and 0 articles. The top 5 in full, then the rest as one-liners.</p>
+  <h2>🏆 Today&#39;s top 5</h2>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>1. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.31265/">Swarm organization beats communication richness for coding agent swarms</a> <span class="rt">(37 minute read)</span></h3>
+    <p class="il">Agentic coding · Haizhou Shi et al. (Salesforce AI Research) · <em>Decentralized Agent Swarms: How Do Agents Communicate and Coordinate?</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.31265/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.31265" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.31265v1" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/169" target="_blank" rel="noopener">GitHub Issue #169</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.31265/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.31265/fig-1.png" alt="Figure 1: Swarm gains versus worker count depend on task headroom: Qwen3.8-27B keeps improving to eight workers, while GLM-5.3-Flash plateaus on NL2RepoBench and TB2.1 but not ProgramBench." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Swarm gains versus worker count depend on task headroom: Qwen3.8-27B keeps improving to eight workers, while GLM-5.3-Flash plateaus on NL2RepoBench and TB2.1 but not ProgramBench.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Add workers only where one agent leaves work undone: eight Qwen3.8-27B workers gain 54% on TB2.1, GLM-5.3-Flash only 19%.</li><li>Do not pay for rich messaging on frontier swarms: PR-only communication shifts reward by at most 3.1 pp on two benchmarks.</li><li>Add ownership and stopping-vote rules: tokens per run fall by almost half on TB2.1 and a third on NL2RepoBench at similar success.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>Competing file versions appear in up to 77% of tasks, yet adoption with further work happens in at most 21%.</li><li>Concurrent peer verification is rare, with a maximum of 8.3% of tasks across all evaluated settings.</li><li>Many workers stay busy, but the largest contributor holds 44% to 85% of retained-file credit.</li></ul></div>
+    <div class="tlsec"><div class="lab">🧪 Setup</div><ul><li>Swarms of 1, 4 or 8 coding agents, two frontier and two open-weight models, five benchmarks, three communication levels.</li><li>Rewards are means over three runs versus a same-model single agent, with time budgets using adjusted-horizon accounting to cancel serving load.</li></ul></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Stronger-model guidance lifts Qwen3.5-9B on TB-Lite from 44.7 to 71.8 at four workers, about 27 pp.</li><li>A shared workspace nearly doubles GPT-6-Luna on ProgramBench at eight workers: 37.9% versus 19.1% with separate workspaces.</li><li>With standup planning and standby on TB2.1, tokens drop to 9.0M per run, 62% fewer than plain SimSwarm.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>Salesforce researchers ran swarms of up to eight coding agents across four models, five benchmarks and two harnesses to see what makes decentralized coordination work. Gains depend on task headroom: eight Qwen3.8-27B workers gain 54% on TB2.1, versus 19% for GLM-5.3-Flash. Parallel activity rarely compounds, since peer verification appears in under 9% of tasks and the largest contributor holds 44% to 85% of retained code. Restricting frontier swarms to PR-only communication changes reward by at most 3.1 pp, while a shared workspace can double ProgramBench scores. Ownership and stopping rules cut tokens by a third to a half at similar success.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>2. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30546/">Agents learn to use harnesses by writing their own</a> <span class="rt">(25 minute read)</span></h3>
+    <p class="il">Agentic coding · Chunyu Sun et al. · <em>InScribe: Internalizing Scaffolds through Agentic Reinforcement Learning</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30546/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.30546" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.30546v1" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/170" target="_blank" rel="noopener">GitHub Issue #170</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30546/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30546/fig-1.png" alt="Figure 2: Training mechanics. Stage I runs one loss-masked stock anchor and eight harness-rewriting candidates; Stage II trains on 2,500 residual tasks as clean and teacher-diagnosis records shuffled 1:1." loading="lazy"></a><figcaption><span class="figlab">Figure 2</span>Training mechanics. Stage I runs one loss-masked stock anchor and eight harness-rewriting candidates; Stage II trains on 2,500 residual tasks as clean and teacher-diagnosis records shuffled 1:1.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Let the policy write its own harness during RL: it beat stock-harness RL by 2.62 TB2 points with 100 fewer updates.</li><li>Teacher diagnoses on all-failure tasks mattered: 5.25 more TB2 points than the same continuation with the diagnoses removed.</li><li>Run harness evolution before hint RL; hint RL from the base model or after stock RL falls 6 to 8 points short.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Stage I: the policy writes a task-specific harness before each task, runs under it once, with separate credit for writing and solving.</li><li>Stage II: tasks every Stage-I rollout fails get a teacher diagnosis, given as context and never as a training target.</li><li>Evaluation removes both scaffolds, using fixed harnesses with no generated harness and no hint, so the gains must live in the weights.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>HASE and EvoHarness-RL evaluate agents with access to the adapted harness; InScribe evaluates under fixed harnesses without it.</li><li>SEAL&#39;s self-edits are fine-tuning data and hyperparameters; InScribe&#39;s policy writes an execution harness inside the RL rollout.</li><li>Agent-RLVR trains on guided reattempts with SFT and DPO; InScribe stays on-policy RL, keeping failures in the update.</li></ul><p class="cmp">Compared with: HASE, EvoHarness-RL, SEAL, Agent-RLVR</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>InScribe reaches 31.09% on TB2 and 60.67% on SWE-V, which is 10.12 and 11.00 points above the base model.</li><li>It leads stock-harness RL by 7.49 points under Terminus2 and 5.62 under OpenHands, two harnesses never used in training.</li><li>Stage II adds 16.00 points on τ2-Bench airline and 5.14 on LiveCodeBench over Stage I, on tasks the recipe never trained on.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>InScribe trains coding agents with reinforcement learning in two stages. In Stage I, the policy rewrites its own harness before each task, and the harness is discarded after the rollout. In Stage II, tasks that every Stage-I rollout fails are paired with a teacher diagnosis shown only as context. Evaluation uses fixed harnesses with neither scaffold present. A 9B Qwen3.5 student reaches 31.09% on Terminal-Bench 2.0 and 60.67% on SWE-bench Verified, 10.12 and 11.00 points above its base model.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>3. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30014/">Alternating RL trains agent policy and harness editor together</a> <span class="rt">(27 minute read)</span></h3>
+    <p class="il">Agentic coding · Wenxin Xu et al. (Hong Kong Polytechnic University) · <em>DuetHarness: Bidirectional Policy-Harness Co-Optimization for LLM Agents</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30014/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.30014" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.30014" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/wxxv/DuetHarness" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/171" target="_blank" rel="noopener">GitHub Issue #171</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30014/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30014/fig-1.png" alt="Figure 1: Policy-only training, harness-only evolution and co-evolution with a frozen proposer are contrasted with DuetHarness, which trains both the policy and a harness editor." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Policy-only training, harness-only evolution and co-evolution with a frozen proposer are contrasted with DuetHarness, which trains both the policy and a harness editor.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Train the harness editor and the policy in alternation, because training either side alone, or the editor first, underperformed in ablations.</li><li>Keep updating the editor as the policy moves, since a frozen editor can leave the runtime worse than the starting harness.</li><li>Treat the results as preliminary: evaluation uses a single 9B backbone on three benchmarks.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Phase-E trains a harness editor with the policy frozen; Phase-P then trains the policy with the editor frozen.</li><li>Each editor patch is scored on the failures that motivated it and on a hidden, task-disjoint transfer batch.</li><li>The harness is a set of sandboxed hooks, edited by add, replace, delete and parameter-setting patches.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Harness-R1 trains a dedicated harness editor but keeps the target agent frozen; DuetHarness also trains the policy against the evolving harness.</li><li>Co-Harness, HarnessForge and HarnessX adapt both sides, but harness edits come from a fixed optimizer; here the editor learns too.</li><li>Meta-Harness and AutoHarness evolve harnesses with generally fixed proposers and no policy training; DuetHarness keeps training the policy in the loop.</li></ul><p class="cmp">Compared with: Harness-R1, Co-Harness, HarnessForge, HarnessX, Meta-Harness, AutoHarness</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>WebShop test success rises from 22.2% to 45.8% over ten rounds, while steps per episode fall from 7.8 to 4.4.</li><li>ALFWorld unseen/seen success is 94.8%/90.7%, above the strongest prior entry, Harness-R1, at 77.6%/70.7%.</li><li>WebShop ablations: policy-only reaches 38.6%, editor-only 27.4% and editor-then-policy 40.0%, against 45.8% for the full method.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>DuetHarness treats an LLM agent&#39;s policy and its runtime harness as two players in a common-payoff game. It alternates two reinforcement-learning phases: a learned editor patches the harness with the policy frozen, then the policy trains against the new and past harnesses. On WebShop, ALFWorld and DBBench with Qwen3.5-9B, it beats the vanilla agent and the learned-editor baseline Harness-R1. WebShop success rises from 22.2% to 45.8%, and ALFWorld unseen success reaches 94.8%. Ablations show that training one side alone, or editor-then-policy, falls short.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>4. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30799/">Agent state registers trained on executable goal, world, route interventions</a> <span class="rt">(25 minute read)</span></h3>
+    <p class="il">LLMs and multimodal LLMs · Haoyu Wang et al. (Nankai University) · <em>DynaCAST: Intervention-Grounded State for Long-Horizon Language Agents</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30799/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.30799" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.30799" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/whyyyyy123/DynaCAST" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/jjakimoto/research-issues/issues/172" target="_blank" rel="noopener">GitHub Issue #172</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30799/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30799/fig-1.png" alt="Figure 1: DynaCAST overview: executable goal, world and route controls make paired futures; a router updates G, W and P registers; one transport witness gives additive component targets. Deployment keeps only the recurrent state and policy." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>DynaCAST overview: executable goal, world and route controls make paired futures; a router updates G, W and P registers; one transport witness gives additive component targets. Deployment keeps only the recurrent state and policy.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Bellman bootstrapping adds 1.9 and 1.6 points over matched Monte Carlo metrics; executable controls add 1.8 over identity-only recursion.</li><li>Gains concentrate on long tasks: 14.4 points over ReBel in the longest quartile, while ReBel leads by 1.0 in the shortest.</li><li>Needs resettable simulators for training; with sparse intervention pairs (10–25% retention) the matched future predictor is the better choice.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>Persistent goal, world and plan registers are trained on controlled futures from executable goal, world and route interventions in resettable simulators.</li><li>Frozen canonical action classes and argument-binding distributions make open-ended language actions comparable across histories.</li><li>One shared transport coupling yields the global Bellman target and register targets that sum to it exactly; deployment needs no simulator.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>Structured memory such as RMT and MemGPT decides where information is stored; DynaCAST defines which history differences matter through executable futures.</li><li>Bisimulation and DBC assume a shared factual action space; DynaCAST adds intervention-indexed controls with frozen argument bindings.</li><li>One-shot causal interchange tests (Geiger et al.) swap internals once; DynaCAST recurs after environment transitions as a trainable metric.</li></ul><p class="cmp">Compared with: Recurrent Memory Transformer, MemGPT, DeepMDP, Bisimulation / DBC, Interchange intervention training</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>Against an equal-budget future predictor, Full gains 1.7 points on Qwen2.5 and 1.8, 1.8 and 2.6 on Llama, Gemma and Mistral.</li><li>Executable controls lift all-eight macro by 1.8 points over identity-only recursion; the shared OT witness adds 0.9 task points over product coupling.</li><li>Physical-do consistency is 89.1 against 83.1 for matched future prediction; three-step recovery is 84.1 against 74.6.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>DynaCAST trains compact goal, world and plan registers for language agents using controlled futures from executable goal, world and route interventions in resettable simulators. Frozen action classes and argument bindings make open-ended actions comparable, and one shared transport coupling splits the global Bellman target exactly across registers. On eight benchmarks and four backbones, Bellman bootstrapping beats matched Monte Carlo metrics by 1.9 and 1.6 points, and the full system beats an equal-budget future predictor by 1.7 points on Qwen2.5. Gains grow with task horizon, reaching 14.4 points over ReBel in the longest quartile. Training needs resettable simulators; deployment does not.</p></div>
+  </article>
+  <article class="item">
+    <div class="kline"><span class="kb paper">📄 Paper</span></div>
+    <h3>5. <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.29491/">Mining web records into long agent trajectories for mid-training</a> <span class="rt">(25 minute read)</span></h3>
+    <p class="il">LLMs and multimodal LLMs · Weize Liu et al. (Tencent Hy Team) · <em>Web2LongTraj: Scaling Long-Horizon Agent Trajectories from Natural Web Corpora for Mid-Training</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.29491/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.29491" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.29491" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/173" target="_blank" rel="noopener">GitHub Issue #173</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.29491/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/arxiv-2612.29491/fig-1.png" alt="Figure 1: Overview of Web2LongTraj: web records become audited short trajectories; AnchorStretch separates a premise from its dependent continuation, and ArtifactStitch composes related trajectories into multi-task sessions." loading="lazy"></a><figcaption><span class="figlab">Figure 1</span>Overview of Web2LongTraj: web records become audited short trajectories; AnchorStretch separates a premise from its dependent continuation, and ArtifactStitch composes related trajectories into multi-task sessions.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li>Audit observations before training: dropping trajectories with narrated, non-machine observations improved every benchmark over un-audited trajectories.</li><li>Mid-training on web-mined long trajectories lifted the eight-benchmark average by 4.7 points (Instruct) and 9.9 (Think) over Olmo 3 long data.</li><li>Long context alone is not enough: splitting at the real dependency raised LongMemEval by 9.8 (Instruct) and 8.1 (Think) points.</li></ul></div>
+    <div class="tlsec"><div class="lab">💡 Proposal</div><ul><li>A corpus-first pipeline reconstructs web records into source-grounded ReAct trajectories, yielding 1.15 million audited short trajectories from 317 million records.</li><li>AnchorStretch splits a trajectory at a real dependency, inserting similar episodes to stretch distance from about 1.6K to 52K, 109K or 227K.</li><li>ArtifactStitch walks a graph of shared artifacts to compose 13,164 multi-task sessions under one merged tool declaration.</li></ul></div>
+    <div class="tlsec"><div class="lab">🆕 Novelty</div><ul><li>TOUCAN and Open-SWE-Traces need engineered environments; this pipeline scores higher on nearly all benchmarks without MCP servers, Docker sandboxes or task environments.</li><li>MidTool and GEM also derive supervision from documents; this work reconstructs records already containing action-outcome evidence, then expands them to long horizons.</li><li>NExtLong inserts hard negatives between document spans; AnchorStretch separates a verified premise from its dependent step using complete agent episodes.</li></ul><p class="cmp">Compared with: TOUCAN, Open-SWE-Traces, MidTool, GEM, NExtLong, ACC</p></div>
+    <div class="tlsec"><div class="lab">📊 Results</div><ul><li>On Olmo-3-32B the full recipe improves all eight benchmarks, averaging +3.4 points (Instruct) and +5.8 (Think) over Olmo 3 long data.</li><li>General-capability five-benchmark mean rises +0.4 points under Instruct SFT and +3.3 under Think SFT versus Olmo 3 long data.</li><li>Under Think SFT, AnchorStretch&#39;s LongMemEval gain over controls widens from +2.4 points at 64K to +4.0 at 128K and +6.1 at 256K.</li></ul></div>
+    <div class="sum"><div class="lab">Summary</div><p>Web2LongTraj mines 317 million web records for real multi-step problem solving and rebuilds them as audited ReAct agent trajectories, keeping 1.15 million. Two operators lengthen them: AnchorStretch pushes a premise and its dependent step apart with similar trajectories, and ArtifactStitch chains related tasks through shared files. The result is 10.6B tokens of long-horizon data with no engineered environments. Mid-training Olmo-3-7B on it beats a matched long-data control on all eight agentic and coding benchmarks, by 4.7 points on average after Instruct SFT and 9.9 after Think SFT. Gains hold on Olmo-3-32B and general benchmarks do not regress.</p></div>
+  </article>
+  <h2>➕ Also in this newsletter</h2>
+  <ol class="also">
+    <li value="6"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30197/">Small supervisor model plus hard rules guards tool-using agents</a> <span class="muted">(57 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30197/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.30197" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.30197" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/174" target="_blank" rel="noopener">GitHub Issue #174</a></li>
+    <li value="7"><span class="kb paper">📄 Paper</span> <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30670/">Training agents to ignore poisoned memories, without filters</a> <span class="muted">(22 minute read)</span> · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30670/" target="_blank" rel="noopener">TLDR page</a> · <a class="paper" href="https://arxiv.org/abs/2612.30670" target="_blank" rel="noopener">arXiv</a> · <a href="https://arxiv.org/pdf/2612.30670" target="_blank" rel="noopener">PDF</a> · <a href="https://github.com/jjakimoto/research-issues/issues/175" target="_blank" rel="noopener">GitHub Issue #175</a></li>
+  </ol>
+  <h2>⚡ Quick Links</h2>
+  <p class="muted">The next items by rank below the newsletter's cut; one sentence each, written from the abstract only.</p>
+  <ol class="ql">
+    <li><strong><a href="https://arxiv.org/abs/2612.30095" target="_blank" rel="noopener">IMPRINT: Rethinking Retrieval for Long-Term Conversational Agent Memory</a></strong> <span class="muted">(from abstract)</span>: IMPRINT replaces dense embedding retrieval with rarity-weighted exact token matching for long-term conversational agent memory, beating the strongest prior memory system on LoCoMo and LongMemEval.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.30693" target="_blank" rel="noopener">Learning Dynamics for Feedback-Aware Recursive Self-Improvement</a></strong> <span class="muted">(from abstract)</span>: PRELUDE uses learning dynamics to pick which updates to keep in recursive self-improvement loops, improving cumulative accuracy gain over Iterative RFT and GRPO at matched compute.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.30583" target="_blank" rel="noopener">DeeperSWE: Same Repository, Deeper Tasks for Coding Agents</a></strong> <span class="muted">(from abstract)</span>: SWE-Carve deterministically expands existing coding tasks by removing supporting functions, producing DeeperSWE, a benchmark where all five frontier models drop sharply.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.30721" target="_blank" rel="noopener">Breaking the Dependency Wall: Scaling Agent Swarms via Speculative Execution</a></strong> <span class="muted">(from abstract)</span>: SpecLM lets agent swarm members speculatively execute on peers&#39; unfinished drafts, breaking the dependency wall and running faster than a single agent while matching baseline accuracy.</li>
+    <li><strong><a href="https://arxiv.org/abs/2612.30161" target="_blank" rel="noopener">GateTree: Gated Context Sharing for Adaptive Multi-Agent Collaboration</a></strong> <span class="muted">(from abstract)</span>: GateTree has a GateAgent select shared context for two concurrent branches, achieving the highest average Pass@2 while cutting cost versus the strongest baseline.</li>
+  </ol>
+  <h2>🎲 Explore pick</h2>
+  <p class="explore"><strong><a href="https://arxiv.org/abs/2612.30747" target="_blank" rel="noopener">BiasBreakers@CC-MMD 2026: Token-Level Graph Reasoning for Single-Culture Misogynous Meme Detection</a></strong> <span class="muted">(other · relevance 0.22/4 · from abstract)</span>: The increasing spread of harmful memes on social media has made automatic misogyny detection an important challenge due to implicit semantics, sarcasm, and visual-textual interactions.</p>
+  <p class="muted">Picked at random from below the cut, so your 👍/👎 also covers what the filter drops · <a href="https://github.com/jjakimoto/research-issues/issues/176" target="_blank" rel="noopener">GitHub Issue #176</a></p>
+</main>
+<footer class="narrow">
+  <p>👍/👎 or comment on the item Issues to tune future picks</p>
+</footer>
+</body>
+</html>
