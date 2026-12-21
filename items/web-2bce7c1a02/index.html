@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One LoRA adapter cuts agentic coding tokens at every effort · Article TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · article page · web-2bce7c1a02 · <a href="https://jjakimoto.github.io/research-issues/items/web-2bce7c1a02/">permalink</a></nav>
+  <div class="eyebrow">Article TLDR · 2026-12-21</div>
+  <h1>One LoRA adapter cuts agentic coding tokens at every effort</h1>
+  <p class="paper-title"><a class="art" href="https://huggingface.co/blog/qwen4-harness-adapters" target="_blank" rel="noopener">The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level</a></p>
+  <div class="meta"><span class="kb article">📰 Article</span><span>Hugging Face blog</span><span class="chip">Agentic coding</span><span class="chip t">article/analysis</span><span>2026-12-18</span><span>relevance 2.82/4</span><span>14-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="art primary" href="https://huggingface.co/blog/qwen4-harness-adapters" target="_blank" rel="noopener">Article</a><a href="https://github.com/jjakimoto/research-issues/issues/179" target="_blank" rel="noopener">GitHub Issue #179</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Train one adapter across low, high and xhigh by averaging per-effort GRPO losses; single-effort gains did not reliably transfer.</li><li>Judge checkpoints on end-to-end benchmarks at every reasoning level, because training curves alone cannot show whether tasks are still solved.</li><li>Keep the length penalty strong: filtering easy tasks, flooring the penalty and dropping normalization all weakened token savings.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💬 Argument</div><div class="sv"><ul><li>An adapter trained at one effort sees one version of the chat template&#39;s effort instruction, a possible reason gains do not transfer.</li><li>Standard GRPO normalization amplifies tiny efficiency differences in groups where every rollout passes, distorting the length signal.</li><li>The simplest recipe won: all tasks at all efforts, default normalization, and a length penalty applied from the first token.</li></ul></div></div>
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>In the baseline run, high and low outputs nearly converged by step 150, averaging 6.5k and 6.4k tokens.</li><li>The Dr. GRPO run barely shortened outputs: low moved only from 7.9k to 7.6k tokens.</li><li>The runs with the best accuracy saved the fewest tokens, cutting output tokens by only 5–7%.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Following DeepSeek-V4.1-Flash, MiniMax-M4 and Nibbling, it keeps a length penalty at every effort, reducing its weight as effort increases.</li><li>ERNIE and ORBIT omit the length penalty at the highest effort; this adapter&#39;s baseline keeps the penalty at xhigh too.</li><li>Baidu ERNIE&#39;s analysis motivated testing mean-centered advantages, but the released recipe kept default GRPO normalization.</li></ul><p class="cmp">Compared with: Nibbling, MiniMax-M4, Baidu ERNIE, DeepSeek-V4.1-Flash, ORBIT</p></div></div>
+    <div class="row"><div class="lab">⚠️ Caveats</div><div class="sv"><ul><li>Accuracy changes were statistically inconclusive: the 95% bootstrap interval included zero in all six comparisons.</li><li>Checkpoint choice is fragile: step 120 saved 28% of tokens but its average score fell by 12.8 points.</li><li>Both models looked up published solutions on a few Terminal-Bench tasks; the authors report removing them barely changed results.</li></ul></div></div>
+  </section>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Context</h3>
+    <p>Adapters trained with RL at a single reasoning level did not reliably carry their gains to other levels on Qwen4-35B-A3B. The team wanted one adapter that saves tokens and tool calls at low, high and xhigh without losing accuracy.</p>
+    <h3>Details</h3>
+    <ul><li>Duplicate each of the 447 hard UltraTerminal tasks across low, high and xhigh, with separate rollout groups per effort.</li><li>Average the three per-effort GRPO losses into one update using TRL&#39;s AsyncGRPOTrainer.</li><li>The length penalty grows linearly from the first token and caps at 8k, 16k and 32k tokens for low, high and xhigh.</li><li>Variants tested mean-centered advantages, median-based caps, penalty floors and filtering always-solved tasks.</li></ul>
+    <h3>Numbers</h3>
+    <ul><li>Baseline outputs fell from 8.9k to 6.7k tokens at low, 10.3k to 8.4k at high and 18.8k to 16.2k at xhigh.</li><li>Step 140 used 19% fewer output tokens per solved attempt than the base model with a mean avg@3 change of -0.4 points.</li><li>On tasks both solved, paired evaluation showed 9–11% fewer output tokens on Terminal-Bench 2.1 and 19–33% fewer on SWE-bench Pro.</li><li>The step 120 checkpoint saved 28% of tokens but its average score fell by 12.8 points.</li></ul>
+    <div class="tbl"><table><caption>Baseline checkpoints versus the base model</caption><thead><tr><th>Baseline checkpoint</th><th>Mean change in avg@3 (points)</th><th>Output tokens per solved attempt</th></tr></thead><tbody><tr><td>Step 100</td><td class="num">+0.7</td><td class="num">-12%</td></tr><tr><td>Step 120</td><td class="num">-12.8</td><td class="num">-28%</td></tr><tr><td>Step 140</td><td class="num">-0.4</td><td class="num">-19%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The benchmarks are small: 89 Terminal-Bench tasks and 51 SWE-bench Pro Hard tasks.</li><li>Conclusions hold for their task mix and roughly 150 optimization steps, and may not transfer elsewhere.</li></ul>
+    <h3>Try this</h3>
+    <p>Browse adapters with the harness-adapter tag on the Hub, or run the merged GGUF locally with llama.cpp, and compare it with the base model on your own tasks.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Hugging Face trained a single LoRA adapter for Qwen4-35B-A3B that works at low, high and xhigh reasoning in the Pi coding agent. It duplicates each task across the three efforts and averages the per-effort GRPO losses. On SWE-bench Pro Hard, the adapter at high uses 21% fewer output tokens per solved attempt than the base model at low; the adapter and base model both solve 69.3% at high, but the base model&#39;s low solve rate is not given. Variants that filtered tasks, floored the penalty or removed normalization gained accuracy but saved only 5–7% of output tokens. The chosen step-140 baseline cut tokens by 19%, with accuracy changes statistically indistinguishable from zero.</p>
+  <div class="abstract"><div class="ablab">Lede</div><p>Think like high, spend like low. On SWE-bench Pro Hard, our Qwen4-35B-A3B harness adapter at high reasoning effort uses 21% fewer output tokens per solved attempt than the base model at low. At high, both models achieve a solve rate of 69.3% (avg@3, the mean solve rate over three attempts per task).</p></div>
+</main>
+</body>
+</html>
