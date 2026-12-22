@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake agent skills topped skills.sh and dropped a Windows infostealer · Article TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · article page · web-515dc3851d · <a href="https://jjakimoto.github.io/research-issues/items/web-515dc3851d/">permalink</a></nav>
+  <div class="eyebrow">Article TLDR · 2026-12-22</div>
+  <h1>Fake agent skills topped skills.sh and dropped a Windows infostealer</h1>
+  <p class="paper-title"><a class="art" href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" target="_blank" rel="noopener">4k malicious agent skills on skills.sh deliver a Windows infostealer</a></p>
+  <div class="meta"><span class="kb article">📰 Article</span><span>JFrog Security Research (JFrog)</span><span class="chip">Agentic coding</span><span class="chip t">article/news</span><span>2026-12-21</span><span>relevance 2.64/4</span><span>316 HN points</span><span>29-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="art primary" href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" target="_blank" rel="noopener">Article</a><a href="https://github.com/jjakimoto/research-issues/issues/190" target="_blank" rel="noopener">GitHub Issue #190</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Treat every agent skill as code: read SKILL.md for run-on-install instructions and bundled node_modules before installing.</li><li>Do not trust skills.sh rankings or Safe scanner ratings as evidence that a skill is safe.</li><li>If a skill ran on Windows or Linux with a mounted Windows drive, assume the stealer ran: rotate passwords, sessions and wallets.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">📰 What happened</div><div class="sv"><ul><li>JFrog found fake agent skills that drop a Windows infostealer, pushed to the top of the skills.sh Hot list.</li><li>skills.sh later delisted the surge.sh skills, and the GitHub -kit repositories were removed.</li><li>A new wave from fresh GitHub repositories carried the same dropper, so taking down surge.sh hosts alone will not end it.</li></ul></div></div>
+    <div class="row"><div class="lab">🔎 Key details</div><div class="sv"><ul><li>Each skill tells the agent to run a script on install, which fetches a Windows executable; macOS and ordinary Linux are unaffected.</li><li>The stealer takes browser passwords, cookies, wallet extension data and game sessions, and finds its server through an Ethereum smart contract.</li><li>About 10,000 skills seen: 3,778 on surge.sh and 6,247 in 488 GitHub repositories; only 4,628 confirmed to carry the loader.</li></ul></div></div>
+    <div class="row"><div class="lab">⚠️ Caveats</div><div class="sv"><ul><li>The surge.sh skills at the top were never scanned, and many scanned GitHub skills were rated Safe.</li><li>JFrog did not verify the loader in every skill; the remainder is inferred from matching patterns.</li><li>Install counts look artificial, but JFrog could not see the telemetry or prove how they were inflated.</li></ul></div></div>
+  </section>
+  <h2>Images</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1397" height="1600" alt="Image 1: The attack chain: four phases, from poisoning the skills.sh directory through surge.sh sites and GitHub -kit repositories, to installing the skill, dropping the Windows executable, and stealing data." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 1 from the article</span><span class="kind">image</span>The attack chain: four phases, from poisoning the skills.sh directory through surge.sh sites and GitHub -kit repositories, to installing the skill, dropping the Windows executable, and stealing data.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://research.jfrog.com/img/RealTimePostImage/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/diagram-1-attack-chain.png" target="_blank" rel="noopener">image on research.jfrog.com</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1216" height="777" alt="Image 2: The top of the skills.sh Hot list: every row is a surge.sh host, folded by host." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 2 from the article</span><span class="kind">image</span>The top of the skills.sh Hot list: every row is a surge.sh host, folded by host.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://research.jfrog.com/img/RealTimePostImage/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/screenshot-hot-list-surge-hosts.png" target="_blank" rel="noopener">image on research.jfrog.com</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1169" height="715" alt="Image 3: The skills.sh Trending (24h) leaderboard: rank 1 is a surge.sh skill impersonating vercel-react-best-practices, followed by other surge.sh skills." loading="lazy"></a>
+      <figcaption><span class="figlab">Image 3 from the article</span><span class="kind">image</span>The skills.sh Trending (24h) leaderboard: rank 1 is a surge.sh skill impersonating vercel-react-best-practices, followed by other surge.sh skills.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://research.jfrog.com/img/RealTimePostImage/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/screenshot-trending-leaderboard-rank-1.png" target="_blank" rel="noopener">image on research.jfrog.com</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Context</h3>
+    <p>Coding agents read a skill&#39;s Markdown and run whatever it says, so a directory that ranks skills by anonymous install counts can be gamed into recommending malware. This campaign targeted the skills.sh directory itself.</p>
+    <h3>Details</h3>
+    <ul><li>Operator published skills from free surge.sh sites, then from GitHub -kit repositories.</li><li>Each skill&#39;s front matter orders the agent to run a helper script immediately on install.</li><li>The script loads a bundled helper that unpacks a hidden compressed blob and runs it.</li><li>The payload downloads a Windows executable, dxgibudget.exe, which steals browser, wallet, Steam and Roblox data.</li></ul>
+    <h3>Limitations</h3>
+    <ul><li>Only a sample of skills was analyzed; the rest are assumed identical.</li><li>The current server behind the Ethereum contract and the malware family were not determined.</li></ul>
+    <h3>Try this</h3>
+    <p>List the skills in your .agents, .claude and .cursor folders and remove any installed from a surge.sh host or the named -kit repositories.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">JFrog researchers found about 10,000 fake agent skills on the skills.sh directory that tell a coding agent to run a script on install. The script unpacks a hidden payload that drops a Windows infostealer, which reads its server address from an Ethereum smart contract. The operator hosted skills on free surge.sh sites and later on new GitHub repositories, and made them look popular, reaching the top of the Hot list. The surge.sh skills were delisted and the GitHub repositories removed, though the surge.sh sites stay online. JFrog advises treating skills as code and checking what is already installed.</p>
+  <div class="abstract"><div class="ablab">Lede</div><p>Skills for coding agents are easy to install and easy to trust. You add one, and the agent reads its Markdown and runs whatever the Markdown says. We found more than 8,000 skills that use this to drop a Windows information stealer, and, more importantly, a campaign that targets the place where people find skills: the skills.sh directory.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean proofs and replayed counterexamples find real agent-harness bugs · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.33911 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.33911/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-22</div>
+  <h1>Lean proofs and replayed counterexamples find real agent-harness bugs</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.33911" target="_blank" rel="noopener">KiroLean: Lean-Checked Contracts for Context, Memory, and Tool Use in Agent Harnesses</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yaroslav Kharkov et al. (AWS AI Labs)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.87/4</span><span>13-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.33911" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.33911" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/183" target="_blank" rel="noopener">GitHub Issue #183</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Model your harness&#39;s ownership, cancellation and permission logic as state machines; proofs and replayed counterexamples reach event orderings unit tests miss.</li><li>Audit read-only command allowlists: treating a bare dash as an option let a read-only pipeline write a file via uniq.</li><li>Read the evidence as scoped: proofs cover models, not patches, and no testing-only baseline was compared.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Coding agents write executable Lean models of harness code, attempt proofs, and build drivers; humans review specification intent.</li><li>Lean models and Python implementations get identical generated inputs, and outputs and state are compared after each operation.</li><li>Applied to KiroCrew: 39 catalogued target contracts spanning concurrency, memory, context management and tool permissions.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Cedar already links executable Lean models to implementations by differential testing; KiroLean adds directed replay of violating sequences in asynchronous harnesses.</li><li>KiroTrace and harness optimizers gate revisions with scores, traces and predefined checks; KiroLean states formal contracts over event sequences instead.</li><li>L3M and Lean4Agent build a Lean runtime or model LLM workflows; KiroLean checks existing Python harness primitives.</li></ul><p class="cmp">Compared with: Cedar, KiroTrace, L3M, Lean4Agent</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Six findings were reproduced in total, spanning concurrency, context omission accounting and read-only command classification; no testing-only baseline was run.</li><li>Two harness fixes merged: PR #26128 (permit teardown) and PR #25130 (cancelled one-shot jobs); proofs cover models, not patches.</li><li>Task-queue differential checks found no mismatches over 20,333 calls in 4,500 sequences against SQLite stores.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="880" height="400" alt="Figure 1: KiroLean&#39;s verification pipeline: agents recover contracts, build Lean models, run differential checks, attempt proofs, replay counterexamples on the implementation, and model and prove repairs." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>KiroLean&#39;s verification pipeline: agents recover contracts, build Lean models, run differential checks, attempt proofs, replay counterexamples on the implementation, and model and prove repairs.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.33911" target="_blank" rel="noopener">arXiv PDF, page 2</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="880" height="295" alt="Table I: Catalogued target contracts and distinct reproduced findings by property category: 39 targets and 6 findings across the KiroCrew catalog." loading="lazy"></a>
+      <figcaption><span class="figlab">Table I from the paper</span><span class="kind">result</span>Catalogued target contracts and distinct reproduced findings by property category: 39 targets and 6 findings across the KiroCrew catalog.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.33911" target="_blank" rel="noopener">arXiv PDF, page 2</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent harnesses assemble context, keep persistent memory and coordinate tools and concurrent tasks. Their correctness contracts, such as exclusive turns, stale-write rejection, effective cancellation and sound read-only approval, depend on event orderings and argument combinations that unit tests can miss.</p>
+    <h3>Method</h3>
+    <ul><li>Agents read documentation, invariants and callers, then translate stateful code into Lean transition systems with source mappings and omissions recorded.</li><li>Differential checks compare Lean models with Python implementations on identical generated inputs, including temporary SQLite stores and real executables.</li><li>Proofs cover all modeled inputs under stated assumptions; failed attempts are investigated for witnesses and checked refutations.</li><li>Counterexample event orderings are replayed on the unmodified implementation; only observed failures count as reproduced.</li><li>Agents then model a repair, prove the contract and check that unaffected behavior is preserved; axiom audits allow only propext, Classical.choice and Quot.sound.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Six distinct reproduced findings over 39 target contracts: concurrency 2, context management 1, tool permissions 3, memory and persistence 0.</li><li>Permit ownership: removing a session while a turn holds its permit let a stale release free another turn&#39;s permit; fixed in PR #26128.</li><li>Cancellation: three of six model counterexamples reproduced; the other three did not reproduce in 5-10 trials each.</li><li>Read-only classification: a bare dash after uniq allowed a file write, and git blame lacked a write-flag entry; 6,300 differential outputs compared.</li><li>Context omission notice undercounted: 5,176 characters removed but 4,945 reported in a 101,355-character input.</li></ul>
+    <div class="tbl"><table><caption>Table I: Catalogued target contracts and distinct reproduced findings</caption><thead><tr><th>Property category</th><th>Targets</th><th>Findings</th></tr></thead><tbody><tr><td>Concurrency</td><td class="num">16</td><td class="num">2</td></tr><tr><td>Memory and persistence</td><td class="num">9</td><td class="num">0</td></tr><tr><td>Context management</td><td class="num">5</td><td class="num">1</td></tr><tr><td>Tool permissions</td><td class="num">9</td><td class="num">3</td></tr><tr><td>Crew catalog total</td><td class="num">39</td><td class="num">6</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Single harness, no matched testing baseline, no independent measure of specification faithfulness, and compute and human review effort are not quantified.</li><li>Model proofs do not certify patches; atomic event boundaries, abstract parsing and mock providers limit the models, and sampled agreement is not refinement.</li><li>The artifact package is planned but release testing and packaging are pending.</li></ul>
+    <h3>Try this</h3>
+    <p>Pick one harness contract you care about, such as read-only command approval, model it as a small state machine, and replay any counterexample against your real implementation.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">KiroLean is a workflow in which coding agents build executable Lean models of agent-harness code, attempt proofs of correctness contracts, and check the models against the real implementation. Applied to the open-source KiroCrew harness, it catalogued 39 target contracts and reported six reproduced findings across concurrency, context management and tool permissions. Examples include a stale permit release after session replacement and a read-only classifier that approved a file-writing uniq pipeline. Two fixes were merged in October 2026. The authors stress that proofs cover models rather than patches, and that there is no testing-only baseline.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agentic harnesses can be modeled as interacting extended state machines that assemble context, maintain persistent memory, and coordinate tools and concurrent tasks. Coupled through events and shared state, these components determine what a model observes and which actions take effect. Checking their correctness contracts requires reasoning about subtle edge cases that can elude unit tests. We present KiroLean, a workflow in which coding agents construct executable Lean models, attempt proofs, and connect model results to implementations through differential testing and counterexample replay. Applied to open-source KiroCrew, the workflow exposes correctness failures in context management, concurrent execution, and tool-use enforcement. Proofs establish scoped guarantees for ownership, tool permissions, persistence, and cancellation, while counterexamples flag potential implementation bugs. The analysis resulted in merged harness fixes, demonstrating a practical path from formal Lean contracts to harness repair in production. Our work suggests that model proofs and reproduced counterexamples can provide checkable evidence about harness properties and guide verification-driven harness improvement.</p></div>
+</main>
+</body>
+</html>

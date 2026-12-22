@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verified microkernel makes agent harnesses async-safe · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.20556 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.20556/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-22</div>
+  <h1>Verified microkernel makes agent harnesses async-safe</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.20556" target="_blank" rel="noopener">vHarness: Formally Verifying AI Agent Harnesses via a Microkernel Architecture</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Hengbin Zhang et al. (Shanghai Jiao Tong University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-13</span><span>relevance 3.46/4</span><span>36-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.20556" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.20556" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/182" target="_blank" rel="noopener">GitHub Issue #182</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Expect async races to dominate harness bugs: 88.8% of 1,093 core fixes in Pi and DSH fell into three async-safety classes.</li><li>Revoke authority with per-task epoch counters and single-use capabilities, so late callbacks after Ctrl-C are dropped without waiting on subprocesses.</li><li>Verified kernels are retrofittable: veriPi and veriDSH pass all 17,719 upstream tests and block all 63 failure scenarios.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Split the harness: UIs, LLM clients, plugins and subprocess runners stay unverified, while all safety-critical control state moves into a kernel.</li><li>The kernel exposes four abstractions: AgentTask, ContextSpace, ActionCap and ExtensionDomain, reached only through generation-checked descriptors.</li><li>Verus proofs of async safety cover the kernel, which is 14,320 verified Rust lines compiled to in-process WebAssembly.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Cordis&#39;s pen-and-paper plugin calculus assumes acyclic plugin graphs; vHarness verifies the kernel and dynamically rejects plugin cycles.</li><li>Verified file systems like FSCQ check one-step syscalls; vHarness refines multi-call turns that can neither roll back nor wait.</li><li>Process sandboxes confine OS effects only; vHarness verifies the harness control logic itself and complements them.</li></ul><p class="cmp">Compared with: Cordis, FSCQ, process sandboxes</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Both verified harnesses pass 17,719 unmodified upstream tests, matching the original Pi and DSH suites at 100%.</li><li>Against 846 historical stateful bug fixes, the kernel structurally prevents 52.0% of them.</li><li>Session-pinned Wasm reuse speeds warm turns 7.7×–23.6× on Bun versus per-turn instantiation.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="766" alt="Figure 4: Architecture of vHarness: unverified harness services interact with the verified harness kernel across a narrow interface." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">method</span>Architecture of vHarness: unverified harness services interact with the verified harness kernel across a narrow interface.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.20556" target="_blank" rel="noopener">arXiv 2612.20556, HTML figure overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="508" alt="Figure 6: Interrupt handling under Ctrl-C: the task epoch advances, the open call is paired with a cancellation tombstone, and the late subprocess callback is dropped." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">method</span>Interrupt handling under Ctrl-C: the task epoch advances, the open call is paired with a cancellation tombstone, and the late subprocess callback is dropped.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.20556" target="_blank" rel="noopener">arXiv 2612.20556, HTML figure interrupt-fencing.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="881" alt="Figure 1: Characterization of Pi and DSH: time spent at await points, core fixes by class, and SLOC and changes across 22,346 commits." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Characterization of Pi and DSH: time spent at await points, core fixes by class, and SLOC and changes across 22,346 commits.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.20556" target="_blank" rel="noopener">arXiv 2612.20556, HTML figure motiv-study.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent turns spend 88.7%-98.8% of their time suspended at await points even with zero LLM latency, leaving shared control state exposed to Ctrl-C, steering, hot-reloads and late tool callbacks. In Pi and DSH this produced corrupted prompt pairing, unauthorized tool execution and plugin teardown races, and ad-hoc patches kept recurring in the same files.</p>
+    <h3>Method</h3>
+    <ul><li>Host services do I/O asynchronously and call the kernel, which runs each call atomically and returns the next action.</li><li>Tool calls step through private hook-continuation slots before a single-use ActionCap bound to the approved argument bytes is issued.</li><li>Cancellation increments the task epoch in O(1), pairs open calls with cancellation markers and drops stale callbacks.</li><li>Three proof layers: per-call causal refinement, trace induction across call sequences, and composition with a host-shim and OS model.</li></ul>
+    <h3>Results</h3>
+    <ul><li>veriPi and veriDSH pass all 17,719 upstream tests and block all 63 executable failure scenarios.</li><li>The kernel structurally prevents 52.0% of 846 historical stateful bugs; the remainder involve log-format migrations and OS subprocess quirks.</li><li>Warm-turn median control latency rises by about 1 ms on Node.js over 1,960 turns.</li><li>Wall time over a 10-turn workflow rises 0.64%-0.84% at 0.5 s per LLM request and 0.23%-0.30% at 1.5 s on Node.js.</li><li>Verifying 14,320 executable lines took 21,875 lines of specs and proofs, discharged in 348.6 s.</li></ul>
+    <h3>Limitations</h3>
+    <ul><li>Malicious plugins or subprocesses issuing direct syscalls are out of scope and left to OS sandboxes.</li><li>Closed-source harnesses such as Codex and Claude Code are not covered; the paper only argues the invariants apply.</li><li>The proofs assume a single event-loop thread per session, and the source code is not yet released.</li></ul>
+    <h3>Try this</h3>
+    <p>Audit your own harness for await points between a tool call&#39;s approval and its launch, and add a per-task epoch check right before dispatch.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Agent harnesses such as Pi and DeepSeek Harness spend nearly all of each turn suspended at await points, so cancellations and callbacks keep corrupting prompt history, tool authority and plugin lifecycles. vHarness moves that safety-critical state into a small Verus-verified per-session kernel and leaves UIs, plugins and I/O as unverified services. Epoch counters and single-use capabilities revoke work logically without waiting on subprocesses. Wired into Pi and DSH, the result passes all 17,719 upstream tests and blocks all 63 failure scenarios. It would structurally prevent 52.0% of 846 historical stateful bugs.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Agent harnesses control what large language models (LLMs) see and what they can do on a user&#39;s machine. Bugs in a harness can silently corrupt agent reasoning and local execution. E.g., mis-paired tool results can cause repeated work that burns tokens without progress, while unrevoked tool calls can modify files after user cancellation. Preventing these failures requires async safety, a new correctness property we define for agent harnesses. However, achieving async safety is as error-prone as concurrent programming: events can mutate shared control state while a handler waits on I/O. Existing harnesses such as Pi and DeepSeek Harness have repeatedly fixed bugs that violate async safety. We observe that while harness ecosystems (e.g., UIs and plugins) are massive and evolve rapidly, the stateful core governing async safety is compact and stable, motivating a microkernel-like split between unverified harness services and a formally verified harness kernel. We present vHarness, which isolates the control logic governing async safety in a small, verified per-session kernel while host services perform I/O asynchronously. To prove async safety in Verus, we use a three-layer verification architecture that establishes interrupt-safe causal refinement for each run-to-completion kernel call, uses induction over call sequences to prove safety across asynchronous interruptions, and composes the kernel with a model of the asynchronous host. Under these rules, the composition proof extends kernel guarantees to external effects such as tool launches. We apply vHarness to Pi and DeepSeek Harness to build veriPi and veriDSH. Across both integrations, all 17,719 upstream tests pass and all 63 evaluated failure scenarios are blocked. vHarness prevents 440 of 846 (52.0%) historical bugs in Pi and DSH, and adds only ∼1​ ms of turn latency (&lt;0.5% end-to-end overhead).</p></div>
+</main>
+</body>
+</html>
