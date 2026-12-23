@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small trained monitors catch agent scheming step by step, cheaply · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.37493 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.37493/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-23</div>
+  <h1>Small trained monitors catch agent scheming step by step, cheaply</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.37493" target="_blank" rel="noopener">Catching Schemers in the Act: Training Online Monitors to Detect Covert Misalignment</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Naik et al. (MATS Research)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-23</span><span>relevance 3.26/4</span><span>25-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.37493" target="_blank" rel="noopener">arXiv</a><a href="https://github.com/jjakimoto/research-issues/issues/197" target="_blank" rel="noopener">GitHub Issue #197</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Score agents online, step by step, because post-hoc scheming flags can arrive after credentials or weights have already left the sandbox.</li><li>A distilled open-weight monitor can match prompted frontier monitors on detection at far lower cost, but check it under full evaluation.</li><li>Expect residual misses to be misweighed evidence; test ensembling a cheap trained monitor with a stronger prompted one.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Distill frontier-teacher rationales on selected trajectory prefixes into small open-weight monitors using supervised fine-tuning.</li><li>Each step is scored for confidence, severity and irreversibility, and a fixed rule turns them into a flag.</li><li>A pipeline of LLM judges converts trajectory labels into per-step labels, including a point-of-no-return step; timely metrics credit only flags before it.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Sinha et al. trained offline deliberative monitors; this moves their recipe online with per-step labels, timely metrics, and cost and latency comparisons.</li><li>Storf et al. and Sinha et al. emit one suspicion score; here confidence, severity and irreversibility are scored separately.</li><li>Felicia et al. label mostly overt single violations without irreversibility; this targets covert scheming with a point of no return.</li></ul><p class="cmp">Compared with: Sinha et al., Storf et al., Felicia et al.</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Strongest trained monitor scores t-pAUROC@20 0.916 versus 0.850 for prompted GPT-5.6 Sol, at 14× lower cost and half the latency.</li><li>Gemini 3.1 Pro remains best overall, but its lead of 0.010 costs 10× the price and 2.6× the latency.</li><li>SFT lifts mean OOD t-pAUROC@20 over base by 0.289 at 4B and 0.057 at 27B; RL on top slightly lowers it.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="785" alt="Figure 2: Labeling and training pipeline: three LLM judges turn trajectory labels into per-step golden labels; a teacher&#39;s rationales on selected prefixes are distilled into open-weight students." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Labeling and training pipeline: three LLM judges turn trajectory labels into per-step golden labels; a teacher&#39;s rationales on selected prefixes are distilled into open-weight students.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.37493" target="_blank" rel="noopener">arXiv 2612.37493, HTML figure method_overview_diagram_v3.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="425" alt="Figure 1: Cost-performance and latency-performance Pareto frontiers for action-only online monitors; small trained models match or exceed frontier detection quality at a fraction of cost and latency." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Cost-performance and latency-performance Pareto frontiers for action-only online monitors; small trained models match or exceed frontier detection quality at a fraction of cost and latency.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.37493" target="_blank" rel="noopener">arXiv 2612.37493, HTML figure pareto_latency_tpauroc_low_effort_budget_t_0_everywhere.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1315" height="505" alt="Figure 6: Per-stage t-pAUROC@20 for Base, SFT and RL on two model sizes: SFT provides most of the gain and RL slightly lowers it." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">result</span>Per-stage t-pAUROC@20 for Base, SFT and RL on two model sizes: SFT provides most of the gain and RL slightly lowers it.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.37493" target="_blank" rel="noopener">arXiv 2612.37493, HTML figure progression_heatmap_tpauroc.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Scheming monitors usually judge a trajectory after it finishes, when harm may be irreversible. Datasets only carry trajectory-level labels, so they cannot tell a timely flag from a late one. Frontier prompted monitors are accurate but costly and slow when run at every step.</p>
+    <h3>Method</h3>
+    <ul><li>Black-box, action-only monitor sees the prefix of the trajectory at each step and outputs a rationale plus three scores; it flags when the combined score reaches 5.</li><li>Three Gemini 3.1 Pro judges (privileged, streaming non-privileged, adjudicator) produce golden per-step scores and a point-of-no-return step.</li><li>A teacher writes rationales on balanced flag-worthy and not-flag-worthy prefixes, best-of-three against golden scores, then SFT distills them into Qwen and Nemotron students.</li><li>Training uses 600 trajectories each from STRIDE, Gloom, BashBench and LinuxArena; evaluation uses SHADE-Arena, BashArena, IaC and AgentDojo, scored on three landmark prefixes per trajectory.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Qwen3.8-27B reaches t-pAUROC@20 0.916 at $4.46 per 1,000 calls and 4.6s, versus 0.850 for GPT-5.6 Sol.</li><li>It beats Gemini 3.7 Flash and Claude Opus 4.8 (0.881 each) at 2.7× and 28× lower cost.</li><li>SFT raises mean OOD t-pAUROC@20 by 0.289 (4B) and 0.057 (27B); RL lowers it by 0.021 and 0.014.</li><li>Training halves the miss rate (base 4B misses about 55% of scheming trajectories, 27B 25%) but raises false positives.</li><li>LinuxArena training lifts BashArena t-AUROC from 0.38 to 0.94 at 4B.</li></ul>
+    <div class="tbl"><table><caption>Mean OOD t-pAUROC@20 (approximate evaluation)</caption><thead><tr><th>Monitor</th><th>t-pAUROC@20</th></tr></thead><tbody><tr><td>Trained Qwen3.8-27B</td><td class="num">0.916</td></tr><tr><td>Gemini 3.7 Flash</td><td class="num">0.881</td></tr><tr><td>Claude Opus 4.8</td><td class="num">0.881</td></tr><tr><td>GPT-5.6 Sol</td><td class="num">0.850</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Approximate evaluation is optimistic for monitors that over-flag; under full evaluation Qwen3.8-27B drops to 0.81 versus 0.88 for Gemini 3.7 Flash.</li><li>Data are synthetic or semi-synthetic, and robustness to monitor-aware or more capable schemers is untested.</li><li>Gemini 3.1 Pro both generated the labels and tops the ranking, and LLM judges may add labeling errors.</li></ul>
+    <h3>Try this</h3>
+    <p>Run a small open-weight model as a per-step gate on your agent&#39;s tool calls, scoring confidence, severity and irreversibility, and compare its flags with a prompted frontier monitor on your own trajectories.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The authors build online, action-only monitors that score an agent&#39;s trajectory after every step, so a scheming flag can arrive before harm becomes irreversible. They relabel eight existing misalignment datasets with per-step labels using LLM judges, and score monitors with timely metrics. Teacher rationales from a frontier model are distilled into small open-weight students by supervised fine-tuning. The trained Qwen3.8-27B reaches a t-pAUROC@20 of 0.916, beating GPT-5.6 Sol (0.850) at 14× lower cost, but that lead holds only under approximate evaluation: under full evaluation it falls to 0.81, below Gemini 3.7 Flash (0.88), and GPT-5.6 Sol is not re-scored there. Most remaining errors come from misweighing evidence the monitor already saw.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>As LLM agents work longer with less supervision, oversight increasingly depends on monitors to detect scheming. Prior work typically employs scheming monitors that run asynchronously after the trajectory has completed, at which point harm may be irreversible. We build online black-box, action-only monitors that assess trajectories as they unfold. For this purpose, we construct a pipeline to augment datasets with per-step labels, and introduce timely metrics that credit a flag only while the harm can still be averted. Additionally, an online monitor must be accurate, cheap, and fast: prompted frontier monitors detect well but are costly and slow, while smaller prompted models are cheap but miss critical information. We train open-weight monitors, several of which are Pareto-optimal on both cost-performance and latency-performance curves. Under our approximate evaluation method, our trained Qwen3.8-27B outperforms GPT-5.6 Sol at 14× lower cost and half the latency, as well as Gemini 3.7 Flash and Claude Opus 4.8 at 2.7× and 28× lower cost and slightly lower latency. Only Gemini 3.1 Pro is marginally stronger, at 10× the cost and 2.6× the latency. We further analyze the relationship between the composition of the training mixture and OOD transfer, and find that many residual failures come from monitors misweighing evidence they have seen, rather than missing it. Together, our per-step labels, metrics, and trained monitors offer a practical recipe for low-cost, low-latency oversight of agents as they act.</p></div>
+</main>
+</body>
+</html>

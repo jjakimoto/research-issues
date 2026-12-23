@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents learn to revise their own harness while acting · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.36154 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.36154/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-23</div>
+  <h1>Agents learn to revise their own harness while acting</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.36154" target="_blank" rel="noopener">LEAH: Jointly Training LLM Agents to Act and Revise Their Harness</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jiangweizhi Peng et al. (University of Minnesota)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-23</span><span>relevance 3.50/4</span><span>27-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.36154" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.36154" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/194" target="_blank" rel="noopener">GitHub Issue #194</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Frozen-weight on-demand harness revision beats plain ReAct by 3.6 pp on ALFWorld and 9.5 pp on AppWorld Test-N.</li><li>Training only execution under frozen revisions scored 83.57% on ALFWorld, below ReAct&#39;s 88.57%, so train revision and execution together.</li><li>Flat PPO gains little from revision (within 1.2 points of ReAct + PPO); hierarchical credit adds 5.7 points on ALFWorld.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>At each step the agent either acts or decides to revise an episode-local harness, then acts under the revised version.</li><li>Revisions persist within an episode and reset between episodes; what transfers is the learned revision behavior.</li><li>One shared LLM plays both roles, and LEAH averages only 1.07 generations per environment step.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>ACE and Meta-Harness tune the harness around a fixed model, and agent RL fixes the harness; LEAH trains both jointly.</li><li>Continual Harness and EvoHarness-RL adapt the harness from online experience; LEAH instead trains revision as a policy decision credited through downstream execution.</li><li>ArCHer applies hierarchical RL to multi-turn agents; LEAH&#39;s hierarchy comes from persistent revisions that earn no reward of their own.</li></ul><p class="cmp">Compared with: Agentic Context Engineering (ACE), Meta-Harness, Continual Harness, EvoHarness-RL, ArCHer</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On ALFWorld LEAH reaches 96.43% versus 90.0% for flat joint GRPO.</li><li>Versus the strongest RL baseline, LEAH gains 6.43 points on ALFWorld, 3.58 on AppWorld Test-Normal and 4.16 on MedAgentGym.</li><li>With Deep Agents on ALFWorld, on-demand revision lifts frozen Qwen3.5-9B from 67.14% to 76.43%, and LEAH training reaches 98.57%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="1007" alt="Figure 1: In an AppWorld episode, swapping the harness and execution from before and after training shows only the improved harness paired with improved execution fixes the error." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>In an AppWorld episode, swapping the harness and execution from before and after training shows only the improved harness paired with improved execution fixes the error.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.36154" target="_blank" rel="noopener">arXiv 2612.36154, HTML figure meetingfile.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="1001" alt="Figure 2: LEAH overview: the agent acts or revises its episode-local harness, and hierarchical credit assignment credits revisions through downstream behavior and actions relative to their harness." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>LEAH overview: the agent acts or revises its episode-local harness, and hierarchical credit assignment credits revisions through downstream behavior and actions relative to their harness.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.36154" target="_blank" rel="noopener">arXiv 2612.36154, HTML figure LEAH.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="952" alt="Figure 3: Learning curves on ALFWorld, AppWorld and MedAgentGym comparing ReAct + GRPO, On-Demand Revision + GRPO and LEAH with hierarchical credit assignment." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Learning curves on ALFWorld, AppWorld and MedAgentGym comparing ReAct + GRPO, On-Demand Revision + GRPO and LEAH with hierarchical credit assignment.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.36154" target="_blank" rel="noopener">arXiv 2612.36154, HTML figure ALFWorld.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>LLM agents depend on a harness (prompts, memory, skills, tools) that is usually fixed in advance, while the model is trained or the harness is tuned, but not both. A fixed harness cannot react to surprises during a run, and a better harness does not help if the model cannot use it.</p>
+    <h3>Method</h3>
+    <ul><li>The base harness is fixed; editable content (memory, skills, instructions) starts empty each episode and changes through Add, Edit or Delete revisions.</li><li>The first output at each step is an environment action or a decision to revise; a revision step takes three generations.</li><li>Revision advantage is the value after revision minus the value before; execution advantage is reward plus the next pre-revision value minus the post-revision value.</li><li>One critic with two value heads, coupled GAE and a clipped PPO objective train a single shared LLM (Qwen3.5-9B or Qwen2.5-7B-Instruct).</li></ul>
+    <h3>Results</h3>
+    <ul><li>ALFWorld success: LEAH 96.43% versus 90.00% for On-Demand Revision + GRPO and 88.57% for ReAct + GRPO.</li><li>AppWorld Test-Normal: LEAH 65.48 versus 61.90 (On-Demand + GRPO) and 58.33 (ReAct + GRPO); Test-Challenge 35.97 versus 33.09.</li><li>MedAgentGym average: LEAH 76.04% versus 69.79% (On-Demand + GRPO) and 71.88% (ReAct + GRPO).</li><li>Over three seeds on ALFWorld, LEAH scores 95.95±2.36 versus 90.48±1.87 for On-Demand + GRPO.</li><li>After training, LEAH revises on 54 of 1,632 ALFWorld steps (3.3%), in 44 of 140 episodes.</li></ul>
+    <div class="tbl"><table><caption>Table 1 (excerpt): success rate / task goal completion (%)</caption><thead><tr><th>Method</th><th>ALFWorld</th><th>AppWorld Test-N</th><th>AppWorld Test-C</th><th>MedAgentGym Avg</th></tr></thead><tbody><tr><td>ReAct (frozen)</td><td class="num">41.42</td><td class="num">22.02</td><td class="num">11.75</td><td class="num">26.04</td></tr><tr><td>On-Demand Revision (frozen)</td><td class="num">45.00</td><td class="num">31.55</td><td class="num">17.75</td><td class="num">32.29</td></tr><tr><td>ReAct + GRPO</td><td class="num">88.57</td><td class="num">58.33</td><td class="num">30.22</td><td class="num">71.88</td></tr><tr><td>On-Demand Revision + GRPO</td><td class="num">90.00</td><td class="num">61.90</td><td class="num">33.09</td><td class="num">69.79</td></tr><tr><td>LEAH</td><td class="num">96.43</td><td class="num">65.48</td><td class="num">35.97</td><td class="num">76.04</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Only episode-local content is revised and it resets each episode, so cross-task transfer of useful revisions is not studied.</li><li>Few model scales and domains are tested, and MedAgentGym uses three selected task categories rather than the full benchmark.</li><li>Code is not yet released; the authors only plan to release it in the near future.</li></ul>
+    <h3>Try this</h3>
+    <p>Give an existing ReAct agent an on-demand &#39;revise memory/skills/instructions&#39; action and compare it with plain ReAct on a few tasks before considering any RL training.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">LEAH trains one LLM both to act in an environment and to revise its own episode-local harness (memory, skills, instructions) mid-episode. Because a revision earns no reward itself, LEAH uses hierarchical credit assignment with two coupled advantages: revisions are credited for the execution they enable, and actions are judged relative to their harness. On ALFWorld it reaches 96.43% success versus 90.0% for flat joint GRPO, and it also beats the strongest RL baseline on AppWorld and MedAgentGym. Flat PPO with revision barely improves on ReAct, and training only execution under frozen revisions hurts. The agents are small (Qwen3.5-9B, Qwen2.5-7B-Instruct), and revisions reset every episode.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Large language model (LLM) agents rely on a harness that structures their context and mediates their interactions with tools and the environment. A useful harness must fit what the model can already do and adapt to what the task requires at each step. Most existing approaches fall short on both counts: they optimize either the model or the harness while holding the other fixed, and the resulting harness applies the same guidance throughout a task. We propose LEAH, which jointly trains an agent to decide when and how to revise its harness during execution and to take environment actions under the resulting harness. A harness revision can shape multiple subsequent actions, making its value depend on the execution behavior it induces. To account for this dependence, LEAH uses hierarchical reinforcement learning with separate advantage estimates that credit revisions for downstream execution and evaluate environment actions relative to their harness context. Across three agent benchmarks, LEAH outperforms both training under a fixed harness and joint training without hierarchical credit assignment. It achieves a 96.43% success rate on ALFWorld, a task goal completion score of 65.48 on AppWorld Test-Normal, and a 76.04% success rate on MedAgentGym. Our analysis further shows that joint hierarchical training leads the model and its harness to co-adapt: harness revisions become more relevant and actionable, and the model becomes better at leveraging them during execution.</p></div>
+</main>
+</body>
+</html>

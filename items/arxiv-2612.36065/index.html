@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learned L2 queue-position tracker more than halves error · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.36065 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.36065/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-23</div>
+  <h1>Learned L2 queue-position tracker more than halves error</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.36065" target="_blank" rel="noopener">Online Queue-Position Estimation from Level-2 Order Books Using Level-3 Supervision</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Firoozye et al. (University College London)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-23</span><span>relevance 3.25/4</span><span>26-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.36065" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.36065" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/195" target="_blank" rel="noopener">GitHub Issue #195</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Learned estimators cut median queue-position error across 71 stocks from 6.57% (Pessimistic) to 2.98% (Weighted MLP).</li><li>Size matching of cancels against recent adds is the signal to build first: dropping it raises AAPL error from 3.1% to 6.7%.</li><li>Do not expect this on coarse feeds: median error climbs from 2.58% on event updates to 13.29% at 100 ms coalescing.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A constant-time estimator keeps one scalar for volume ahead plus a 32-slot buffer of recent add sizes per resting order.</li><li>It trains with 3 DAgger passes against exact order-by-order labels, refitting on the estimator&#39;s own rollout states.</li><li>Training rows are weighted by cancel size relative to the queue ahead, since position error scales linearly with that ratio.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Rigtorp and hftbacktest rules use only queue position; this estimator also uses what was cancelled, via size matching.</li><li>Moallemi and Yuan style fill models need live order-by-order data; here that data only supervises an L2-only estimator offline.</li><li>Stochastic queueing models by Cont et al. give parametric book dynamics, not per-event online tracking of volume ahead.</li></ul><p class="cmp">Compared with: Rigtorp (2013), hftbacktest, Moallemi and Yuan (2017), Cont et al. (2010)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Across 71 stocks, median position error falls from 6.57% (best fixed rule) to 2.98%; unweighted training reaches 3.64%.</li><li>Logistic regression lands within 0.5 pp of the 16-unit MLP at 73 ns per model call versus 307 ns.</li><li>On ES futures, the ES-trained MLP reaches 5.2% mean error versus 8.2% for Pessimistic.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="441" alt="Figure 3: Model response curves and observed share of cancels ahead for size-matched versus unmatched cancels on AAPL, ES and BAC. Fixed rules collapse both cases onto one curve." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Model response curves and observed share of cancels ahead for size-matched versus unmatched cancels on AAPL, ES and BAC. Fixed rules collapse both cases onto one curve.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.36065" target="_blank" rel="noopener">arXiv 2612.36065, HTML figure fig_response_curves.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="520" height="230" alt="Figure 2: L3 shows individual resting orders so volume ahead is exact. On L2, trades take from the front and adds join behind, but cancellations are ambiguous." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>L3 shows individual resting orders so volume ahead is exact. On L2, trades take from the front and adds join behind, but cancellations are ambiguous.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.36065" target="_blank" rel="noopener">arXiv PDF, page 2</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="780" height="330" alt="Figure 4: Per-stock mean position error on the 71-stock panel, sorted from large-tick to small-tick: best fixed rule versus impact-weighted MLP." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Per-stock mean position error on the 71-stock panel, sorted from large-tick to small-tick: best fixed rule versus impact-weighted MLP.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.36065" target="_blank" rel="noopener">arXiv PDF, page 9</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Passive order fills depend on the volume ahead in the price-level queue, which L2 feeds do not reveal because cancels are ambiguous. Common backtesters use fixed heuristics based on queue fraction or ignore cancels. The paper asks how well an online, sub-microsecond L2 estimator can do when taught by exact L3 data.</p>
+    <h3>Method</h3>
+    <ul><li>Probe real resting orders in LOBSTER and Databento replays, recording exact volume ahead and whether each cancel came from ahead.</li><li>Compute 11 L2-observable features per cancel, led by a binary size match against a 32-slot add buffer.</li><li>Fit lookup table, logistic, random-feature and 16-unit MLP models with 3 DAgger passes.</li><li>Weight the loss by d/(Q-s) so cancel classification aligns with rollout position error.</li></ul>
+    <h3>Results</h3>
+    <ul><li>AAPL full depth: 16-unit MLP reaches 2.8% mean error versus 7.2% for the best fixed rule, Pessimistic.</li><li>71-stock L10 panel: median error 2.98% with the Weighted MLP versus 6.57% for Pessimistic.</li><li>Removing size match raises error by 3.6 pp on AAPL, 2.8 pp on BAC and 1.8 pp on ES.</li><li>OCaml latency on AAPL: logistic regression takes 73 ns per model call and 289 ns per cancel end to end.</li><li>Coalescing the feed into 100 ms buckets lifts the event-trained AAPL MLP median error from 2.58% to 13.29%.</li></ul>
+    <div class="tbl"><table><caption>Median position error (%) by tick regime, 71-stock L10 panel</caption><thead><tr><th>Tick regime</th><th>n</th><th>Pessimistic</th><th>SizeMatch</th><th>Own MLP</th><th>Weighted MLP</th></tr></thead><tbody><tr><td>Large (&lt;1.5)</td><td class="num">27</td><td class="num">8.07</td><td class="num">6.96</td><td class="num">4.80</td><td class="num">4.45</td></tr><tr><td>Mid (1.5-5)</td><td class="num">16</td><td class="num">6.72</td><td class="num">4.10</td><td class="num">3.70</td><td class="num">2.74</td></tr><tr><td>Small (&gt;5)</td><td class="num">28</td><td class="num">4.65</td><td class="num">2.19</td><td class="num">1.89</td><td class="num">1.54</td></tr><tr><td>All</td><td class="num">71</td><td class="num">6.57</td><td class="num">4.50</td><td class="num">3.64</td><td class="num">2.98</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The equity panel uses 10-level truncated data over 30 days, and ES is a single day from a different year.</li><li>Replaying probes under a passive-or-cross rule gave near-identical shortfall across models, so economic value is not yet shown.</li><li>Gains narrow as feeds are coalesced, and size matching needs event-by-event updates.</li></ul>
+    <h3>Try this</h3>
+    <p>Add a size-match flag on cancels against the last 32 adds to your own L2 queue model, and compare it with a fixed rule on one day of data.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Aggregated Level-2 feeds hide how much volume sits ahead of a resting order, because a cancellation may come from ahead or behind. The authors train a tiny constant-time estimator, supervised offline by exact order-by-order data through DAgger. Its key signal is matching a cancel&#39;s size against a 32-slot buffer of recent additions. Across 71 US equities, median position error falls from 6.57% for Pessimistic to 2.98% with the impact-weighted MLP. The gain shrinks sharply when the feed is coalesced into 100 ms buckets.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Passive limit-order execution depends on the volume resting ahead in the price-level queue, which is exact in order-by-order (Level-3, L3) feeds but unobservable in aggregated depth-by-price (Level-2, L2) feeds. Existing L2 backtesters and execution engines either assume fixed heuristics based on queue fraction or ignore cancellations altogether. We cast L2 queue-position tracking as an online estimation problem supervised by L3 ground-truth labels via sequential imitation learning (DAgger), subject to an $O(1)$ per-event, sub-microsecond latency budget. Using the formally verified Rocq/OCaml matching engine of the Verified Market Simulator (Litchev et al., 2026) to reconstruct exact L3 queue states, we evaluate the approach across 71 US equities (balanced across large-, mid-, and small-tick regimes) and CME E-mini S&amp;P 500 (ES) futures. We show that a single L2-observable signal---matching a cancellation&#39;s size against recent additions at the level, which identifies fleeting orders behind the resting order---drives most of the accuracy gain over fixed rules. Weighting the training loss by queue-position impact $d/(Q-s)$ resolves the misalignment between cancel classification and position tracking, cutting median position error across the 71-stock panel from 6.57% (best fixed rule) to 2.98%, with a 0.0550 Brier score on non-boundary interior cancellations. We also document how fixed-depth truncation (L10) induces spurious non-FIFO execution appearances when intraday range exceeds visible depth, and quantify how snapshot coalescing (1--100 ms) degrades size-matching accuracy.</p></div>
+</main>
+</body>
+</html>

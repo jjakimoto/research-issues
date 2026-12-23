@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FocalRL repairs pivotal errors to sharpen long-horizon agent RL · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.37570 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.37570/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-23</div>
+  <h1>FocalRL repairs pivotal errors to sharpen long-horizon agent RL</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.37570" target="_blank" rel="noopener">Focal Credit Assignment for Ultra Long-Horizon Agentic Reinforcement Learning</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Shengda Fan et al. (Zhejiang University, Microsoft)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-23</span><span>relevance 3.59/4</span><span>23-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.37570" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.37570v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/microsoft/FocalRL" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/192" target="_blank" rel="noopener">GitHub Issue #192</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>On BrowseComp, FocalRL-9B beats the Qwen3.5-9B GRPO baseline (43.5%) by 14.4 points under the same evaluation setup.</li><li>Choosing the turn matters: random turns with the same rubrics add 1.02 points over GRPO, locator-chosen turns a further 7.40.</li><li>Budget about 7.0% more training cost than GRPO: $6,902.63 rises to $7,387.20.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>An LLM locator reads each failed trajectory, picks the consequential error, and writes a repair rubric for it.</li><li>Restore the context before that error and sample a group of short local continuations, scored against the rubric.</li><li>Full rollouts keep outcome rewards; local and full groups are normalized separately and combined in one GRPO update.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>VinePPO, GPO and PivotRL estimate every step&#39;s value with Monte Carlo rollouts; FocalRL localizes one error and runs bounded local rollouts.</li><li>GiGPO and HGPO group steps sharing a state, which is scarce in agent trajectories; FocalRL restores the shared history itself.</li><li>Tree-GRPO, TreeRL and ARPO branch randomly or by entropy and score terminal outcomes; FocalRL branches at located errors and scores rubrics.</li></ul><p class="cmp">Compared with: VinePPO, GPO, PivotRL, GiGPO, HGPO, Tree-GRPO, TreeRL, ARPO</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>FocalRL-9B scores 57.9 on BrowseComp, ahead of 30B agents Tongyi-DeepResearch, OpenSeeker-v2 and RedSearcher.</li><li>FocalRL beats outcome-based GRPO by 5.0 points on SWE-bench Verified and 6.4 on SWE-bench Lite.</li><li>Over the final ten training steps, FocalRL averages 42.9%, beating Tree-GRPO by 7.6 and ARPO by 10.6 points.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="568" alt="Figure 3: FocalRL framework: full rollouts scored by final answer, pivotal error identification with focal rollouts scored by local correction, and separately group-normalized rewards for the policy update." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>FocalRL framework: full rollouts scored by final answer, pivotal error identification with focal rollouts scored by local correction, and separately group-normalized rewards for the policy update.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.37570" target="_blank" rel="noopener">arXiv 2612.37570, HTML figure FocalRL_cropped.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1503" alt="Figure 1: FocalRL on deep research and software engineering: BrowseComp across model scales, and FocalRL against GRPO baselines (SFT-tuned Qwen3.5-9B; vanilla Qwen3.5-4B on SWE-bench)." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>FocalRL on deep research and software engineering: BrowseComp across model scales, and FocalRL against GRPO baselines (SFT-tuned Qwen3.5-9B; vanilla Qwen3.5-4B on SWE-bench).<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.37570" target="_blank" rel="noopener">arXiv 2612.37570, HTML figure browsecomp_parameter_scaling.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="422" alt="Figure 4: Credit assignment comparison during training: ARPO (entropy branching), Tree-GRPO (random branching), FocalRL-Full (same localization, rollouts to termination) and FocalRL." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Credit assignment comparison during training: ARPO (entropy branching), Tree-GRPO (random branching), FocalRL-Full (same localization, rollouts to termination) and FocalRL.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.37570" target="_blank" rel="noopener">arXiv 2612.37570, HTML figure credit_assignment_four_panels.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Outcome-based GRPO broadcasts one trajectory-level advantage to every action in a trajectory that can span hundreds of turns. That advantage mixes the action&#39;s true credit with a history value offset and downstream rollout noise, and about 30% of software-engineering training groups had zero reward variance.</p>
+    <h3>Method</h3>
+    <ul><li>Sample full rollout groups with outcome rewards, as in standard GRPO.</li><li>For failed trajectories, an LLM locator sees the task, ground-truth answer and a successful reference, and returns a pivot turn plus a repair rubric.</li><li>Restore the history before the pivot and sample a local group of continuations capped at a few turns.</li><li>A PRM scores each continuation against the rubric (avoid the error, redirect), giving graded local rewards.</li><li>Normalize full and local groups separately and update with the GRPO loss over newly generated tokens.</li></ul>
+    <h3>Results</h3>
+    <ul><li>FocalRL-9B reaches 57.9 on BrowseComp, 56.1 on BrowseComp-ZH and 84.5 on GAIA-text; the 4B model reaches 41.3 on BrowseComp.</li><li>SWE-bench Verified with Qwen3.5-4B: base 33.0, GRPO 39.0, FocalRL 44.0.</li><li>With a Qwen3.5-9B locator and PRM, FocalRL still beats GRPO on all five benchmarks, by 4.8 points on average.</li><li>Locator exact-hit rate is 35.7% for GPT-5.6-Sol versus 12.5% for random selection.</li></ul>
+    <div class="tbl"><table><caption>Qwen3.5-9B deep research ablation (Table 3)</caption><thead><tr><th>Model</th><th>BrowseComp (200)</th><th>BrowseComp-ZH</th><th>xbench-2505</th><th>xbench-2510</th><th>GAIA-text</th></tr></thead><tbody><tr><td>+ SFT + GRPO</td><td class="num">50.5</td><td class="num">47.1</td><td class="num">80.0</td><td class="num">47.0</td><td class="num">70.9</td></tr><tr><td>+ SFT + Tree-GRPO</td><td class="num">51.0</td><td class="num">50.2</td><td class="num">82.0</td><td class="num">48.0</td><td class="num">68.9</td></tr><tr><td>+ SFT + ARPO</td><td class="num">43.0</td><td class="num">47.8</td><td class="num">79.0</td><td class="num">42.0</td><td class="num">70.9</td></tr><tr><td>+ SFT + Random + rubric</td><td class="num">52.0</td><td class="num">49.8</td><td class="num">79.0</td><td class="num">46.0</td><td class="num">73.8</td></tr><tr><td>+ SFT + FocalRL (9B locator)</td><td class="num">58.5</td><td class="num">54.0</td><td class="num">81.0</td><td class="num">51.0</td><td class="num">74.8</td></tr><tr><td>+ SFT + FocalRL (GPT-5.6-Sol locator)</td><td class="num">66.0</td><td class="num">56.1</td><td class="num">82.0</td><td class="num">49.0</td><td class="num">84.5</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Localization uses the ground-truth answer and a successful trajectory from the same group, so groups with no success get no focal rollouts.</li><li>The local reward is a surrogate for task success; rubrics can be subjective and the best locator hits the exact pivot only 35.7% of the time.</li><li>The strongest numbers use a GPT-5.6-Sol locator and PRM; wall-clock training time rises from 32 to 40 hours.</li></ul>
+    <h3>Try this</h3>
+    <p>Take an existing GRPO agent loop, have a strong LLM pick the turn where one failed rollout went wrong, and add a small group of 5-turn replays from there scored by a two-criterion rubric.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">GRPO gives every action in a long agent trajectory the same outcome advantage, which mixes in history effects and downstream noise. FocalRL has an LLM locator find the pivotal error in a failed trajectory and write a repair rubric. It then restarts from the state before that error, samples short local continuations, and scores them against the rubric alongside ordinary full rollouts. A Qwen3.5-9B agent reaches 57.9% on BrowseComp versus 43.5% for GRPO, and FocalRL adds 5.0 points on SWE-bench Verified. Estimated training cost rises 7.0% over GRPO.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Training long-horizon large language model (LLM) agents with outcome-based reinforcement learning poses a credit-assignment challenge. GRPO assigns the same trajectory-level advantage to all actions, despite their different contributions to task success. Through a policy-gradient analysis, we identify two sources of mismatch between this trajectory-level advantage and the ideal action-specific credit: value shifts inherited from preceding history and stochasticity in subsequent interactions. Empirical analysis further reveals that sharp value changes are concentrated at a small fraction of actions. Motivated by these observations, we propose FocalRL, which tackles long-horizon credit assignment through local action repair. Specifically, an LLM-based locator first identifies consequential errors in failed trajectories and generates rubrics specifying the desired corrections. Then, we restore the interaction state before each identified error and sample bounded local continuations, which are evaluated against the repair rubrics. We combine these rubric-scored local groups with outcome-scored full-trajectory groups for policy optimization, providing targeted supervision that mitigates history value offsets and reduces the influence of downstream stochasticity. Experimental results show that FocalRL outperforms GRPO and most related methods under same rollout budget on representative agentic search and coding benchmarks, including BrowseComp, GAIA, and SWE-bench Verified. Notably, our deep research agent built on Qwen3.5-9B achieves 57.9% accuracy on BrowseComp, setting a new state-of-the-art among sub-10B models. Our code is available at https://github.com/microsoft/FocalRL.</p></div>
+</main>
+</body>
+</html>

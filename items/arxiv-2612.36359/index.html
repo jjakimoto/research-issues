@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise floor, not accept rule, limits autonomous research loops · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.36359 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.36359/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-23</div>
+  <h1>Noise floor, not accept rule, limits autonomous research loops</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.36359" target="_blank" rel="noopener">Measure First: The Noise Floor of an Autonomous Research Loop Dominates Its Accept Rule</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Brian Jalaian et al. (University of West Florida)</span><span class="chip">Autonomous research</span><span class="chip t">paper/analysis</span><span>2026-12-23</span><span>relevance 3.13/4</span><span>35-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.36359" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.36359" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/198" target="_blank" rel="noopener">GitHub Issue #198</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Rerun your unchanged pipeline at least ten times on your own hardware to learn its noise floor before trusting any comparison.</li><li>Decide keep-or-discard with Welch or a permutation test that estimates its own variance, sizing runs per arm to the effect.</li><li>Report a loop&#39;s gain only from runs taken after it stops; gains measured inside the loop are inflated by selection.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Across 16 settings of one unchanged pipeline, run-to-run spread varies 3.7-fold, so a fixed gain threshold means a different test in each.</li><li>Of 18 deployed research loops, 16 commit after a single run and none computes a variance estimate in the accept path.</li><li>Two GPUs that each repeat exactly still disagree: scores sit 20 items (0.199 points) apart on identical frozen weights.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>One production LLM distillation-and-quantization pipeline was rerun unchanged to n=30 in each of 16 conditions, 8 tasks times two optimizers.</li><li>Frozen weights were rescored in a byte-identical container on 7 GPU models to separate hardware noise from code noise.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>A five-run Welch t reaches 0.180 power against 0.099 for the best valid e-process, at 0.046 false-accept.</li><li>Shipped rules with no noise measurement falsely accept up to 0.46; rules estimating noise from their own runs hold 0.05.</li><li>A three-run noise estimate gives the corrected e-process 0.064 false-accept, inflating eleven of 16 conditions; ten runs is safe.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: Measured pre-quantization noise floor (SD of accuracy) for all 16 conditions, with bootstrap 95% confidence intervals." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Measured pre-quantization noise floor (SD of accuracy) for all 16 conditions, with bootstrap 95% confidence intervals.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.36359" target="_blank" rel="noopener">arXiv PDF, page 16</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Table 2: Eleven accept rules replayed on the real runs: false-accept rate, power at 0.5 and 1 SD, and runs used." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 2 from the paper</span><span class="kind">result</span>Eleven accept rules replayed on the real runs: false-accept rate, power at 0.5 and 1 SD, and runs used.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.36359" target="_blank" rel="noopener">arXiv PDF, page 5</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Autonomous research loops edit code, retrain, and keep a change if the score rose, but nobody measures how much the score moves on its own. Recent work proposes better statistical accept rules without first measuring that noise floor.</p>
+    <h3>Method</h3>
+    <ul><li>Re-ran one production distillation-and-quantization pipeline 480 times (30 per condition, 16 conditions) to measure run-to-run SD.</li><li>Read the source of 26 systems, 18 of them deployed loops, to see what accept rule the code enforces.</li><li>Replayed eleven accept rules on the measured runs, including Welch, AdaStop, Ladder and e-processes.</li><li>Rescored frozen weights 3,627 times on seven GPU models to isolate hardware nondeterminism.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Run-to-run SD ranges 3.7-fold before quantization (0.086 to 0.32 points); the optimizer effect chased is rho=0.20 of the noise SD.</li><li>16 of 18 deployed loops keep a change after one run; 0 enforce a noise estimate in code.</li><li>Five-run Welch: 0.180 power at 0.5 SD and 0.046 false-accept; best valid e-process: 0.099 power at 0.020.</li><li>Best-of-1 falsely accepts 0.458 of null candidates; 5-run Welch accepts falsely at least once in 0.53 of 100-decision loops.</li></ul>
+    <div class="tbl"><table><caption>One-sided Welch t by runs per arm (alpha=0.05)</caption><thead><tr><th>k per arm</th><th>false-accept</th><th>power at 0.5 SD</th><th>power at 1 SD</th></tr></thead><tbody><tr><td class="num">3</td><td class="num">0.041</td><td class="num">0.109</td><td class="num">0.236</td></tr><tr><td class="num">5</td><td class="num">0.047</td><td class="num">0.179</td><td class="num">0.423</td></tr><tr><td class="num">10</td><td class="num">0.050</td><td class="num">0.295</td><td class="num">0.704</td></tr><tr><td class="num">30</td><td class="num">0.050</td><td class="num">0.619</td><td class="num">0.987</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The floor is measured on one pipeline, so the method transfers but not the number; frozen data synthesis makes the SD an underestimate.</li><li>The survey reads what code enforces, not how often agents follow rules stated only in prompts; sequence-replay proposal streams are assumed.</li><li>The GPU localisation rests on twenty arms and four interventions and does not predict which triples pin elsewhere.</li></ul>
+    <h3>Try this</h3>
+    <p>Rerun your loop&#39;s unchanged baseline ten times on its target GPU, compute the SD, and gate accepts with a Welch test.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Jalaian and Dasari re-ran one production LLM distillation-and-quantization pipeline unchanged 30 times in each of 16 settings and found run-to-run spread varying 3.7-fold, with the effect its authors chased indistinguishable from noise. A source-code survey found 16 of 18 deployed agent loops keep a change after a single run, and none enforces a noise estimate. Replaying eleven accept rules, a five-run Welch t-test had 0.180 power at half a standard deviation against 0.099 for the best valid e-process. Evaluating frozen weights 3,627 times on seven GPU models showed scores move in whole questions and differ by hardware. They advise at least ten baseline runs, a self-estimating test, and reporting gains only from post-loop runs.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Autonomous research agents change their code, retrain, evaluate, and keep the change if the score went up. Recent work proposes better statistical tests for this keep-or-discard decision. We argue that the first problem is that nobody measures how noisy the score is, and we measure it in four ways. First, we re-run one production LLM distillation-and-quantization pipeline, unchanged, thirty times in each of sixteen settings (480 runs): run-to-run spread varies 3.7-fold across settings, and the improvement the pipeline&#39;s own authors were chasing cannot be distinguished from this noise. Second, we read the source code of 26 systems: sixteen of eighteen deployed agent loops keep a change after a single run, and none enforces a noise estimate in code. Third, we replay eleven decision rules on the measured runs. A five-run Welch t-test reaches 0.180 power at half a standard deviation where the best valid e-process we tried reaches 0.099, and under a true null with unequal variances it averages 0.047 false-accept (nominal 0.05); taking an external noise estimate from three runs breaks the corrected e-process in eleven of sixteen settings. Fourth, we evaluate the same frozen weights 3,627 times on seven NVIDIA GPU models. Scores move in whole questions, two GPUs that are each perfectly repeatable still disagree by twenty, and running inputs one at a time removed the drift in the four cases we tested. Finally, when we replay a hundred decisions, even Welch accepts falsely at least once in about half of loops. We recommend three things. Before trusting any comparison, re-run the unchanged pipeline at least ten times on the hardware the loop will use, to learn how much the score moves on its own. Decide with a test that estimates the noise from the runs themselves, such as a Welch t-test, rather than one handed a noise level from outside. Report a loop&#39;s gain only from runs taken after it stops.</p></div>
+</main>
+</body>
+</html>
