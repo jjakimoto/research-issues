@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision model vets past agent runs before reuse · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.38590 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.38590/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-24</div>
+  <h1>Decision model vets past agent runs before reuse</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.38590" target="_blank" rel="noopener">Judge Before You Reuse: Experience Management with Decision Models for LLM Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Haoting Zhang et al. (Amazon)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-24</span><span>relevance 3.35/4</span><span>15-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.38590" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.38590" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/212" target="_blank" rel="noopener">GitHub Issue #212</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Separate writing from judging: let an LLM draft advice from past runs, and let a decision model check its cited support.</li><li>Use task-specific advice once related attempts exist, and keep a broad playbook for tasks with no related history.</li><li>Do not expect similarity search over agent logs to improve as they grow, because similarity does not test applicability.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>EMA sits between the run history and an unchanged executor, and builds a short package of cited advice per task.</li><li>A generative LLM proposes requirements and writes advice, while a decision model answers predefined questions with a probability for each answer.</li><li>An optional self-improvement mode diagnoses a failed run, revises that task&#39;s package and retries until a pass or the retry limit.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>ACE adds its whole playbook to every task, whereas EMA builds a small new package for each one.</li><li>ReasoningBank and AWM store general strategies or workflows that the executor must match to the task; EMA judges applicability beforehand.</li><li>Naive RAG passes the most similar chunks of earlier runs verbatim, whereas EMA drops advice its citations do not justify.</li></ul><p class="cmp">Compared with: Agentic Context Engineering (ACE), ReasoningBank, Agent Workflow Memory (AWM), retrieval-augmented generation (RAG)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>With earlier attempts at the target task in history, EMA passed 86% on SkillFlow versus 44% for raw history.</li><li>Growing history from 10 to 1,000 attempts raised EMA from 33.3% to 88.3%, while RAG (k=2) went from 30.0% to 21.7%.</li><li>On AppWorld, EMA scored 72.0% at $0.266 per task versus ACE&#39;s 74.4% at $1.578; self-improvement raised EMA to 79.8%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="663" alt="Fig. 1: EMA builds an experience package from the current task and the history of attempts, then passes it to the executor. Each completed attempt joins the history (dashed)." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 1 from the paper</span><span class="kind">method</span>EMA builds an experience package from the current task and the history of attempts, then passes it to the executor. Each completed attempt joins the history (dashed).<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38590" target="_blank" rel="noopener">arXiv 2612.38590, HTML figure ema_overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="788" height="774" alt="Table I: SkillFlow results. (A) Success and cost by how closely the history relates to the target task. (B) Success as history grows from 10 to 1,000 attempts, EMA versus RAG." loading="lazy"></a>
+      <figcaption><span class="figlab">Table I from the paper</span><span class="kind">result</span>SkillFlow results. (A) Success and cost by how closely the history relates to the target task. (B) Success as history grows from 10 to 1,000 attempts, EMA versus RAG.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.38590" target="_blank" rel="noopener">arXiv PDF, page 3</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents that repeat similar tasks pile up passing and failing runs, but some runs are unrelated, broken by the environment, or pass by hard-coding the answer. Agents tend to follow similar past executions even when they mislead. Reuse therefore needs a check on whether an earlier step applies and whether the records support it.</p>
+    <h3>Method</h3>
+    <ul><li>Analyze evidence: the decision model ranks past attempts by relatedness, and the LLM derives requirements, including hidden checks the verifier tests but the instruction omits.</li><li>Search code patterns: compare passing and failing attempts of the same task, and keep patterns whose link to passing also holds on held-out related tasks.</li><li>Write advice: each item cites history excerpts, and the decision model drops items whose citations do not justify them.</li><li>Refine: the LLM removes, adds or restores items, and labels restored rejected items Unverified.</li><li>Experiments use Claude Sonnet 5 as the generative LLM and Strands Decider 12B v2 as the decision model.</li></ul>
+    <h3>Results</h3>
+    <ul><li>SkillFlow, history with target attempts: 86% for EMA vs. 44% for raw history and 17% with no experience; cost per solved task $0.94 vs. $1.46 for raw history.</li><li>SkillFlow, sibling tasks but no target attempts: 52% vs. 26% for raw history (+26 points, 95% interval 10 to 42).</li><li>SkillFlow, other workflow families only: 29% vs. 21% for raw history, with an interval that includes zero (−4 to 22).</li><li>At 1,000 past attempts, EMA reached 88.3% vs. 55.0% for RAG with k=16 and 21.7% for RAG with k=2.</li><li>AppWorld: EMA added 14.5K characters of context vs. 399.4K for ACE, and executor runs averaged 32 s vs. 206 s.</li></ul>
+    <div class="tbl"><table><caption>AppWorld, 168 test-normal tasks (First = a scenario&#39;s first variant, Later = its two later variants)</caption><thead><tr><th>Method</th><th>Success, all (%)</th><th>First (%)</th><th>Later (%)</th><th>Total cost per task ($)</th></tr></thead><tbody><tr><td>No experience</td><td class="num">59.5</td><td class="num">57.1</td><td class="num">60.7</td><td class="num">0.025</td></tr><tr><td>ReasoningBank</td><td class="num">60.7</td><td class="num">60.7</td><td class="num">60.7</td><td class="num">0.077</td></tr><tr><td>AWM</td><td class="num">64.3</td><td class="num">57.1</td><td class="num">67.9</td><td class="num">0.066</td></tr><tr><td>ACE</td><td class="num">74.4</td><td class="num">76.8</td><td class="num">73.2</td><td class="num">1.578</td></tr><tr><td>EMA</td><td class="num">72.0</td><td class="num">64.3</td><td class="num">75.9</td><td class="num">0.266</td></tr><tr><td>EMA+SI</td><td class="num">79.8</td><td class="num">67.9</td><td class="num">85.7</td><td class="num">0.327</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The AppWorld comparison is uneven: EMA sees the verifier&#39;s pass or fail results and carries code from a passing related task, while the baselines do not see those results.</li><li>Gains depend on related history: on a scenario&#39;s first variant ACE leads EMA, 76.8% vs. 64.3%.</li><li>The effect of the decision model&#39;s choice and calibration, and of outdated history, is left to future work; its self-hosted cost is not billed.</li></ul>
+    <h3>Try this</h3>
+    <p>Take one recurring task family with logged pass/fail runs, have an LLM draft cited advice for a new task, and drop items an open-weight decision model such as Strands Decider says the citations do not support. Compare pass rates against giving the agent the raw logs.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">The Experience Management Agent (EMA) turns an agent&#39;s verified past runs into a short package of cited advice for each new task, leaving the executing agent unchanged. A generative LLM writes the advice, while a separate decision model judges which attempts are related and whether the cited excerpts support each item. On SkillFlow, EMA passed 86% of runs versus 44% with raw history when earlier attempts at the same task existed, but only 29% versus 21% when all history came from other workflow families. Its success rose as history grew to 1,000 attempts, while similarity-based RAG did not improve. On AppWorld it roughly matched the ACE playbook (72.0% versus 74.4%) at $0.266 rather than $1.578 per task.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>An agent built on a large language model (LLM) that runs recurring tasks accumulates a history of completed attempts, each checked by a verifier to get the feedback. Reusing this history requires two judgments: which earlier steps apply to a new task, and whether the records support them. We propose the Experience Management Agent (EMA), a separate component that turns the history into a short package of cited advice for each task. The agent that executes the task stays unchanged. Inside EMA, a generative LLM writes the advice, and a decision model answers predefined questions about relevance and support with answer probabilities. EMA helped most when prior attempts were closely related to the current task. Because EMA judges applicability, its advice keeps improving as the history grows, where retrieval by similarity does not. A small package for each task also costs far less than a memory that the agent carries into every task. Practice on failed tasks improves the package further.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast decision model decides when agent verifiers need more checking · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.39510 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.39510/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-24</div>
+  <h1>Fast decision model decides when agent verifiers need more checking</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.39510" target="_blank" rel="noopener">S1bylSense: Recursive Verifier Improvement with System 1 as Compute Investor</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yifei Xu et al. (Microsoft Frontier Tuning)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-24</span><span>relevance 3.34/4</span><span>27-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.39510" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.39510" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/209" target="_blank" rel="noopener">GitHub Issue #209</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Use a calibrated single-pass decision model to decide when your expensive agent keeps investigating, not to replace that agent.</li><li>Don&#39;t let the reasoning model gate its own effort: its stated confidence sits near the extremes, so it stops too early.</li><li>Test auto-generated checks in a sandbox before trusting them, because untested ones reject valid work and trigger misleading repairs.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>S1bylSense builds a reusable suite of executable checks for an agent task, without reference solutions or hidden graders.</li><li>A single-pass model scores each check; work stops when it agrees with the reasoning model, which otherwise investigates again.</li><li>A shortcut-seeking agent then tries to pass every check with minimal effort, exposing requirements the suite still misses.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Wang et al. fit an online predictor to screen executions beforehand; this uses a zero-shot scorer and models harm from over-checking.</li><li>Veritas writes its verifier in one specification-driven pass; S1bylSense adds repeated sandbox grounding and probing rounds.</li><li>CodeT filters verifiers by agreement with sampled rollouts; here the scorer never sees rollouts, to avoid copying solver habits.</li></ul><p class="cmp">Compared with: Wang et al. (2026), Veritas, CodeT</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Verifier-guided task completion reaches 55.49%, versus 52.36% for Veritas, the strongest baseline, and 45.33% for a single attempt.</li><li>Picking the best rollout passes 53.93% of tasks versus 49.77% for RRD; ROC-AUC is 77.7% versus 71.5% for CodeT.</li><li>Maximum checking on every verifier costs $2.72 per task versus $1.70, yet guided completion is lower: 52.67% versus 55.49%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1383" height="724" alt="Figure 1: S1bylSense loop: proposed checks enter an evidence pool, System 1 scores them, a gate accepts, rejects or sends them to System 2, and a guided agent probes the accepted suite for gaps." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>S1bylSense loop: proposed checks enter an evidence pool, System 1 scores them, a gate accepts, rejects or sends them to System 2, and a guided agent probes the accepted suite for gaps.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.39510" target="_blank" rel="noopener">arXiv 2612.39510, HTML figure method.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1342" height="564" alt="Table 1: Main results on 600 AutomationBench tasks: S1bylSense leads on overall Best-of-N selection, ROC-AUC, Pearson r and guided completion; CodeT leads on normalized balanced accuracy and Veritas on build cost." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 1 from the paper</span><span class="kind">result</span>Main results on 600 AutomationBench tasks: S1bylSense leads on overall Best-of-N selection, ROC-AUC, Pearson r and guided completion; CodeT leads on normalized balanced accuracy and Veritas on build cost.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.39510" target="_blank" rel="noopener">arXiv PDF, page 8</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent training and evaluation need executable checks for each task, and writing them by hand does not scale. Checks drafted from unlabeled attempts mix real requirements with accidents of particular runs, and they miss failures nobody has seen yet. Exploring the sandbox to confirm every check is costly, and extra exploration can spoil checks that were already correct.</p>
+    <h3>Method</h3>
+    <ul><li>The paper models each extra exploration round as an investment: it can fix a wrong outcome or spoil a right one, so it pays only when the current outcome is likely enough to be wrong.</li><li>It proves that the return lost by a stopping policy is bounded by the calibration error and resolution gap of its confidence estimate, not by its standalone accuracy.</li><li>Decision-1.1 (System 1) scores the task, current check and sandbox observations; it never sees rollouts, or the reasoning model&#39;s prose and verdict.</li><li>GPT-6.2 Sol at high effort (System 2) explores a cloned sandbox, revises flawed checks, and makes the accept-or-reject decision, for at most 3 checkpoints per check.</li><li>The build runs 4 rounds: 12 initial proposals, then 6 more per round, drafted from the rollouts of an agent trying to pass the current suite with minimal effort.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Guided completion is 55.49%, a gain of 10.15 points over a single attempt (45.33%); Veritas gains 7.03 and unguided refinement 1.33.</li><li>Best-of-N selection over 96 rollouts passes 53.93%, versus 49.77% for RRD, 39.93% for random choice and an oracle ceiling of 72.33%.</li><li>Build cost is $1.70 per task, of which about $0.03 is System 1; Veritas ($0.31) and small CodeT ($0.51) are cheaper.</li><li>Without sandbox grounding, normalized balanced accuracy drops from +37.3% to +14.3%; without probing, ROC-AUC drops from 77.7% to 74.5%.</li><li>Letting System 2 gate its own effort cuts guided completion to 52.07% and Best-of-N selection to 50.36%.</li></ul>
+    <div class="tbl"><table><caption>Who decides how much checking each verifier gets (ablation, Table 2)</caption><thead><tr><th>Variant</th><th>Guided pass (%)</th><th>Best-of-N (%)</th><th>ROC-AUC (%)</th><th>Balanced accuracy, normalized (%)</th><th>Build ($/task)</th></tr></thead><tbody><tr><td>System 1 decides (S1bylSense)</td><td class="num">55.49</td><td class="num">53.93</td><td class="num">77.7</td><td class="num">+37.3</td><td class="num">1.70</td></tr><tr><td>Fixed minimum</td><td class="num">54.08</td><td class="num">51.92</td><td class="num">75.1</td><td class="num">+24.3</td><td class="num">1.12</td></tr><tr><td>Fixed maximum</td><td class="num">52.67</td><td class="num">52.84</td><td class="num">76.1</td><td class="num">+41.3</td><td class="num">2.72</td></tr><tr><td>System 2 decides</td><td class="num">52.07</td><td class="num">50.36</td><td class="num">72.1</td><td class="num">+28.2</td><td class="num">0.89</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The study uses one benchmark (AutomationBench) and one System 1/System 2 model pair; coding, web and operating-system tasks are untested.</li><li>It is not best on strict pass/fail accuracy: small CodeT (+39.7%) and the fixed-maximum variant (+41.3%) both beat its +37.3%.</li><li>The paper reports no measured calibration for either model, so the calibration explanation rests on theory and downstream ablations.</li></ul>
+    <h3>Try this</h3>
+    <p>In an agent loop that re-checks its own work, have a single-pass decision model score only the evidence and stop when it agrees with the agent&#39;s verdict. Compare quality and cost against always running the maximum number of rounds.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Automatically written checks for agent tasks are often wrong, and confirming each one by exploring a sandbox is expensive. S1bylSense has a fast, single-pass decision model (System 1) decide when a slower reasoning model (System 2) should keep investigating a check and when to stop. Between rounds, an agent tries to pass every existing check with minimal effort, exposing requirements the suite misses. On 600 AutomationBench tasks, using the checks to guide an agent reached a 55.49% pass rate, versus 45.33% for a single attempt and 52.36% with the best baseline, Veritas. The evidence covers one benchmark and one model pair, and running maximum checking on everything still scored higher on strict pass/fail accuracy.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Verifiers are essential for scaling autonomous agents through reinforcement learning, test-time scaling, data synthesis, and evaluation, yet manually authoring them across open-ended environments does not scale. Generating verifiers without ground truth poses two coupled challenges: grounding proposed verifiers for soundness and expanding coverage to catch hidden failure modes. We formulate verifier grounding as a compute-investment problem and show theoretically that probability calibration and resolution, rather than standalone decision accuracy, govern expected investment return. This motivates deploying a single-pass System 1 (S1) decision model not as a substitute for a System 2 (S2) reasoning model, but as a calibrated compute investor governing S2 grounding. We instantiate this paradigm in S1bylSense, where S1 invests S2 sandbox exploration and verifier revision in uncertain proposals while withholding compute on already sound verifiers. Coupled with iterative adversarial probing to expose new failure modes, S1bylSense performs recursive verifier improvement to build reusable grounded verifier suites without oracle trajectories. Across all six enterprise domains of AutomationBench, S1bylSense outperforms ground-truth-free baselines in discriminativeness and guidance quality and delivers top-tier judgment accuracy on a favorable quality-cost Pareto frontier, with ablations demonstrating the distinct contributions of S1 compute investment and adversarial probing.</p></div>
+</main>
+</body>
+</html>

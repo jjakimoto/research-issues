@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randomly withholding skills exposes harmful ones that lenient judges miss · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.38463 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.38463/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-24</div>
+  <h1>Randomly withholding skills exposes harmful ones that lenient judges miss</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener">Skill Lock-In: Silent Retirement Failures in Self-Evolving LLM Skill Libraries</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xing Zhang et al. (AWS, HSBC)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-24</span><span>relevance 3.94/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.38463" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/204" target="_blank" rel="noopener">GitHub Issue #204</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Compare each skill with no-skill solves of the same tasks; raw success counts miss most harm under a lenient judge.</li><li>Keep the removal cutoff at zero and set admission tolerance deliberately; a negative bar allows more true harm as feedback worsens.</li><li>Expect a compact library, not higher accuracy: held-out tests did not establish a broad gain.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>PAWL randomly withholds a routed skill, then scores the skill&#39;s runs against an estimated no-skill success rate for each task.</li><li>Each skill gets a confidence interval that stays valid under repeated checks; an upper bound below zero retires it.</li><li>New skills start on probation and join the active library only when their lower bound clears the admission bar.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Zhang et al. (2026c) retire skills on raw success counts; PAWL scores each use against a no-skill reference for that task.</li><li>SkillOpt and GRASP gate edits on held-out checks with benchmark labels; PAWL gathers evidence on tasks routed to the skill.</li><li>SkillAudit uses paired trajectories to guide skill edits; PAWL uses routed comparisons to decide which skills are admitted or retired.</li></ul><p class="cmp">Compared with: Zhang et al. (2026c), SkillOpt, GRASP, SkillAudit</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>At false-pass rate 0.45, PAWL retires 16/18 planted harmful skills versus 2/18 for success counts; at 0.70, 8/18 versus 0/18.</li><li>With expanded probation under simulated false-pass bias, PAWL admits 15/18 helpful coding skills and none harmful; thresholding paired averages admits 13/18 harmful.</li><li>Bias makes evidence costlier: median attempts before retirement rise from 48 on clean feedback to 332 at false-pass rate 0.70.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="664" alt="Figure 1: PAWL applies or withholds a skill, scores it against a per-task no-skill reference, then retires, admits or waits. Lower panels illustrate diluted scores, shifting thresholds and uncertain admission." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>PAWL applies or withholds a skill, scores it against a per-task no-skill reference, then retires, admits or waits. Lower panels illustrate diluted scores, shifting thresholds and uncertain admission.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener">arXiv 2612.38463, HTML figure fig1_pawl.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="580" alt="Figure 2: Harmful skills retired under simulated judge errors (A) and live judges (B), and helpful versus harmful skills admitted under false-pass bias (C), for PAWL and its baselines." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Harmful skills retired under simulated judge errors (A) and live judges (B), and helpful versus harmful skills admitted under false-pass bias (C), for PAWL and its baselines.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener">arXiv 2612.38463, HTML figure fig2_results.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Self-improving agents keep adding written skills to a library, so they must also decide which ones to remove. Success counts fail at this when a skill is rarely used, when an LLM judge passes failed work, or when the router stops picking a skill before its effect is known. The authors call the result skill lock-in: harmful skills stay despite continued evaluation.</p>
+    <h3>Method</h3>
+    <ul><li>On routed tasks, PAWL withholds the skill with probability 0.15 and uses those solves to update a per-task no-skill success rate.</li><li>Each skill use is scored as the reported pass or fail minus that no-skill rate, so task difficulty is mostly removed.</li><li>An empirical-Bernstein confidence sequence tracks each skill&#39;s average score and stays valid however often it is inspected.</li><li>Skills retire when the upper bound is below zero; candidates are admitted when the lower bound reaches the bar, -0.15 by default.</li><li>Candidates still undecided after their attempt budget, 60 by default, expire without being labelled harmful.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Dividing success counts by use is not enough: at false-pass 0.70 it detects 0/31 harmful sequences versus 14/31 for PAWL.</li><li>On recorded runs, PAWL retires 66/98 harmful and 6/93 non-harmful skills; use-normalized counting after 20 uses retires 45/98 and 38/93.</li><li>On clean feedback, PAWL retires more controls labelled non-harmful than success counts do: 4 of 36 against 0 of 36.</li><li>Helpful admissions under bias depend on probation capacity: 3/18 in the default setup, 15/18 with more slots and rounds.</li><li>On IFBench under the same bias, PAWL admits only 3/18 helpful candidates, while twelve run out of probation budget.</li></ul>
+    <div class="tbl"><table><caption>Planted harmful skills retired on MBPP+ (retired / all)</caption><thead><tr><th>Feedback</th><th>Success count</th><th>PAWL</th></tr></thead><tbody><tr><td>Clean</td><td>6/9</td><td>7/9</td></tr><tr><td>Symmetric noise 0.30</td><td>3/9</td><td>3/9</td></tr><tr><td>False pass 0.45</td><td>2/18</td><td>16/18</td></tr><tr><td>False pass 0.70</td><td>0/18</td><td>8/18</td></tr><tr><td>False fail 0.30</td><td>6/9</td><td>7/9</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The guarantees assume constant judge error rates that do not favor either side; the live judges penalized skill outputs relative to no-skill ones.</li><li>Over 1,000 rounds with a live judge, PAWL retired 12/18 near-neutral skills, and eleven of those had audit intervals that include zero.</li><li>The hand-written harmful skills cover only interface and formatting changes, and natural-skill labels rest on one to thirteen screening tasks each.</li></ul>
+    <h3>Try this</h3>
+    <p>In an existing skill library, skip the routed skill on about 15% of tasks, keep per-task no-skill pass rates, and flag skills whose upper bound on the difference falls below zero. The paper says its supplementary material includes the implementation, but the text gives no public code link.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Agents that write their own skill libraries can keep harmful skills when a lenient LLM judge marks failures as passes. PAWL randomly withholds skills and compares each skill&#39;s results with an estimated no-skill success rate on the same tasks. It retires a skill when the upper confidence bound on that difference falls below zero, and admits a new skill only when the lower bound clears a set bar. With simulated false passes at rate 0.45, PAWL retired 16 of 18 planted harmful skills, versus two for a success-count rule. The paper does not establish higher held-out accuracy, and stronger judge bias raises the evidence needed to retire a skill.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>Self-evolving LLM agents can retain harmful advice in growing skill libraries despite continued evaluation. Judge bias affects skill removal and admission differently. When feedback weakens measured effects without changing their sign, zero remains a meaningful decision boundary, while a permissive admission rule can allow much greater true harm. We identify sparse skill use, optimistic feedback and routing changes as interacting causes of this skill lock-in. We introduce PAWL (Paired Anytime-valid Watchdog for Libraries), a lifecycle that estimates a skill&#39;s contribution on the tasks where it is used. It randomly withholds skills to maintain task-matched no-skill references and uses confidence bounds valid under repeated inspection to govern removal and admission. Experiments across four solver families and two live LLM judges show stronger harmful-skill detection and more selective admission. In one matched optimistic-feedback setting, PAWL retires 16 of 18 planted harmful skills, versus two for the success-count baseline. Separate replays show that normalizing success counts by skill use remains insufficient. On screened, loop-synthesized coding skills, PAWL admits 15 of 18 helpful candidates and none of 18 harmful candidates under strong simulated optimistic feedback within the tested budget. These findings establish measurement, threshold choice and sustained exposure as central design considerations for self-evolving skill libraries.</p></div>
+</main>
+</body>
+</html>

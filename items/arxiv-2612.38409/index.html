@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One changed rule turns agent memory cards into silent failures · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.page-sum{color:var(--slate);font-size:16.5px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.38409 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.38409/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-24</div>
+  <h1>One changed rule turns agent memory cards into silent failures</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.38409" target="_blank" rel="noopener">When Useful Experience Fails Silently: Applicability Boundaries and Selective Adaptation of Agent Memory in Evolving Environments</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yunhao Liang et al. (Chengdu Institute of Computer Applications, Chinese Academy of Sciences)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-24</span><span>relevance 3.53/4</span><span>50-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.38409" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.38409" target="_blank" rel="noopener">PDF</a><a href="https://github.com/dududuck00/agent-memory-boundaries" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/205" target="_blank" rel="noopener">GitHub Issue #205</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li>Do not trust a calibrated memory card after its environment changes: stale reuse fails without any error signal.</li><li>Attach check-before-use instructions to the specific clause; a generic reminder cost 921 airline reads and still left 28 stale errors.</li><li>When an agent rewrites its own memory, require the full card back; short patches drop unchanged rules and force re-reading.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Agents adopt the changed rule on 0/48 tasks with the old card versus 48/48 with a scoped edit, on both RuleArena panels.</li><li>Reading the new rule is not enough: in one trace the model read the 55 lb limit, then submitted its remembered 70.</li><li>The failures repeat across models: glm-5.3-flash also scores 0/48 on changed tax tasks with the old card, clause deletion or a reminder.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Five panels (tax and airline manuals, SQL, stateful APIs) each change one rule, then score changed, sibling and protected tasks.</li><li>Cards must first pass a reuse check before the change; 4,958 paired episodes test replication across four model families.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On airline tasks, a scoped edit passes 110/120 in 53 reads; no memory passes 105/120 in 1,007 reads, the old card 58/120.</li><li>Unscoped edits fix changed airline tasks (48/48) but drop sibling and protected tasks to 0/36 each, from 33/36 and 25/36.</li><li>On tax, self-rewritten complete cards need 0 manual reads, while patch-style cards that drop clauses trigger 843–966 re-reads.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="894" height="498" alt="Figure 1: One airline baggage rule changes: the old card fails silently (A), broad fixes break intact rules or waste reads (B), and a scoped check and edit repairs only the changed clause (C)." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>One airline baggage rule changes: the old card fails silently (A), broad fixes break intact rules or waste reads (B), and a scoped check and edit repairs only the changed clause (C).<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38409" target="_blank" rel="noopener">arXiv 2612.38409, HTML figure fig1_overview_graphic.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="521" alt="Figure 2: Left: tasks passed versus manual reads for each warning type; the clause-bound trigger reaches 111/120 on airline in 53 reads. Right: recovery after failure is highest when feedback names the wrong clause." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Left: tasks passed versus manual reads for each warning type; the clause-bound trigger reaches 111/120 on airline in 53 reads. Right: recovery after failure is highest when feedback names the wrong clause.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38409" target="_blank" rel="noopener">arXiv 2612.38409, HTML figure fig2_rq2_discovery.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="583" alt="Figure 3: Tasks passed versus manual reads for five self-rewritten cards per panel. On tax, complete cards need 0 reads, while patch-style cards that omit clauses re-read heavily." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Tasks passed versus manual reads for five self-rewritten cards per panel. On tax, complete cards need 0 reads, while patch-style cards that omit clauses re-read heavily.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38409" target="_blank" rel="noopener">arXiv 2612.38409, HTML figure fig3_rq3_transfer.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Memory cards let agents reuse rules and tool conventions instead of re-reading manuals or schemas. Existing evaluations mostly assume those rules stay true or are discarded at a clean domain switch, while real deployments often see one clause change and its neighbours stay valid. Because the card suppresses inspection, the agent gets no signal that the rule has moved.</p>
+    <h3>Method</h3>
+    <ul><li>Freeze a memory card after it passes a reuse check on the original environment, then change one clause, schema rule or API contract.</li><li>Score held-out tasks in three groups: changed target, unaffected sibling and protected multi-clause tasks.</li><li>Compute the exact wrong answers that a stale or overbroad rule would give, so an error can be traced to its cause.</li><li>Compare no card, the old card, clause deletion, an unscoped edit and a scoped edit; then compare reminders, clause-bound triggers and three levels of failure feedback.</li><li>Have the model rewrite the card from single recovered episodes (five cards per RuleArena panel), and compare raw, narrative and condition-scoped formats at matched token budgets.</li></ul>
+    <h3>Results</h3>
+    <ul><li>The old card scores 0/48 on changed tasks on both manuals, giving the exact stale answer on 29/48 tax and 43/48 airline tasks.</li><li>Deleting the changed clause leaves tax at 0/48 with 0 reads, because the model fills in the old value from pretraining; on airline it recovers 35/48 at a cost of 475 reads.</li><li>A clause-bound trigger passes 111/120 airline tasks in 53 reads with zero stale errors, against 65/120 in 921 reads for a general reminder.</li><li>After an airline failure, naming the wrong clause recovers 39/44 in 47 reads; flagging only a wrong total recovers 35/44 in 153 reads, and a neutral review prompt 0/44.</li><li>Two complete self-rewritten tax cards pass 81/120 and 79/120 with 0 reads; three patch-style cards pass 59, 46 and 43 of 120 with 843–966 reads.</li></ul>
+    <div class="tbl"><table><caption>RuleArena after the rule change, 120 held-out tasks per panel (Table 2)</caption><thead><tr><th>Memory</th><th>Tax pass</th><th>Tax reads</th><th>Airline pass</th><th>Airline reads</th></tr></thead><tbody><tr><td>No card</td><td>58/120</td><td class="num">875</td><td>105/120</td><td class="num">1,007</td></tr><tr><td>Old card, unchanged</td><td>53/120</td><td class="num">0</td><td>58/120</td><td class="num">23</td></tr><tr><td>Delete changed clause</td><td>52/120</td><td class="num">0</td><td>96/120</td><td class="num">475</td></tr><tr><td>Unscoped edit</td><td>27/120</td><td class="num">0</td><td>48/120</td><td class="num">42</td></tr><tr><td>Scoped edit</td><td>78/120</td><td class="num">0</td><td>110/120</td><td class="num">53</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Only single-step changes to one rule are tested, at temperature 0.0 and on text memory cards; repeated or coupled changes are left open.</li><li>The gain is uneven: on the primary model&#39;s SQL panel a scoped edit passes 49/58, against 47/58 with no card and 48/58 for an overbroad edit.</li><li>The condition-scoped format is not always best: with omitted dates on the clinical API panel it passes 27/38, against 33/38 for raw or narrative cards.</li></ul>
+    <h3>Try this</h3>
+    <p>Add a line to one rule in your agent&#39;s memory file: if a case falls under this clause, consult the source section before applying it. Then change that rule in the source and check that changed, sibling and unrelated tasks all still pass.</p>
+  </div>
+  <h2>Summary</h2>
+  <p class="page-sum">Agents that store rules in memory cards save tool calls; this paper measures what happens when one stored rule changes. On tax and airline manuals, reusing the old card failed every changed task (0/48 on each) with no error signal. Applying the new value everywhere failed all 36 sibling and all 36 protected tasks on each manual, and generic reminders were ignored or triggered 921 page reads. Limiting the edit to the changed condition avoided both problems: it passed 110/120 airline tasks in 53 reads, against 58/120 for the old card. When models rewrote cards themselves, some produced short patches that dropped unchanged rules.</p>
+  <div class="abstract"><div class="ablab">Abstract</div><p>External memory cards help language model agents reuse verified domain rules and tool conventions without repeatedly inspecting large environments. Evolving deployments rarely stay stationary or reset completely; instead, they undergo local drift, where a specific policy clause, column coverage rule, or API argument contract shifts while neighboring rules stay valid. Across five controlled local drift panels spanning policy manuals (RuleArena-Tax, RuleArena-Airline-v2), SQL exploration (CLBench), and stateful enterprise APIs ($\Delta\tau$-Bench) alongside four model families, we trace how a calibrated memory card becomes a silent liability. Reusing an unmodified card drops accuracy on changed targets to 0/48 on both RuleArena panels while suppressing manual checks, and yields plausible responses that corrupt persisted backend state in $\Delta\tau$-Bench; unscoped edits swing to the opposite extreme, collapsing unaffected sibling and multi-clause slices to 0/36. Probing boundary discovery and automated updates exposes two core failure modes: coarse warnings either go ignored or waste hundreds of reads under unbroken memory compliance, while automated revisions from single episodes collapse into delta patches that drop stable clauses. Clause-bound triggers, coverage evidence, attributed feedback, complete scoped updates, and cards pairing explicit preconditions with concrete call signatures isolate drift cleanly across substrates and model scales.</p></div>
+</main>
+</body>
+</html>
