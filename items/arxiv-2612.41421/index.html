@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In backtests, predicting markets first beats learning to trade directly · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.41421 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.41421/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-25</div>
+  <h1>In backtests, predicting markets first beats learning to trade directly</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.41421" target="_blank" rel="noopener">Learning to Trade Efficiently with Financial World Models</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Merchant et al. (Brown University)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-25</span><span>relevance 3.33/4</span><span>24-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.41421" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.41421v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/fin-ai-lab/learning_to_trade_efficiently" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/217" target="_blank" rel="noopener">GitHub Issue #217</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> The task is to choose, every 15 minutes, which U.S. stocks to buy or sell and how much. Much of the price movement is unpredictable noise. Success is the Sharpe ratio: average profit divided by how much profit varies.</li><li><strong>Claim.</strong> With limited compute, learning to predict the market first gives better trading than training directly on the Sharpe ratio. The paper&#39;s LeJEPA-WM predicts a learned summary of each stock&#39;s next 15 minutes. A small network then turns predictions into trades.</li><li><strong>Result.</strong> On past data for large, heavily traded stocks (2015 to 2024), LeJEPA-WM&#39;s Sharpe ratio after costs was 8.55. The same design trained directly on the Sharpe ratio scored 7.43. LeJEPA-WM used 27% of that model&#39;s training compute.</li><li><strong>Limit.</strong> The paper does not show that the lead holds with more compute. The directly trained model was still improving sharply at its largest budget. Every model&#39;s Sharpe ratio also fell markedly over the test years.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>First, an encoder learns to turn 15 minutes of a stock&#39;s quotes and trades into a vector, a list of numbers. The encoder is then frozen.</li><li>Next, a transformer reads the stock&#39;s vectors from the day so far and the two previous trading days. It learns to predict the next vector, with no trading goal.</li><li>Last, the transformer is frozen and a small network learns to turn each predicted vector into a trade. It trains to maximize the Sharpe ratio after trading costs.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Dreamer and MuZero use learned models to reason about what actions cause. This paper assumes trades do not affect the market. It asks whether prediction still helps learn to trade.</li><li>DINO-WM learns to predict pretrained image vectors and uses them for planning. LeJEPA-WM predicts market vectors and trains a small trading network on the forecasts.</li><li>Merchant et al. developed the encoder training that this paper adopts. This paper adds a separate stage that predicts how the vectors change over time.</li></ul><p class="cmp">Compared with: Dreamer, MuZero, DINO-WM, Merchant et al. (2026)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>A second baseline learned to predict returns first, then to trade. It scored 6.81 on the same stocks, against 8.55 for LeJEPA-WM, and used about three times the compute.</li><li>The prediction stage matters. Without it, the best trading network fed the encoder&#39;s vectors directly scored 3.22, against 8.55 for LeJEPA-WM.</li><li>One measure favors the return-prediction baseline. On the same stocks, as one portfolio scored on daily returns, its Sharpe ratio was 6.84, against 5.93 for LeJEPA-WM.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1354" height="820" alt="Figure 1: The three training stages: an encoder turns 15-minute windows into vectors, a transformer predicts the next vector, and a small network (policy head) turns predictions into trades. Each stage is frozen before the next." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>The three training stages: an encoder turns 15-minute windows into vectors, a transformer predicts the next vector, and a small network (policy head) turns predictions into trades. Each stage is frozen before the next.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.41421v1" target="_blank" rel="noopener">arXiv PDF, page 1</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1329" height="638" alt="Figure 2: Sharpe ratio after costs (left) and share of decisions traded (right) against training compute, on large, heavily traded stocks. World Model is LeJEPA-WM. The supervised model is still climbing at its largest budget." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Sharpe ratio after costs (left) and share of decisions traded (right) against training compute, on large, heavily traded stocks. World Model is LeJEPA-WM. The supervised model is still climbing at its largest budget.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.41421v1" target="_blank" rel="noopener">arXiv PDF, page 2</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="662" alt="Figure 4: Sharpe ratio after costs (left) and share of decisions traded (right) by test year, on large, heavily traded stocks. All three models decline. Settings were chosen on 2014, so that year is not an independent test." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Sharpe ratio after costs (left) and share of decisions traded (right) by test year, on large, heavily traded stocks. All three models decline. Settings were chosen on 2014, so that year is not an independent test.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.41421" target="_blank" rel="noopener">arXiv 2612.41421, HTML figure fig_years_test_liquid.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A trading model can be trained directly on the final goal, because past market outcomes supply plenty of supervision. Market data is very noisy, so each training step gives an imprecise signal, and running a large model for each step is expensive. The paper asks whether a fixed compute budget is better spent on learning to predict the market first.</p>
+    <h3>Method</h3>
+    <ul><li>The encoder is trained with LeJEPA, a self-supervised method, on pairs of randomly time-warped views of the same 15-minute window. It is frozen because joint training suppressed information about price changes.</li><li>The transformer predicts the next window&#39;s vector with a mean squared error loss on its 64 leading whitened principal components.</li><li>The trading network is a two-hidden-layer MLP. It also sees the quoted spread, recent volatility, time of day and cost level, and each training step uses 128 whole trading days.</li><li>Both baselines share the encoder and transformer design. One trains the transformer to rank future returns, freezes it, and trains a small trading network on top. The other trains the transformer and trade head together on the Sharpe ratio after costs.</li><li>The authors also derive how to split compute between the two stages from how noisy and how costly each stage&#39;s gradients are. For LeJEPA-WM the rule suggests 95% for prediction, and the experiments used 98%.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Net Sharpe ratio (after trading costs) on liquid stocks, meaning large and heavily traded ones, averaged over ten test years and three seeds: 8.55 for LeJEPA-WM, 7.43 for direct training and 6.81 for return prediction.</li><li>On the full stock sample the order is the same: 11.86, 9.43 and 8.71.</li><li>Feeding the trading network both LeJEPA-WM&#39;s forecast and the return-prediction features raised the liquid-stock Sharpe ratio to 9.61, so the two capture different features.</li><li>As one ten-year portfolio of liquid stocks, LeJEPA-WM returned 14.25% a year after costs, against 11.43% for direct training and 10.49% for return prediction.</li><li>The direct-training portfolio lost 7.86% on its worst day. LeJEPA-WM&#39;s worst day was a loss of 0.42%.</li></ul>
+    <div class="tbl"><table><caption>Backtest after trading costs, 2015 to 2024</caption><thead><tr><th>Measure</th><th>LeJEPA-WM</th><th>Return prediction, then trading</th><th>Direct training on Sharpe</th></tr></thead><tbody><tr><td>Training compute (FLOPs, without the shared encoder&#39;s training)</td><td>3.8×10^17</td><td>1.2×10^18</td><td>1.4×10^18</td></tr><tr><td>Net Sharpe, liquid stocks (15-minute windows)</td><td class="num">8.55</td><td class="num">6.81</td><td class="num">7.43</td></tr><tr><td>Net Sharpe, full stock sample (15-minute windows)</td><td class="num">11.86</td><td class="num">8.71</td><td class="num">9.43</td></tr><tr><td>Portfolio Sharpe, liquid stocks (daily returns)</td><td class="num">5.93</td><td class="num">6.84</td><td class="num">2.54</td></tr><tr><td>Portfolio return, liquid stocks (% a year)</td><td class="num">14.25</td><td class="num">10.49</td><td class="num">11.43</td></tr><tr><td>Portfolio worst day, liquid stocks (%)</td><td class="num">−0.42</td><td class="num">−0.44</td><td class="num">−7.86</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The advantage is shown only for the compute budgets tested. The authors say either baseline may match or surpass the world model given sufficient compute.</li><li>Sharpe ratios and trading decline markedly over the years, and portfolio growth flattens after 2021. The authors say the high early values most likely reflect modern methods applied to older markets, and changing market efficiency.</li><li>The results are backtests that assume the model&#39;s own trades do not affect market dynamics. Trading costs are estimated from quoted spreads.</li></ul>
+    <h3>Try this</h3>
+    <p>On a noisy task with a frozen encoder, train a next-step predictor on its vectors and fit a small task head on the forecasts. Compare it at equal compute with the same predictor trained directly on the task.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Given a fixed compute budget, can learning to predict the world outperform directly learning to act in it? We investigate this question in financial markets, where decision-making decomposes into predicting market outcomes and optimizing a portfolio given that knowledge. Despite known downstream objectives and readily available supervision, the signal-to-noise ratio is exceptionally low. We derive an optimal compute allocation between task-agnostic predictive learning and task-specific policy learning under a local gradient-estimation criterion, showing that the separation can be computationally advantageous even without improving the signal-to-noise ratio of the task-specific objective. We introduce LeJEPA-WM, a financial world model that autoregressively predicts pretrained, frozen market representations, and subsequently train a lightweight policy head to maximize portfolio Sharpe ratio net of transaction costs. Across ten years of backtesting with a robust transaction cost model, our approach achieves higher out-of-sample Sharpe ratios than both direct supervision and a return-prediction baseline at a fraction of their training compute at their largest evaluated compute budgets.</p></div>
+</main>
+</body>
+</html>

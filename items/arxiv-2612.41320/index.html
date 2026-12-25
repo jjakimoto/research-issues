@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark: models rarely fully repair patches that broke working code · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.41320 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.41320/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-25</div>
+  <h1>Benchmark: models rarely fully repair patches that broke working code</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener">Patch-Conditioned Regression Recovery from Partial Success in Coding Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Lang Hong Nguyet Anh and Ho Viet Duc Luong (Hanoi University of Science and Technology)</span><span class="chip">Agentic coding</span><span class="chip t">paper/benchmark</span><span>2026-12-25</span><span>relevance 3.11/4</span><span>25-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.41320" target="_blank" rel="noopener">PDF</a><a href="https://huggingface.co/datasets/DataRepo/pcrr-artifact" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/220" target="_blank" rel="noopener">GitHub Issue #220</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> The task is to repair a coding agent&#39;s patch that fixes the reported issue but breaks code that worked before (a regression). Full recovery repairs the regression and keeps the fix, so undoing the patch does not count.</li><li><strong>Claim.</strong> Models rarely reach full recovery, even though the reported issue is already fixed. The authors show this with Repair-the-Repair, a benchmark of 67 such patches that agents wrote for SWE-bench, a set of real GitHub issues.</li><li><strong>Result.</strong> With one attempt and no test feedback, the best of six model and prompt settings, Qwen3-Coder with a generic prompt, fully recovered 23.9% of patches. The lowest reached 11.9%. Leaving or undoing a patch recovers none.</li><li><strong>Limit.</strong> Models got one attempt without test feedback, so the paper does not show how an agent that reruns tests would do. The 67 patches are a curated set and do not show how common such patches are.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>The 67 patches cover 43 issues. They come from earlier repair attempts, public SWE-bench submissions and published agent runs. The authors planted no regressions by hand.</li><li>Three models try two prompts. The generic prompt asks for a repair that preserves requested behavior. The explicit prompt adds that the patch fixed the issue but caused a regression.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>SWE-bench asks whether an issue gets resolved from the original repository. Repair-the-Repair starts from an agent&#39;s patch that already fixes the issue and causes a regression.</li><li>Self-Refine and Reflexion improve a model&#39;s output through repeated feedback. This paper proposes no such method. It fixes the starting patch and tests what a model does from there.</li><li>AgentLens shows that a passing result can hide very different agent runs, including blind retries. This paper starts from patches that tests show are only partly successful.</li></ul><p class="cmp">Compared with: SWE-bench, Self-Refine, Reflexion, AgentLens</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Models kept the fix more often than they repaired the regression. With the generic prompt, Qwen3-Coder kept the fix for 61.2% of patches and repaired the regression for 26.9%.</li><li>The explicit prompt raised Gemini 3 Flash from 11.9% to 20.9% full recovery. MiniMax M2.5 stayed at 11.9%, and Qwen3-Coder did not gain.</li><li>For 10 of the 14 issues with several patches, Gemini&#39;s outcome differed between starting patches. Much of that difference was whether its edit could be applied.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="762" alt="Figure 1: How the benchmark was built: agent patches are rebuilt on the original repository, deduplicated, and kept only if the fix tests pass and the tests of previously working behavior fail." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>How the benchmark was built: agent patches are rebuilt on the original repository, deduplicated, and kept only if the fix tests pass and the tests of previously working behavior fail.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener">arXiv 2612.41320, HTML figure pcrr1.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="473" alt="Figure 3: Outcomes over the 67 patches. Blue is full recovery, teal kept the fix but left the regression, and gray edits could not be applied. G is the generic prompt, EA the explicit prompt." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Outcomes over the 67 patches. Blue is full recovery, teal kept the fix but left the regression, and gray edits could not be applied. G is the generic prompt, EA the explicit prompt.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.41320" target="_blank" rel="noopener">arXiv PDF, page 8</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1600" height="464" alt="Figure 4: Left: change from generic to explicit prompt in full recovery (blue), fix kept (orange) and regression repaired (green). Right, blue: issues, out of 14, where the outcome differed between starting patches." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Left: change from generic to explicit prompt in full recovery (blue), fix kept (orange) and regression repaired (green). Right, blue: issues, out of 14, where the outcome differed between starting patches.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.41320" target="_blank" rel="noopener">arXiv PDF, page 8</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Benchmarks such as SWE-bench judge a coding agent by whether its final patch resolves the issue. That verdict hides a middle case, where the patch fixes the issue but causes a regression. Undoing the patch throws the fix away, and continuing from it means repairing the regression without losing the fix.</p>
+    <h3>Method</h3>
+    <ul><li>The authors collected agent-written patches, rebuilt each one on the original version of the repository, and removed duplicates for the same issue.</li><li>They ran the SWE-bench tests on each patch. A patch enters the benchmark only if all tests for the requested fix pass and at least one test of previously working behavior fails.</li><li>Each model gets one attempt per patch at temperature 0 and sees no test results. The same tests then grade the repaired repository.</li><li>The explicit prompt, which the paper calls Effect-Aware Recovery, also gives extra context, such as which symbols the patch changed. It does not reveal the tests or the correct repair.</li><li>Fourteen issues have two or more patches, 38 patches in total. For these, the authors change only the starting patch and keep the issue, tests, model and prompt the same.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Many repair edits could not be applied. With the generic prompt, 67.2% of Qwen3-Coder&#39;s edits, 50.7% of Gemini&#39;s and 44.8% of MiniMax&#39;s could be applied and tested.</li><li>With the generic prompt, Qwen3-Coder kept the fix but left the regression for 37.3% of patches. It repaired the regression but lost the fix for 3.0%.</li><li>The explicit prompt raised the regression repair rate by 7.4 points for Qwen3-Coder, 7.5 for Gemini and 3.0 for MiniMax. Qwen3-Coder also kept the fix less often, by 9.0 points.</li><li>Gemini gained 9.0 points in full recovery with the explicit prompt (95% confidence interval 1.5 to 17.6). Six patches recovered only with the explicit prompt, and none only with the generic one.</li><li>Counting only edits that could be applied, outcomes still differed between patches for the same issue. This happened for 2 to 4 of the 14 issues with Gemini and MiniMax, depending on the prompt.</li></ul>
+    <div class="tbl"><table><caption>Generic prompt, share of the 67 patches</caption><thead><tr><th>Model</th><th>Full recovery</th><th>Fix kept</th><th>Regression repaired</th><th>Edit could be applied</th></tr></thead><tbody><tr><td>Qwen3-Coder</td><td class="num">23.9%</td><td class="num">61.2%</td><td class="num">26.9%</td><td class="num">67.2%</td></tr><tr><td>Gemini 3 Flash</td><td class="num">11.9%</td><td class="num">43.3%</td><td class="num">14.9%</td><td class="num">50.7%</td></tr><tr><td>MiniMax M2.5</td><td class="num">11.9%</td><td class="num">34.3%</td><td class="num">17.9%</td><td class="num">44.8%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The benchmark measures one attempt without test feedback, not a full agent that can run tests and try again.</li><li>Qwen3-Coder used a different edit format from Gemini and MiniMax, so the scores are not a controlled ranking of the three models.</li><li>The comparison of patches for the same issue covers 14 issues with one generation per patch. It does not measure how much a model&#39;s outcome varies on the same patch.</li></ul>
+    <h3>Try this</h3>
+    <p>Take the 67 patches and the scripts from the authors&#39; Hugging Face dataset, run one repair attempt per patch with your own model, and grade it with the SWE-bench Docker tests.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Autonomous coding agents are typically evaluated by whether they ultimately produce a patch that resolves a software issue. Yet an agent may reach an intermediate state that is neither a complete failure nor a correct solution: its edit can fix the requested behavior while introducing regressions in functionality that previously worked. We study recovery from such states through Patch-Conditioned Regression Recovery (PCRR), where an agent must repair the introduced regression without undoing the target fix already achieved. We introduce Repair-the-Repair, a benchmark of 67 behaviorally verified partial-success states spanning 43 SWE-bench issues, constructed from naturally occurring coding-agent outputs and execution trajectories. Across three model families and two recovery conditions, complete recovery remains difficult, with Recovery@1 ranging from only 11.9% to 23.9%. Recovery failures are also structured: models more often preserve the target fix while leaving the regression unresolved than repair the regression at the cost of losing the fix. Explicitly exposing the two recovery obligations consistently increases regression repair, but its effect on target preservation and complete recovery is model dependent. Finally, 14 issues contain multiple verified PCRR states, enabling controlled analysis of candidate-state dependence. Recovery outcomes frequently differ across states for the same issue, and behavioral divergence remains even after restricting analysis to applicable recovery edits. These results show that post-action recoverability depends not only on the software issue but also on the intermediate state created by the agent, motivating agent resilience as a complementary dimension of coding-agent evaluation.</p></div>
+</main>
+</body>
+</html>

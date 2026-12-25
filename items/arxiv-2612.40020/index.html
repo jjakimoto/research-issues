@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEPA prompt optimizer gains a memory of past rewrites · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.40020 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.40020/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-25</div>
+  <h1>GEPA prompt optimizer gains a memory of past rewrites</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.40020" target="_blank" rel="noopener">MEM-GEPA: Experience-Driven Evolution of LLM-Based Agents through Mutation Memory</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Nikanjam et al. (Huawei Canada)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-25</span><span>relevance 3.31/4</span><span>28-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.40020" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.40020v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/218" target="_blank" rel="noopener">GitHub Issue #218</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> The task is to improve an LLM agent by automatically rewriting its prompt. GEPA, an existing optimizer, has an LLM study its runs and propose rewrites, but keeps no retrievable record of why each was tried and what it changed.</li><li><strong>Claim.</strong> MEM-GEPA, which gives GEPA a memory of past rewrites, finds higher-scoring prompts than GEPA in most tested settings. It logs each rewrite&#39;s reason, edit and score change. The LLM sees the log entries behind the current prompt before rewriting it.</li><li><strong>Result.</strong> A Qwen3-8B agent worked in a simulated office with email, calendar and project tools. With MEM-GEPA&#39;s best prompts it solved 86.67% of 60 validation tasks, averaged over three runs, against 82.78% with GEPA&#39;s.</li><li><strong>Limit.</strong> Those 60 tasks also scored candidate prompts during optimization, and the paper reports no separate test for the agent. With Qwen3-8B, MEM-GEPA&#39;s prompts did not beat the starting prompt on IFBench, an instruction-following test.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each log entry holds the old prompt, the LLM&#39;s reason for the rewrite, the text diff, whether the rewrite was accepted and how each score changed.</li><li>To rewrite a prompt, MEM-GEPA walks back through that prompt&#39;s ancestors, takes the few latest log entries and shows them to the LLM as examples.</li><li>Each new prompt is tested on a small batch of tasks, then on validation tasks if it improves. The log covers one optimization run, not several.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>MemAPO stores successful reasoning strategies and error patterns. MEM-GEPA stores individual rewrites, each with its reason and score change.</li><li>SkillOpt edits agent skills and keeps rejected edits as negative feedback. MEM-GEPA links each edit to its parent prompt, reason and outcome, and looks entries up by ancestry.</li><li>GEPA also has a merge step. MEM-GEPA leaves it out in this study, so each log entry has one line of parent prompts.</li></ul><p class="cmp">Compared with: MemAPO, SkillOpt, GEPA</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>With Mistral-Small-3.2-24B, MEM-GEPA had the highest mean test score on all four benchmarks (questions, claim checking, instructions, math). It beat GEPA by 2.33 to 3.33 percentage points.</li><li>With the smaller Qwen3-8B, MEM-GEPA beat GEPA by 2.11 percentage points on both the question and claim-checking benchmarks. On math, it scored below GEPA.</li><li>The choice of log entries matters. When the entries were picked at random, the office agent&#39;s best validation score was 78.89%, below GEPA&#39;s 82.78%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="985" alt="Figure 1: How MEM-GEPA rewrites a prompt. It traces the current prompt back to the starting prompt, retrieves the latest log entries on that path, shows them to the LLM, then evaluates and logs the new rewrite." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>How MEM-GEPA rewrites a prompt. It traces the current prompt back to the starting prompt, retrieves the latest log entries on that path, shows them to the LLM, then evaluates and logs the new rewrite.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.40020" target="_blank" rel="noopener">arXiv 2612.40020, HTML figure lineage_flow_updated.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="887" alt="Figure 3: Validation score of the office agent, averaged over three runs. MEM-GEPA peaks at 1,000 rollouts (task runs). GEPA and the version with randomly chosen log entries peak at 700. Shading shows one standard deviation." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Validation score of the office agent, averaged over three runs. MEM-GEPA peaks at 1,000 rollouts (task runs). GEPA and the version with randomly chosen log entries peak at 700. Shading shows one standard deviation.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.40020" target="_blank" rel="noopener">arXiv 2612.40020, HTML figure gepa_memory_comparison_by_rollouts.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1119" height="712" alt="Figure 2a: HotpotQA with Qwen3-8B. Lines show validation scores and stars show test scores. MEM-GEPA has the highest mean test score, while GEPA has the highest mean validation score." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2a from the paper</span><span class="kind">result</span>HotpotQA with Qwen3-8B. Lines show validation scores and stars show test scores. MEM-GEPA has the highest mean test score, while GEPA has the highest mean validation score.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.40020" target="_blank" rel="noopener">arXiv 2612.40020, HTML figure hotpotqa_qwen8b_v4.jpg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Prompt optimizers such as GEPA improve an agent by trying many rewrites of its instructions. Each try shows what was changed, why, and whether scores rose or fell. GEPA does not store this as an explicit record, so the authors argue that lessons from earlier tries are hard to reuse systematically.</p>
+    <h3>Method</h3>
+    <ul><li>MEM-GEPA keeps GEPA&#39;s loop: pick a prompt from the pool, have an LLM reflect on its runs, propose a rewrite and evaluate it.</li><li>Every evaluated rewrite becomes a log entry with five parts: parent prompt, reflection, text diff, outcome (accepted or rejected) and the change in each objective. Parent and child are scored on the same small batch.</li><li>Before each reflection, the method follows the selected prompt&#39;s ancestors and adds their most recent log entries to the reflection prompt. It uses three entries on the benchmarks and five for the office agent.</li><li>The benchmarks are HotpotQA, HoVer, IFBench and LiveBench-Math, run with Qwen3-8B and Mistral-Small-3.2-24B on three seeds, with the rollout budgets of the original GEPA study.</li><li>The agent test uses 300 tasks from NVIDIA NeMo Gym&#39;s workplace_assistant, split into 240 for optimization and 60 for validation. Only the system prompt is optimized.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On test scores, MEM-GEPA&#39;s mean is above GEPA&#39;s in seven of the eight model and benchmark pairs. The exception is LiveBench-Math with Qwen3-8B, 56.98 against 59.61.</li><li>On the office agent, MEM-GEPA reached 86.67% at 1,000 rollouts (runs of the agent on a task). GEPA peaked at 82.78% and random retrieval at 78.89%, both at 700 rollouts.</li><li>MEM-GEPA found its best validation prompt with the fewest rollouts in three of the eight pairs, all with Mistral-Small-3.2-24B. On HotpotQA it needed 3,772 rollouts against 5,964 for GEPA.</li><li>More log entries did not always help. Three entries gave the best test scores on HotpotQA and IFBench for both models, while the office agent did best with five (86.67%, against 82.22% with three).</li><li>An LLM judge labelled 57.1% to 64.4% of Mistral-Small-3.2-24B&#39;s accepted HotpotQA rewrites as useful reuse of earlier ones, against 44.2% to 50.0% for Qwen3-8B, which copied more.</li></ul>
+    <div class="tbl"><table><caption>Mean test score over three runs (higher is better)</caption><thead><tr><th>Benchmark</th><th>Model</th><th>Starting prompt</th><th>GEPA</th><th>MEM-GEPA</th></tr></thead><tbody><tr><td>HotpotQA</td><td>Mistral-Small-3.2-24B</td><td class="num">51.78</td><td class="num">60.89</td><td class="num">64.22</td></tr><tr><td>HotpotQA</td><td>Qwen3-8B</td><td class="num">40.22</td><td class="num">58.67</td><td class="num">60.78</td></tr><tr><td>HoVer</td><td>Mistral-Small-3.2-24B</td><td class="num">38.89</td><td class="num">46.00</td><td class="num">48.33</td></tr><tr><td>HoVer</td><td>Qwen3-8B</td><td class="num">36.33</td><td class="num">49.00</td><td class="num">51.11</td></tr><tr><td>IFBench</td><td>Mistral-Small-3.2-24B</td><td class="num">37.81</td><td class="num">39.63</td><td class="num">42.63</td></tr><tr><td>IFBench</td><td>Qwen3-8B</td><td class="num">38.77</td><td class="num">36.28</td><td class="num">38.27</td></tr><tr><td>LiveBench-Math</td><td>Mistral-Small-3.2-24B</td><td class="num">36.61</td><td class="num">36.57</td><td class="num">39.17</td></tr><tr><td>LiveBench-Math</td><td>Qwen3-8B</td><td class="num">55.81</td><td class="num">59.61</td><td class="num">56.98</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The authors say the benefit depends on the model and the task. With Qwen3-8B, MEM-GEPA scored 38.27 on IFBench against 38.77 for the starting prompt, and trailed MIPROv2 and GEPA on LiveBench-Math.</li><li>Averages come from three runs, and some gaps are smaller than the spread. On HotpotQA with Qwen3-8B, the scores are 60.78 ± 2.70 for MEM-GEPA and 58.67 ± 2.08 for GEPA.</li><li>The agent result covers one environment, one model and 60 validation tasks. The benchmark comparison with random retrieval uses a single run.</li></ul>
+    <h3>Try this</h3>
+    <p>In an existing GEPA setup, log each rewrite&#39;s reason, diff and score change, and add the three latest entries from the current prompt&#39;s ancestors to the reflection prompt. Compare it with randomly chosen entries, as the paper does.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Agents increasingly need to improve their behavior on complex tasks through repeated execution, evaluation, and adaptation. However, improvement attempts are often treated as individual steps, leaving limited persistent knowledge of which modifications were tried, why they were proposed, and what consequences they produced. We propose MEM-GEPA, an experience-driven extension of GEPA that introduces a persistent Mutation Experience Memory (MEM) to record structured parent-child mutation experiences. Each experience captures the parent instruction, the reflection motivating the mutation, the resulting textual change, its outcome, and the observed objective changes. Relevant experiences are retrieved during subsequent reflection, enabling the optimization process to build on previous mutation attempts rather than treating each mutation as an isolated step. We evaluate MEM-GEPA on four benchmarks and an interactive multi-step tool-using agent in NVIDIA NeMo Gym. In benchmarks, MEM-GEPA achieves higher test scores than GEPA in several settings of models and tasks, although its benefits vary between models and tasks. In the interactive agent experiment, MEM-GEPA achieves a mean validation score of 86.67%, compared with 82.78% for GEPA, at their respective best-performing rollout checkpoints across three independent runs. These results suggest that persistent optimization experience can improve the evolution of LLM-based agents, while highlighting the dependence of its effectiveness on the underlying model and task.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A protocol that keeps permissions attached when agents summarize context · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.40743 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.40743/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-25</div>
+  <h1>A protocol that keeps permissions attached when agents summarize context</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.40743" target="_blank" rel="noopener">Authorization-Preserving Context for AI Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Genliang Zhu et al. (Accentrust, Georgia Institute of Technology, University of Illinois Urbana-Champaign)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-25</span><span>relevance 3.24/4</span><span>88-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.40743" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.40743v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/219" target="_blank" rel="noopener">GitHub Issue #219</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> The task is to keep permissions intact when an AI agent summarizes, saves or hands off its context (the text sent to the model). Summaries can drop safety rules or turn untrusted text into instructions.</li><li><strong>Claim.</strong> Permissions survive lossy summaries when they are kept outside the text. The paper&#39;s protocol gives each piece of context a signed record of its allowed role, task and rules, and checks every request part against these records.</li><li><strong>Result.</strong> In a test without a model, all 963 shortening steps on public agent skills (instruction packages) and related data kept six checked record properties, including source, purpose and rules. The verifier rejected all 4,815 records with one property deleted.</li><li><strong>Limit.</strong> The shortening used fixed rules, such as keeping only the first bytes, and no model-written summaries. The protocol was not installed in a real agent. The tests called no model provider and did not measure speed or task quality.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each piece of context gets a signed record when it enters: source, highest allowed role (such as user or system), task, expiry and rules. Its text cannot raise its permissions.</li><li>When text is summarized, trusted code writes the summary&#39;s record. The summary&#39;s role can be no higher than the lowest input&#39;s, and all input rules and sources carry over.</li><li>A final gate links every part of the request to a record, rechecks expiry and revocation, then seals the request so a sender can claim it only once.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Continuity manifests sign a context&#39;s identity and how it was transformed. This protocol also checks every part of the final request, including tool schemas or wrappers added late.</li><li>Constraint pinning and typed retention keep selected rules or task state through summarization. This protocol keeps the full set of permissions and rules outside the summarized text.</li><li>Fei et al. credit only authenticated user text carried verbatim across summarization. This protocol applies the same principle to every part of the request, and to checkpoints and handoffs.</li></ul><p class="cmp">Compared with: Continuity manifests, Constraint pinning and typed retention, Fei et al.</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>A separate checker accepted all three valid traces (signed logs of a reference run with no model). It rejected all 78 traces that had one planted fault.</li><li>The 78 faulty traces came from 39 fault types, each applied to Codex CLI and Gemini CLI request formats. Rejections used 26 error codes, not one generic failure.</li><li>Request decoders for Codex CLI and Gemini CLI accepted their valid test requests, with 32 and 9 parts, and rejected the invalid ones. They were not installed in either tool.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1140" height="715" alt="Algorithm 2: How a summary or other rewrite is certified. An untrusted step produces the text (line 6), and the monitor computes its sources, role and limits from all inputs (line 8)." loading="lazy"></a>
+      <figcaption><span class="figlab">Algorithm 2 from the paper</span><span class="kind">method</span>How a summary or other rewrite is certified. An untrusted step produces the text (line 6), and the monitor computes its sources, role and limits from all inputs (line 8).<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.40743v1" target="_blank" rel="noopener">arXiv PDF, page 19</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1140" height="435" alt="Table 3: Checker outcomes on signed logs of reference runs: three valid traces accepted, and every trace with a planted fault (mutant) rejected." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 3 from the paper</span><span class="kind">result</span>Checker outcomes on signed logs of reference runs: three valid traces accepted, and every trace with a planted fault (mutant) rejected.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.40743v1" target="_blank" rel="noopener">arXiv PDF, page 28</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1140" height="345" alt="Table 4: Shortening steps that kept the checked relations, and control cases with one relation removed that were rejected, for three public data sources." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 from the paper</span><span class="kind">result</span>Shortening steps that kept the checked relations, and control cases with one relation removed that were rejected, for three public data sources.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.40743v1" target="_blank" rel="noopener">arXiv PDF, page 29</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent runtimes keep rebuilding the request they send to a model from user turns, tool results, files, memory and summaries. Earlier studies found that this step can place low-trust text in a high-trust message role, and that repeated summarization can drop approval or safety limits. A signature on the context does not help if the runtime adds a tool schema or wrapper after signing.</p>
+    <h3>Method</h3>
+    <ul><li>Collectors admit each source as a typed fragment: the text plus a signed record of role ceiling, scope (tenant, principal, task, agent, session), purpose, validity, rules, parents and revocation state.</li><li>Every summary, trim or checkpoint gets a certificate. Trusted code computes the output&#39;s limits as the strictest combination of all inputs that were read. The summarizer only supplies text.</li><li>Moving context to another task or session needs an exact, single-use grant. Data imported this way is fixed to the lowest, non-instruction role.</li><li>The final gate splits the request into all parts that can affect the model, maps each to at least one fragment, and seals the exact request for one claim.</li><li>Before an action commits, a second gate checks it against the current task grant and all inherited rules. The proofs cover the full design under eight stated assumptions.</li></ul>
+    <h3>Results</h3>
+    <ul><li>The checker accepted two 15-event traces and one 10-event trace that moves context to a different task and session. It rejected all 78 faulty traces.</li><li>On 50 public skills, 15 units from a summarization study (COMPINT) and 256 sampled GitSkills units, all 963 shortening steps kept the six checked relations.</li><li>The verifier rejected all 4,815 control cases, each with one of five relations removed.</li><li>A source audit of fixed Codex CLI and Gemini CLI versions verified 30 candidate hook locations and 23 excluded paths. The authors do not count these matches as enforcement.</li></ul>
+    <div class="tbl"><table><caption>Shortening steps that kept the record, and altered records rejected (Table 4)</caption><thead><tr><th>Source</th><th>Units tested</th><th>Steps that kept the record</th><th>Altered records rejected</th></tr></thead><tbody><tr><td>Public Skills</td><td class="num">50</td><td>150/150</td><td>750/750</td></tr><tr><td>COMPINT</td><td class="num">15</td><td>45/45</td><td>225/225</td></tr><tr><td>GitSkills</td><td class="num">256</td><td>768/768</td><td>3,840/3,840</td></tr><tr><td>Total</td><td></td><td>963/963</td><td>4,815/4,815</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The guarantees assume that every model request and every protected action passes through the protocol&#39;s gates. The evaluation did not modify Codex CLI or Gemini CLI to enforce this.</li><li>The implementation stops at a local claim and a local commit marker. It sends no request and performs no external action. Data import, source refresh and explicit denials were not run.</li><li>The test on public skills does not score the quality of the shortened text or show that any skill triggered an attack. The paper reports no comparison with another defense.</li></ul>
+    <h3>Try this</h3>
+    <p>The paper links no code. A small test of the idea is to store source, role and rules for each context item in a side table, summarize the items, and check that every part of the next request still maps to an entry.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Long-horizon AI agents assemble provider requests from instructions, tool results, summaries, checkpoints, and handoffs. Source authentication alone cannot prevent the final request from becoming incomplete, role-elevated, cross-scope, stale, or detached from a later effect. We present a request-complete protocol for authorization-preserving context lifecycles. Typed fragments retain source authority, native-role ceilings, scope, purpose, validity, obligations, lineage, and revocation epochs outside lossy text. Proof-carrying transformations preserve their meet; a current-state gate seals an exhaustively covered request and a uniquely claimable outbox entry; a response certificate binds to the successful claim; and effect certificates bind a local committed-state marker to that request. Formal semantics establish non-amplification, obligation preservation, scope-safe mobility, freshness, and effect confinement under complete-mediation assumptions. Our evaluation implementation provides a reference lifecycle, an independent checker, and closed-world logical-request adapters for frozen Codex CLI and Gemini CLI versions. A source audit verifies 30 hook anchors, 30 unique source blobs, and 23 fail-closed exclusions. The checker accepts two valid 15-event complete-lifecycle traces and one valid 10-event cross-scope migration trace, and rejects 78 traces from 39 mutants. An external audit covers 50 license-eligible public Skills with 914 closure entries, 15 COMPINT units, and a deterministic 256-unit GitSkills sample. All 963 transformations preserve six audited capsule relations; all 4,815 field-removal controls are rejected. These provider-free results establish the stated logical and static evidence boundaries. The unique claim is not a network-send observation, and the committed-state marker is not an external effect.</p></div>
+</main>
+</body>
+</html>
