@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research TLDR: 2026-12-26</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap narrow nl">
+  <nav class="crumb">Research TLDR · 20261226-daily</nav>
+  <div class="eyebrow">Daily newsletter · papers and articles</div>
+  <h1>Research TLDR: 2026-12-26</h1>
+  <p class="muted">1 item picked from 283 scored: 0 papers and 1 article. The top 1 in full.</p>
+  <h2>🏆 Today&#39;s top 1</h2>
+  <article class="item">
+    <div class="kline"><span class="kb article">📰 Article</span></div>
+    <h3>1. <a href="https://jjakimoto.github.io/research-issues/items/web-16fc53a67e/">Models edit files fine with only a bash tool</a> <span class="rt">(5 minute read)</span></h3>
+    <p class="il">Agentic coding · ytimesy blog · <em>Bash is the only tool a coding agent needs</em></p>
+    <p class="il"><a href="https://jjakimoto.github.io/research-issues/items/web-16fc53a67e/" target="_blank" rel="noopener">TLDR page</a> · <a class="art" href="https://ytimesy.com/blog/bash-only" target="_blank" rel="noopener">Article</a> · <a href="https://github.com/jjakimoto/research-issues/issues/225" target="_blank" rel="noopener">GitHub Issue #225</a></p>
+    <figure class="fig lead"><a class="zoom" href="https://jjakimoto.github.io/research-issues/items/web-16fc53a67e/fig-1.png" target="_blank" rel="noopener"><img src="https://jjakimoto.github.io/research-issues/items/web-16fc53a67e/fig-1.png" alt="Image 1: Times each model used bash against write and edit with all four tools. With only bash, input tokens fell 38%, 33%, 21% and 20%." loading="lazy"></a><figcaption><span class="figlab">Image 1</span>Times each model used bash against write and edit with all four tools. With only bash, input tokens fell 38%, 33%, 21% and 20%.</figcaption></figure>
+    <div class="keys sm"><div class="klab">🔑 Takeaways</div><ul><li><strong>Topic.</strong> Coding agents usually give the model four tools for files: read, write, edit and bash (a shell). This post asks whether current models still need the first three, using ten small editing tasks.</li><li><strong>Claim.</strong> Bash alone is enough for file work. The author removed read, write and edit from the ytimesy agent, and the models make the same edits with shell commands.</li><li><strong>Evidence.</strong> In the author&#39;s full agent, GPT-6.3 Astra passed 10/10 tasks with four tools and with only bash. Only bash used 20,070 input tokens against 48,580, a 59% drop.</li><li><strong>Limit.</strong> The ten tasks were picked by the author, who removed the tools from their own agent. The real-work check covers 8 weeks of one person&#39;s Claude Code history.</li></ul></div>
+    <div class="tlsec"><div class="lab">💬 Argument</div><ul><li>Input tokens count everything the model reads before each step, including its list of tools, so fewer tools and fewer steps mean less to reread.</li><li>The author deleted read, write and edit from their agent. It keeps bash, code mode and its other tools.</li></ul></div>
+    <div class="tlsec"><div class="lab">🔍 Findings</div><ul><li>GPT still reached for edit when it was there. Without it, GPT made the same edits through bash, passed the same checks and finished in fewer steps.</li><li>Quotes, backticks and Makefile tabs, where shell editing used to fail, were among bash&#39;s biggest token savings.</li><li>In the author&#39;s real Claude Code history, Opus 5.6 used the edit tool only on memory notes and never on code.</li></ul></div>
+    <div class="tlsec"><div class="lab">⚠️ Caveats</div><ul><li>The ten tasks were chosen by the author, so they may not cover how other teams edit code.</li><li>Smaller GPT models passed 26 of 30 tasks both with and without the tools, so the post shows no loss there.</li></ul></div>
+  </article>
+  <h2>⚡ Quick Links</h2>
+  <p class="muted">The next items by rank below the newsletter's cut; one sentence each, written from the abstract only.</p>
+  <ol class="ql">
+    <li><strong>Factor Structure and Apparent Causal Precedence in US Equity Returns</strong> <span class="muted">(from abstract)</span>: Most lead-lag structure among 78 US equities is an artifact of one common factor; removing it cuts significant Granger pairs from 37.3% to 1.7%.</li>
+    <li><strong>No Matter What I Say Later: Do AI Models Keep a Standing Rule When its Author Pushes Back?</strong> <span class="muted">(from abstract)</span>: Across 426 sittings, six frontier models kept a standing rule against its author&#39;s pushback depending on wording, and none misreported its own behaviour.</li>
+    <li><strong>Point-in-Time Screening of U.S. Public-company Filings: Fraud Risk Flags with Traceable Evidence</strong> <span class="muted">(from abstract)</span>: A point-in-time screener on SEC filings flags 34.7% of later enforcement cases a median of 19 months early, and hindsight labels inflate recall of other models.</li>
+    <li><strong>Conditional Information in Equity Options for Liquidity Forecasting: Evidence from Indian Market Stress</strong> <span class="muted">(from abstract)</span>: Call and put activity improves out-of-sample liquidity forecasts more during market stress than outside it in Indian equities, especially for less-liquid stocks.</li>
+    <li><strong>How Predictable are Hedge Fund Trades? Habit versus Selection in 13F Filings</strong> <span class="muted">(from abstract)</span>: Hedge fund trades in 13F filings are predictable mainly from habit, and the predictions are not profitable to trade.</li>
+  </ol>
+  <h2>🎲 Explore pick</h2>
+  <p class="explore"><strong>When Reserve Prices Suffice: Mean-Residual-Life Characterization and Cutoff-Spreading Lotteries in Auctions with Convex Aftermarkets</strong> <span class="muted">(other · relevance 0.37/4 · from abstract)</span>: When is a deterministic second-price auction with reserve pricing and cutoff disclosure optimal?</p>
+  <p class="muted">Picked at random from below the cut, so your 👍/👎 also covers what the filter drops · <a href="https://github.com/jjakimoto/research-issues/issues/226" target="_blank" rel="noopener">GitHub Issue #226</a></p>
+</main>
+<footer class="narrow">
+  <p>👍/👎 or comment on the item Issues to tune future picks</p>
+</footer>
+</body>
+</html>
