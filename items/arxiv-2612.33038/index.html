@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coarse deletion hides memory loss that target-only scores miss · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.33038 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.33038/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-26</div>
+  <h1>Coarse deletion hides memory loss that target-only scores miss</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.33038" target="_blank" rel="noopener">AgentForgetBench: A Benchmark for Deletion Granularity in Agent Memory</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Qingchuan Lyu et al. (Meta Platforms)</span><span class="chip">Agentic coding</span><span class="chip t">paper/benchmark</span><span>2026-12-22</span><span>relevance 3.48/4</span><span>24-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.33038" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.33038" target="_blank" rel="noopener">PDF</a><a href="https://github.com/QCLyu/agentforgetbench" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/234" target="_blank" rel="noopener">GitHub Issue #234</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Agents must delete outdated facts from memory, but each delete acts on a unit: one fact (object), one message (event), or a group (association). If the unit also holds valid facts, called siblings, they are erased too.</li><li><strong>Claim.</strong> Coarser deletion erases valid memory that target-only scores miss. AgentForgetBench applies the same proposed deletions at each granularity and scores outdated targets, valid siblings and collateral (valid records never proposed for deletion) separately.</li><li><strong>Result.</strong> On Open Food Facts with three answering models, one deletion policy (keyed revoke) kept target accuracy within 0.3 points between object and event deletion. Event deletion dropped valid-sibling accuracy below 1% on every model.</li><li><strong>Limit.</strong> The compaction test uses a simulated lossless compactor, so deployed LLM auto-compactors, which lose information, are untested.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Three answering models (GLM-5.3 Flash, Muse Spark 1.3, Qwen 3.5 9B) answer from top-five BM25 retrieval on Lichess chess games and Open Food Facts product revisions. They are not ranked.</li><li>Two synthetic worlds with exact labels run four policies (no-forget, keyed revoke, FIFO, utility pruning) for 2000 steps, using a fixed-rule answerer instead of an LLM.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Bemula probes untargeted facts after forget requests but holds granularity fixed. AgentForgetBench runs the same proposed deletions at several granularities.</li><li>AfterDeleteBench extends deletion to derived summaries. Neither it nor Bemula holds a policy&#39;s proposal fixed across granularities to measure valid-record loss.</li><li>Conversational memory corpora bundle many facts per turn or session and score target freshness without counting valid records erased alongside an outdated one. This benchmark counts them.</li></ul><p class="cmp">Compared with: Bemula, AfterDeleteBench, Conversational corpora</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>In Open Food Facts compaction, lossless rewriting keeps 100% of valid siblings in storage, yet BM25 sibling accuracy is 61.6%, against 98.8% for uncompacted storage.</li><li>In Mem0 stress tests, a rule to change only the updated fact raised third-update clean updates by 28.3 points on GLM and 16.7 points on Muse, versus default prompts.</li><li>In the synthetic Factual world, switching from object to association deletion lowers stale actions only by collapsing retention below 5% and wiping 1,670-2,657 valid records per run.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="478" alt="Figure 1: Deletion granularities (object, event, association) and headline failures: lossless summary rewriting still cuts retrieval, and an explicit fact-level rule improves Mem0 updates." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Deletion granularities (object, event, association) and headline failures: lossless summary rewriting still cuts retrieval, and an explicit fact-level rule improves Mem0 updates.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.33038" target="_blank" rel="noopener">arXiv 2612.33038, HTML figure overview_results.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="501" alt="Figure 3: Target accuracy stays near ceiling under object and event deletion on Open Food Facts and Lichess, while valid-sibling accuracy drops sharply. Bystander records decay as deletions accumulate." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Target accuracy stays near ceiling under object and event deletion on Open Food Facts and Lichess, while valid-sibling accuracy drops sharply. Bystander records decay as deletions accumulate.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.33038" target="_blank" rel="noopener">arXiv 2612.33038, HTML figure off_catalogue_results.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="529" alt="Figure 4: Coarse deletion helps only when it matches the change scope (synthetic worlds). Open Food Facts compaction lowers Recall@5 below the uncompacted baseline even with no deletions." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Coarse deletion helps only when it matches the change scope (synthetic worlds). Open Food Facts compaction lowers Recall@5 below the uncompacted baseline even with no deletions.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.33038" target="_blank" rel="noopener">arXiv 2612.33038, HTML figure scope_and_compaction.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent memory goes stale, so stores delete outdated records. Each delete removes a whole unit (a fact, a message or a file group), and that unit may also hold valid facts. Existing benchmarks score the outdated item at one fixed granularity, so they cannot see this damage.</p>
+    <h3>Method</h3>
+    <ul><li>Each probe record has a role: an outdated target, a valid sibling in the same unit, a bystander (a valid record from another product in the same store), or collateral (any unproposed record the executor deletes).</li><li>A forgetting policy proposes records to delete. One shared executor then applies that fixed proposal at object, event or association granularity, so policy and granularity effects separate.</li><li>Metrics are kept apart: changed-item outcomes (target accuracy or stale-action rate), unchanged-item preservation (sibling accuracy or retention), and valid collateral. Abstaining counts as wrong.</li><li>Three harnesses run the tests: a controlled deletion loop on natural streams and synthetic worlds, a connector to MemMachine and Graphiti, and Mem0 with an editing model.</li><li>Panels: Lichess chess replays, Open Food Facts revisions with simulated compaction, Pokemon Showdown format bans, synthetic worlds, and audits of three deployed stores.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Lichess: target accuracy differs by at most 1.5 points across granularities, whereas event deletion cuts mixed-event sibling accuracy by 56.5-71.0 points across all three answering models.</li><li>Open Food Facts: under keyed revoke, target accuracy stays within 0.3 points across granularities, yet event deletion drops sibling accuracy below 1% on every model.</li><li>MemMachine: deleting derived features directly raised accuracy from 25.0% to 41.1%, while deleting source events removed none of the derived features.</li><li>Compaction: lossless rewriting keeps 100% of valid siblings in storage, yet BM25 sibling accuracy is 61.6%, against 98.8% for uncompacted storage.</li></ul>
+    <div class="tbl"><table><caption>Lichess sibling accuracy by deletion granularity (keyed revoke, GLM-5.3 Flash)</caption><thead><tr><th>Granularity</th><th>Target accuracy</th><th>Sibling accuracy</th></tr></thead><tbody><tr><td>Object</td><td class="num">96.7%</td><td class="num">90.5%</td></tr><tr><td>Event</td><td class="num">95.2%</td><td class="num">34.0%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The Lichess prevalence depends on the authors&#39; encoding of moves into square records, and Open Food Facts targets are catalog revisions, not verified product changes.</li><li>The deployed-store panels are modest slices of mapped cases that rest on adjudicated model mappings, and MemMachine has no no-deletion arm.</li><li>The Mem0 study has no matched-length neutral-instruction arm, so prompt length and rule content cannot be separated.</li></ul>
+    <h3>Try this</h3>
+    <p>When you evaluate a forgetting policy for an agent, score valid siblings and collateral next to target accuracy, and run the policy at more than one deletion granularity.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Agent memories go stale as the world changes, and every deletion in a harness acts at an object (one fact), event (one message), or association (file or group) granularity. When a granularity bundles outdated and valid facts, deleting it erases valid memory too, yet existing benchmarks rarely isolate granularity from policy. We introduce AgentForgetBench, spanning three natural streams (Lichess, Open Food Facts with simulated compaction, Pokemon Showdown), synthetic worlds, and three deployed-store audits (Graphiti mixing, MemMachine derived deletion, Mem0 editing). It holds policy proposals fixed across granularities and separates target removal from collateral loss on GLM-5.3 Flash, Muse Spark 1.3, and Qwen 3.5 9B. We find: (1) summary compaction causes retrieval loss even lossless rewriting cannot fix; (2) when an LLM edits multi-fact Mem0 entries, default prompts break down after three updates, whereas appending an explicit rule to update only changed facts lifts clean updates while keeping untouched facts; and (3) across four policies in synthetic worlds, granularity shifts outcomes more than policy choice, flips top rankings, and has no universal winner. Agent memory systems need traceable summaries and adaptive deletion scope, while forgetting benchmarks should declare deletion granularity and report targets, valid siblings, and collateral together. GitHub Repo: https://github.com/QCLyu/agentforgetbench.</p></div>
+</main>
+</body>
+</html>

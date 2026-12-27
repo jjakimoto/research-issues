@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gating agent self-edits by what they break limits regressions · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.35114 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.35114/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-26</div>
+  <h1>Gating agent self-edits by what they break limits regressions</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.35114" target="_blank" rel="noopener">CLS-RSI: Complementary Learning Systems for Recursive Self-Improving Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>CLS-RSI authors (arXiv)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.89/4</span><span>28-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.35114" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.35114" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/227" target="_blank" rel="noopener">GitHub Issue #227</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> RSI agents rewrite their own harness (prompts, skills, code) around a frozen model. An edit learned from a few failures acts on every later input, so the benchmark mean can rise while correct answers turn wrong.</li><li><strong>Claim.</strong> Gating each edit by the tasks it breaks, not the mean, limits regressions. CLS-RSI admits a scoped edit if it fixes more probe tasks than it breaks, then promotes it only if held-out tasks lose no more than noise.</li><li><strong>Result.</strong> On nine benchmarks, CLS-RSI averages a score of 77.11, against 68.35 for the strongest of twelve published methods (RRSI). On Terminal-Bench 2.0 it passes 83.33% of tasks, against 66.67% for the initial harness.</li><li><strong>Limit.</strong> The method needs verifiable outcomes, such as exact match or unit tests, to count flips. It is tested with one target model, and baselines are compared by reported scores without separating overfitting from extra test-time compute.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Wake stage: after each training batch, a worker proposes skills, prompt rules or code from examples. It is admitted only if it fixes more probe tasks than it breaks.</li><li>Sleep stage: an audit drops skills that are not missed and narrows skills tied to regressions. Skills that helped as often as they harmed may become core rules.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Most recent harness methods select candidates by aggregate score, which can hide the tasks an edit breaks. CLS-RSI admits each edit by its paired fixes and breaks on individual tasks.</li><li>Harness continual learning commits a candidate only if an anchor set stays solved. CLS-RSI also requires held-out tasks to show no loss beyond noise before a skill enters the core.</li><li>CLS-inspired learners keep both speeds in network weights. CLS-RSI keeps them in a harness: scoped skills are the fast store, the always-on core the slow one.</li></ul><p class="cmp">Compared with: Harness continual learning, CLS-inspired learners</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On source tasks CLS-RSI averages 78.40 against 73.77 for GEPA. Near-domain it averages 80.62 against 76.79 for SkillOpt, and out of domain 68.13 against 53.42 for Evo-Harness.</li><li>On DeepSearchQA, 10 of the 12 published optimizers fall below the initial harness, by up to 18 points. CLS-RSI is the only method above its initial harness on all nine.</li><li>Against the initial harness on QA, the CLS-RSI harnesses fix 9.6–17.5% of questions and break 0.3–5.0%. Two runs of one unchanged harness disagree on about 3% of questions.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="890" alt="Figure 2: Overview of CLS-RSI: a frozen target runs an editable harness, the wake stage admits edits by paired flips, and the sleep stage replays, narrows and consolidates skills into the core." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Overview of CLS-RSI: a frozen target runs an editable harness, the wake stage admits edits by paired flips, and the sleep stage replays, narrows and consolidates skills into the core.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.35114" target="_blank" rel="noopener">arXiv 2612.35114, HTML figure method_v2.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1082" height="842" alt="Figure 1: Negative flips in continual RSI: an existing method applies an edit to all tasks and correct answers turn wrong, while CLS-RSI scopes wake-stage edits and promotes to the core only within noise." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Negative flips in continual RSI: an existing method applies an edit to all tasks and correct answers turn wrong, while CLS-RSI scopes wake-stage edits and promotes to the core only within noise.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.35114" target="_blank" rel="noopener">arXiv 2612.35114, HTML figure teaser_col.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="433" alt="Figure 3: Gains without breaking: score of each harness minus the initial harness on nine benchmarks, paired flip rates against the initial harness, and single-component ablations." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Gains without breaking: score of each harness minus the initial harness on nine benchmarks, paired flip rates against the initial harness, and single-component ablations.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.35114" target="_blank" rel="noopener">arXiv 2612.35114, HTML figure breaking_v3.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Harness-level self-improvement methods keep an edit whenever the benchmark mean rises, but an edit learned from a few failures acts on every later input. It can break answers that were already correct and fail to transfer to unseen tasks.</p>
+    <h3>Method</h3>
+    <ul><li>Each harness edit (skill, prompt rule or code) is judged like a model edit: efficacy on the failures that motivated it, locality on tasks it should not change, and generality on unseen tasks.</li><li>Wake stage: a worker proposes edits after each training batch. The candidate runs on current failures plus sampled current successes, and is admitted if fixes minus breaks reach a minimum net gain of 1.</li><li>Sleep stage: every 3 batches and at the end, it re-runs tasks without a skill, drops skills that are not missed, and narrows skills tied to regressions.</li><li>Consolidation into the always-on core must pass a held-out gate whose margin comes from how often two runs of an unchanged harness disagree.</li><li>Setup follows the FlashRSI protocol: a frozen DeepSeek V4.1 Flash target and a DeepSeek V4 Pro worker, with one configuration for every benchmark.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Nine-benchmark average 77.11 against 68.35 for RRSI, 66.70 for GEPA, 66.57 for ACE and 62.39 for the initial harness; best score on six of nine.</li><li>Terminal-Bench 2.0 pass rate 83.33% against 66.67% for the initial harness; the best baseline there, EvoPrompt, passes 76.67%.</li><li>Out of domain, 62.26 on OfficeQA Pro against 53.49 for RRSI, and 74.00 on DeepSearchQA against 58.00 for Evo-Harness.</li><li>Ablation on Terminal-Bench: wake plus periodic sleep passes 83.33%, wake only 73.33%, sleep only 63.33%.</li><li>With the same target, GPT 5.6 Sol as worker matches DeepSeek V4 Pro at 83.33% on Terminal-Bench; GLM 5.3 and Kimi K3.1 Pro reach 76.67% and 73.33%.</li></ul>
+    <div class="tbl"><table><caption>Table 1 (excerpt): scores by benchmark tier (0-100)</caption><thead><tr><th>Method</th><th>Source avg</th><th>Near-domain avg</th><th>Out-of-domain avg</th><th>All avg</th></tr></thead><tbody><tr><td>Initial harness</td><td class="num">67.37</td><td class="num">69.87</td><td class="num">39.96</td><td class="num">62.39</td></tr><tr><td>GEPA</td><td class="num">73.77</td><td class="num">73.46</td><td class="num">42.58</td><td class="num">66.70</td></tr><tr><td>RRSI</td><td class="num">73.55</td><td class="num">76.25</td><td class="num">44.75</td><td class="num">68.35</td></tr><tr><td>Evo-Harness</td><td class="num">70.21</td><td class="num">74.25</td><td class="num">53.42</td><td class="num">68.28</td></tr><tr><td>CLS-RSI</td><td class="num">78.40</td><td class="num">80.62</td><td class="num">68.13</td><td class="num">77.11</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Requires verifiable outcomes such as exact match or unit tests; graded judges would raise re-evaluation disagreement and widen the sleep-stage margin.</li><li>Gains depend on the worker model, only one target model is studied, and on small benchmarks the few held-out tasks make the sleep gate conservative.</li><li>Baselines are compared through their reported scores, and gains are not split into overfitting and extra test-time compute.</li></ul>
+    <h3>Try this</h3>
+    <p>Before keeping a prompt or skill edit in your agent harness, re-run it on tasks the agent already solves and reject it if breaks outnumber fixes.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Recursive self-improving (RSI) agents learn from their own experience by updating either their model weights or, with the model frozen, the prompts, skills and code of their harness. Most harness-level methods keep an edit whenever it raises the benchmark mean, yet an edit learned from a few failures acts on every later input, so it can break answers the agent already got right and fail to transfer to unseen tasks. We introduce CLS-RSI, which follows complementary learning systems (CLS) theory and separates two update speeds: a fast wake stage admits scoped skills and code only if they fix more than they break on paired probes of recent failures and solved tasks, and a slow sleep stage moves a skill into the always-on core only if held-out tasks lose no more than re-evaluation noise. Judged by the criteria of model editing, the fast stage checks efficacy and locality, measured by negative flips from correct to incorrect, while only the slow stage can test generality. Across nine QA, coding and deep-search benchmarks, CLS-RSI outperforms twelve self-improvement methods, including GEPA, ACE, ADAS and MetaHarness, with the best score on six and an average of 77.11 against 68.35 for the strongest. It passes 83.33% of Terminal-Bench 2.0 tasks against 76.67%, leads on DeepSearchQA by 16 points, and is the only method above its initial harness on every transfer benchmark.</p></div>
+</main>
+</body>
+</html>

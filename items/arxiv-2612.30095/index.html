@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rare-token inverted index replaces dense retrieval for agent memory · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.30095 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30095/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-26</div>
+  <h1>Rare-token inverted index replaces dense retrieval for agent memory</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.30095" target="_blank" rel="noopener">IMPRINT: Rethinking Retrieval for Long-Term Conversational Agent Memory</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yilin Zhang et al. (Renmin University of China)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-21</span><span>relevance 3.50/4</span><span>22-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.30095" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.30095" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/231" target="_blank" rel="noopener">GitHub Issue #231</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Chat agents with long-term memory must find the past session holding a user detail, such as a name. Most memory systems rank text by cosine similarity of dense embeddings, vectors that average over a unit&#39;s words. Averaging blurs rare identifiers.</li><li><strong>Claim.</strong> Matching rare tokens exactly retrieves personal memories better than dense embeddings. IMPRINT, the authors&#39; system, keeps a table of token counts and scores each session by its IDF-weighted exact overlap with the query, so rare tokens dominate.</li><li><strong>Result.</strong> IMPRINT beat the strongest memory system on Recall@3 (the right session is in the top 3) by +13.90 on LoCoMo against HippoRAG 2 and +15.75 on LongMemEval against MemGAS. QA-F1 rose by +3.92 and +1.83.</li><li><strong>Limit.</strong> Retrievers trained for retrieval, such as SPLADE and ColBERTv2, may still recall more. IMPRINT helps least on temporal and open-domain questions, which need reasoning over the evidence.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A Token Profile Table records which sessions each token appears in. It serves as an inverted index and grows turn by turn, never rebuilt.</li><li>A session&#39;s score is the IDF-weighted overlap between its tokens and the query. Rare tokens dominate the score and common tokens add nothing.</li><li>A new turn that is similar enough to an existing memory unit is merged into it, and the unit is pruned by a four-factor score.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Existing memory systems differ in how they organize memory but all rank dense embeddings by cosine similarity. IMPRINT ranks by rarity-weighted exact matching instead.</li><li>Prior work dismissed sparse retrieval on whole sessions. Turn-level units raise BM25 recall by +13.1 / +15.1, but move imprint scoring by only +1.1 / −3.2.</li><li>RAPTOR and A-Mem build memory with many LLM calls per haystack. IMPRINT only extends a table of token counts.</li></ul><p class="cmp">Compared with: HippoRAG 2, RAPTOR, A-Mem, MemGAS, BM25, Contriever</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Against turn-level Contriever, the strongest training-free dense retriever, IMPRINT leads by +21.9 / +1.9 Recall@3 and +5.1 / +0.15 QA-F1 on LoCoMo / LongMemEval.</li><li>Removing all weighting lowers LoCoMo R@1 by 25.1 (57.05 to 31.92). Removing only session specificity costs 1.0.</li><li>Consolidated memory units add +1.0 QA-F1 on LoCoMo and +0.2 on LongMemEval.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1232" height="535" alt="Figure 2: Pipeline of IMPRINT. The Token Profile Table records four token statistics: two define the retrieval weight, all four define the consolidation weight." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Pipeline of IMPRINT. The Token Profile Table records four token statistics: two define the retrieval weight, all four define the consolidation weight.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.30095" target="_blank" rel="noopener">arXiv 2612.30095, HTML figure IMPRINT_METHOD.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1127" alt="Figure 5: Scaling from 50 to 500 sessions: radar plots, plus per-metric trajectories against the number of sessions." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Scaling from 50 to 500 sessions: radar plots, plus per-metric trajectories against the number of sessions.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.30095" target="_blank" rel="noopener">arXiv 2612.30095, HTML figure radar_imprint.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Long-term conversational agents must recall what users said across hundreds of sessions. Memory systems differ in structure but all rank units by dense cosine similarity, which dilutes rare identifiers such as names, dates and places that personal recall depends on.</p>
+    <h3>Method</h3>
+    <ul><li>The Token Profile Table stores per-token document frequency, session set, consolidation count and co-occurrence neighbourhood, updated per turn.</li><li>Retrieval weight is IDF times a session-specificity bonus with no tunable hyperparameter, and sessions are scored by weighted log term frequency.</li><li>An optional dense complement scores turns and max-pools them to sessions, mixed in with one coefficient fixed at 0.3.</li><li>Consolidation merges new turns into similar pool entries and prunes tokens by a four-factor weight. It does not change the ranking.</li><li>Generation uses a filter stage then an answer stage with gpt-4o-mini, shared with all baselines.</li></ul>
+    <h3>Results</h3>
+    <ul><li>LoCoMo: Recall@3 74.42 against 60.52 for HippoRAG 2; QA-F1 21.60 against 17.68.</li><li>LongMemEval: Recall@3 66.81 against 51.06 for MemGAS; QA-F1 18.68 against 16.85.</li><li>Turn-level units move imprint scoring by only +1.1 / −3.2 Recall@3, but gain +4.0 / +29.6 for dense scoring and +13.1 / +15.1 for BM25.</li><li>Consolidated memory units add +1.0 QA-F1 on LoCoMo and +0.2 on LongMemEval.</li></ul>
+    <div class="tbl"><table><caption>LoCoMo, top-3 sessions, same generation pipeline</caption><thead><tr><th>Method</th><th>Recall@3</th><th>QA-F1</th></tr></thead><tbody><tr><td>Contriever</td><td class="num">49.90</td><td class="num">15.66</td></tr><tr><td>BM25</td><td class="num">59.11</td><td class="num">17.16</td></tr><tr><td>MemGAS</td><td class="num">57.30</td><td class="num">17.66</td></tr><tr><td>HippoRAG 2</td><td class="num">60.52</td><td class="num">17.68</td></tr><tr><td>IMPRINT</td><td class="num">74.42</td><td class="num">21.60</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Retrievers trained for retrieval (SPLADE, ColBERTv2) may keep a recall edge that a training-free index cannot close.</li><li>It helps least on temporal and open-domain questions, which need reasoning over the evidence.</li><li>The token statistics depend on a fixed English subword tokenizer, and the table stores rare user identifiers verbatim.</li></ul>
+    <h3>Try this</h3>
+    <p>Build a per-session inverted index with IDF weights over your agent&#39;s chat logs and compare its Recall@3 against your current dense retriever.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Long-term memory systems for conversational agents differ in how they organize memory but share one retrieval primitive: dense embeddings ranked by cosine similarity. We argue that this primitive, not the memory structure, is the bottleneck, because personal recall hinges on rare user-specific identifiers whose exact identity mean pooling averages away. We reframe recall as imprint-following, where each rare token is a trace pointing back to its source session, and instantiate it in IMPRINT, whose single Token Profile Table serves as an IDF-weighted inverted index and drives an online consolidation pool, with no retrieval training, no LLM calls at indexing, and no GPU at query time. We prove that rarity-weighted exact matching keeps a separation margin independent of the retrieval-unit length, whereas the dense margin decays as $L^{-1/2}$; the same result explains why session-level sparse retrieval was dismissed by prior work. On LoCoMo (27 sessions) and LongMemEval (500 sessions), IMPRINT beats the strongest prior memory system by up to +15.8 Recall@3 and +3.9 QA-F1, outperforms dense retrieval under an identical pipeline, and produces the best answers on LoCoMo.</p></div>
+</main>
+</body>
+</html>
