@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re-testing each change makes self-improving agents gain reliably · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.32088 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.32088/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-27</div>
+  <h1>Re-testing each change makes self-improving agents gain reliably</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.32088" target="_blank" rel="noopener">Lucky Runs or Real Lessons? Evidence-Gated Memory for Self-Improving Multimodal Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Ning et al. (Peking University Shenzhen Graduate School)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.27/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.32088" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.32088" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/242" target="_blank" rel="noopener">GitHub Issue #242</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Self-improving agents rewrite themselves and keep a change if its validation score rises. That score is noisy. Three runs of one ReAct agent (a loop of reasoning and tool calls) on 100 questions scored 66.6%, 63.9%, and 58.9%.</li><li><strong>Claim.</strong> Requiring repeated evidence before keeping a change makes self-improvement more reliable than keeping the best single score. The authors&#39; method, evidence-gated memory (EGM), diagnoses failures from labelled traces and re-evaluates a passing change before accepting it.</li><li><strong>Result.</strong> On TIR-Bench with DeepSeek, EGM reached 76.9% test accuracy, 5.7 points above ADAS-MM (a search that keeps the best single validation score) and 10.0 points above its starting ReAct agent.</li><li><strong>Limit.</strong> EGM checks that a change passes repeated validation runs, not that the lesson behind it is correct. Its three thresholds were set by hand, and each setting uses three search seeds.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>EGM keeps one base agent, starting as ReAct. A health check counts failures such as empty answers. An analyst model reads traces, images and correct answers to name causes.</li><li>A program drops every question the analyst cites that the base actually answered correctly. The meta agent then picks one or two issues and edits the base to repair them.</li><li>A candidate that passes the gate once is run again on fresh samples. It replaces the base only if the gate also holds for the mean of both runs.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>ADAS-MM, the paper&#39;s port of ADAS to images, shows the meta agent the full scored archive and returns the best single-score agent. EGM edits one base agent instead.</li><li>Top-k shows the meta agent only the four best agents, and KDLoop-lite adds LLM-written lessons. Both still choose by one score, while EGM invests in failure diagnosis and in selection.</li></ul><p class="cmp">Compared with: ADAS, Top-k, KDLoop</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>All 12 EGM searches selected an agent that beats ReAct on test, against 4 of 12 for ADAS-MM.</li><li>A single-score gate, which judges each change once, raised validation accuracy by 0.4 and 2.0 points over EGM but lowered test accuracy by 4.2 and 3.3 points (TIR-Bench, MeasureBench, DeepSeek).</li><li>Removing the analyst lowered test accuracy by 4.8 points on TIR-Bench and 5.3 on MeasureBench. Removing the attempt history and pointers cost 2.4 and 1.5 points.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="859" height="330" alt="Figure 1: Overview. A health check and an MLLM analyst turn traces into an issue board, the meta agent repairs one or two issues, and a passing candidate is evaluated again before it replaces the base." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Overview. A health check and an MLLM analyst turn traces into an issue board, the meta agent repairs one or two issues, and a passing candidate is evaluated again before it replaces the base.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.32088" target="_blank" rel="noopener">arXiv 2612.32088, HTML figure overview.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1071" height="1600" alt="Figure 2: Test gains of ADAS-MM and EGM over ReAct, the effect of judging each change only once, and the change in score when passing candidates are re-run." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Test gains of ADAS-MM and EGM over ReAct, the effect of judging each change only once, and the change in score when passing candidates are re-run.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.32088" target="_blank" rel="noopener">arXiv 2612.32088, HTML figure main_results.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Meta agent search has an LLM write the code of a task agent, score it on validation questions, and store it in an archive. The validation score is the only feedback, and for multimodal tool use it varies from run to run and says little about why a run failed.</p>
+    <h3>Method</h3>
+    <ul><li>Learning from experience is split into four stages: execution, attribution (explaining failures), summarization (turning explanations into a change), and selection (deciding what to keep).</li><li>Attribution uses a model-free health check plus an MLLM analyst that reads labelled traces with images, and a program filters out citations of questions the base answered correctly.</li><li>The gate admits a change that fixes its target task families at bounded cost elsewhere, or one with enough total gain. Thresholds are 1, 2 and 2 questions, set by hand.</li><li>Only a candidate that passes once is evaluated again, and the search returns the last accepted base, not the best single-score candidate.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Test accuracy gains over the initial ReAct agent range from 4.8 to 10.0 points, and over ADAS-MM from 5.7 to 9.4 points, across two benchmarks and two backbones.</li><li>With ReAct allowed twelve steps, EGM is still 5.9 points above on TIR-Bench and 4.1 above on MeasureBench, so extra steps explain only part of the gain.</li><li>Of 34 candidates that passed the gate once, 22 scored lower when re-run on the same questions, by 2.6 points on average, and 7 failed the gate on the two-run mean.</li><li>ADAS-MM with as many tokens as EGM selects the same agents on TIR-Bench, and its MeasureBench test accuracy drops from 40.8% to 38.5%.</li></ul>
+    <div class="tbl"><table><caption>Accuracy (%) with DeepSeek-V4.1-Flash, mean over three seeds for searched methods</caption><thead><tr><th>Method</th><th>TIR-Bench valid</th><th>TIR-Bench test</th><th>MeasureBench valid</th><th>MeasureBench test</th></tr></thead><tbody><tr><td>ReAct</td><td class="num">63.1</td><td class="num">66.9</td><td class="num">42.7</td><td class="num">42.8</td></tr><tr><td>ReAct-12</td><td>-</td><td class="num">70.9</td><td>-</td><td class="num">45.1</td></tr><tr><td>ADAS-MM</td><td class="num">71.2</td><td class="num">71.1</td><td class="num">45.3</td><td class="num">40.8</td></tr><tr><td>Top-k</td><td class="num">70.9</td><td class="num">69.1</td><td class="num">47.0</td><td class="num">41.0</td></tr><tr><td>KDLoop-lite</td><td class="num">68.2</td><td class="num">68.0</td><td class="num">49.0</td><td class="num">41.4</td></tr><tr><td>EGM</td><td class="num">75.4</td><td class="num">76.9</td><td class="num">55.7</td><td class="num">49.2</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The thresholds are hand-set and do not account for the uncertainty of observed gains. EGM also needs labelled validation data.</li><li>It does not test whether the lesson behind a passing change is correct. A change can help even when the explanation that motivated it is wrong.</li><li>Each setting has only three search seeds, and the gate was tuned on early TIR-Bench validation runs.</li></ul>
+    <h3>Try this</h3>
+    <p>Take an existing agent-search loop and re-run each candidate that passes once on the same validation questions. Accept it only if the mean of both runs still beats the base.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Self-improving agents usually rely on validation scores to decide which changes to keep. The same agent, however, can score very differently across repeated runs. In three runs of one ReAct agent on the same 100 questions, accuracy spans 7.7 percentage points, which makes it difficult to tell real improvements from favorable random variation. We study how this uncertainty affects learning from experience in multimodal agents. We decompose learning from experience into execution, attribution, summarization, and selection, and examine how each stage contributes to improvement. Based on this framework, we introduce evidence-gated memory (EGM), a simple method that uses labelled execution traces to diagnose failures and evaluates targeted changes repeatedly before adding them to the agent. Across two multimodal tool-use benchmarks and two backbone models, EGM improves test accuracy by 4.8 to 10.0 percentage points over the initial ReAct agent and by 5.7 to 9.4 points over ADAS-MM, a score-driven meta agent search. All 12 EGM searches improve on ReAct, compared with 4 of 12 for ADAS-MM. Ablations with DeepSeek show that failure diagnosis and repeated evaluation contribute more to these gains than the organization of the search history. Evaluating each change only once increases validation accuracy but reduces test accuracy by up to 4.2 points. These results show that the evidence behind a proposed improvement matters, and they raise the further question of how individual lessons shape an agent&#39;s decisions and its later performance.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProcPilot edits coding-agent histories to fix process defects mid-run · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.32257 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.32257/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-27</div>
+  <h1>ProcPilot edits coding-agent histories to fix process defects mid-run</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.32257" target="_blank" rel="noopener">Runtime Intervention for Reliable Coding Agents</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zhonghao Jiang et al. (Zhejiang University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.44/4</span><span>39-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.32257" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.32257" target="_blank" rel="noopener">PDF</a><a href="https://github.com/ZhonghaoJiang/ProcPilot" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/236" target="_blank" rel="noopener">GitHub Issue #236</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Coding agents that fix issues in a code repository often waste steps, wander from the task, or submit patches they never tested. Human supervisors can step in, but that does not scale.</li><li><strong>Claim.</strong> Fixing such defects by editing the agent&#39;s recorded history works better than adding a reminder prompt. ProcPilot&#39;s helper agents delete or add steps in that history and silently undo the file changes of deleted steps.</li><li><strong>Result.</strong> On SWE-bench Verified (500 real GitHub issues) with Devstral-Small-24B, ProcPilot solved 60.80% of issues. The same agent without intervention solved 55.20%.</li><li><strong>Limit.</strong> The paper does not compare against Wink, the one earlier method that intervenes in rollouts, because it could not reproduce it.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each helper agent, called an intervener, has four parts: when to check, an LLM judgement of whether a defect exists, a fix to the history, and a state update.</li><li>TrajReducer deletes redundant steps. GoalMaintainer trims the history back to where the agent drifted and adds a redirecting action. PatchReviewer blocks a submit and injects a validation command.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Wink, the closest prior method, injects guidance prompts into the agent&#39;s context. ProcPilot edits the history instead, so the result stays a normal single-agent trajectory.</li><li>TRAIL, AgentRx, TraceGraph and CodeTracer use LLM judges to locate critical failure steps in long execution logs. ProcPilot instead corrects the rollout while it runs.</li></ul><p class="cmp">Compared with: Wink, TRAIL, AgentRx, TraceGraph, CodeTracer</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On Verified with Devstral-Small-24B, replacing history edits with appended user prompts dropped resolution from 60.8% to 55.4%. Skipping the workspace restore also gave 55.4%.</li><li>Qwen3-14B students trained on Devstral-Small-24B trajectories solved 44.8% of Verified with ProcPilot data, against 35.6% with trajectories from direct rollout.</li><li>On the same instances, a student trained on ProcPilot trajectories solved 38.0% of Verified. Deleting intervener messages from prompt-based trajectories gave 31.8%, and moving them into reasoning gave 35.2%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="496" height="227" alt="Fig. 2: Overview of ProcPilot: interveners monitor the rollout, diagnose process defects, and apply trajectory edits with workspace restoration." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 2 from the paper</span><span class="kind">method</span>Overview of ProcPilot: interveners monitor the rollout, diagnose process defects, and apply trajectory edits with workspace restoration.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.32257" target="_blank" rel="noopener">arXiv 2612.32257, HTML figure overview.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="694" height="195" alt="Fig. 1: Three representative process defects (redundant exploration, goal drift, unvalidated submission) and the matching interventions." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 1 from the paper</span><span class="kind">image</span>Three representative process defects (redundant exploration, goal drift, unvalidated submission) and the matching interventions.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.32257" target="_blank" rel="noopener">arXiv 2612.32257, HTML figure motivation.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="929" alt="Fig. 3: Resolution rates of Qwen3-14B fine-tuned on varying numbers of trajectories, ProcPilot against direct rollout." loading="lazy"></a>
+      <figcaption><span class="figlab">Fig. 3 from the paper</span><span class="kind">result</span>Resolution rates of Qwen3-14B fine-tuned on varying numbers of trajectories, ProcPilot against direct rollout.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.32257" target="_blank" rel="noopener">arXiv 2612.32257, HTML figure resolved_vs_trajectories.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding agents solving repository-level issues run for dozens of steps with feedback only at the end. They fall into redundant exploration, goal drift and unvalidated submission, which lower both task success and the value of their trajectories as training data. Appending a reminder prompt is weak and breaks the single-agent format.</p>
+    <h3>Method</h3>
+    <ul><li>The partial trajectory is the agent&#39;s state. Each intervener is a tuple of trigger policy, state diagnosis, remediation generation and state transition.</li><li>Triggers run at fixed step intervals (every 8 steps for TrajReducer, 10 for GoalMaintainer) or at a submit event (PatchReviewer).</li><li>An LLM judge, using the same model as the main agent, diagnoses the recent steps and produces evidence for a defect.</li><li>Remediation is a trajectory edit plus an agent-visible action, such as a validation command, in the agent&#39;s native action space.</li><li>Before an edit, the LLM writes a restore command that the runtime runs silently, so the workspace matches the edited history.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Relative resolution gains of 5.73% to 17.39% across Devstral-Small-24B, Qwen3.6-27B, GPT-5.4 and Claude-4.6-Sonnet on SWE-bench Verified and a 100-instance SWE-bench Pro subset.</li><li>On Verified, ProcPilot recovered 21.5% to 26.8% of originally unresolved instances and regressed 7.0% to 11.6% of resolved ones.</li><li>On SWE-smith, trajectory collection success rose from 47.38% to 58.28% (Devstral) and from 60.60% to 67.92% (Qwen3.6).</li><li>ProcPilot-14B, trained on 4.2k trajectories, solved 44.8% of Verified, against 9.0% for base Qwen3-14B.</li><li>Manual inspection found the restore command worked in 117 of 126 interventions (92.9%).</li></ul>
+    <div class="tbl"><table><caption>Inference-time resolution rate (Resolved%), direct rollout vs ProcPilot</caption><thead><tr><th>Model</th><th>Benchmark</th><th>Direct</th><th>ProcPilot</th></tr></thead><tbody><tr><td>Devstral-Small-24B</td><td>SWE-bench Verified</td><td class="num">55.20%</td><td class="num">60.80%</td></tr><tr><td>Devstral-Small-24B</td><td>SWE-bench Pro (100)</td><td class="num">29.00%</td><td class="num">33.00%</td></tr><tr><td>Qwen3.6-27B</td><td>SWE-bench Verified</td><td class="num">62.80%</td><td class="num">66.40%</td></tr><tr><td>Qwen3.6-27B</td><td>SWE-bench Pro (100)</td><td class="num">42.00%</td><td class="num">48.00%</td></tr><tr><td>GPT-5.4</td><td>SWE-bench Pro (100)</td><td class="num">46.00%</td><td class="num">54.00%</td></tr><tr><td>Claude-4.6-Sonnet</td><td>SWE-bench Pro (100)</td><td class="num">51.00%</td><td class="num">55.00%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>No head-to-head with Wink; the ablation that swaps in prompt-level remediation is the only stand-in.</li><li>SWE-bench Pro uses only 100 sampled instances, and most per-model differences there are not statistically significant in a single run. Some originally solved instances regress (up to 24.1% for Devstral on Pro).</li><li>Token use rose on Pro (up to 27.87% more input tokens), only three defect types are covered, and the intervener hyperparameters were not tuned or studied.</li></ul>
+    <h3>Try this</h3>
+    <p>Wrap your own agent loop with one intervener, such as a pre-submit check that deletes the submit step and runs the tests, and compare resolved rate against the unwrapped agent.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Large language model-based coding agents resolve repository-level software engineering tasks through long-horizon autonomous execution. During such executions, they are prone to some process defects that undermine both task resolution and the value of the resulting trajectories as training data. Process intervention can mitigate such defects by affecting agents’ following actions during rollout. Human developers already provide such interventions at runtime, but manual intervention is difficult to scale. To automate and scale it, we can introduce dedicated sub-agents to monitor the rollout, diagnose process defects, and perform remediations. Such remediations should not only effectively change the agents’ subsequent trajectory, but also preserve the rollout as a valid single-agent trajectory. A straightforward remediation is to inject a guidance prompt that points out the defect and suggests corrective actions. However, such prompt-level remediation only weakly constrains future behavior and introduces external supervisory reasoning that a single agent cannot naturally produce from its own interaction history, thereby neither effectively correcting the rollout nor preserving its compatibility with single-agent training and inference.
+To address such challenges, we propose ProcPilot, a runtime process intervention framework for coding agents. ProcPilot introduces pluggable intervention-oriented sub-agents, termed interveners, to achieve a triggering–diagnosis–remediation process. It performs remediation through direct trajectory edits, agent-visible action injection, and workspace restoration, so that the actual repository state remains aligned with the edited trajectory. We instantiate ProcPilot with three interveners to handle three representative process defects, including redundant exploration, goal drift, and unvalidated submission. Extensive experiments on SWE-bench Verified and SWE-bench Pro show that ProcPilot helps advanced open-source and closed-source models improve their resolution rates by 5.73%–17.39%. Moreover, trajectories sampled under ProcPilot provide stronger training supervision, improving fine-tuned student models by 10.43%–32.26% and 30.00%–100.00% in resolution rate on the two benchmarks, respectively.</p></div>
+</main>
+</body>
+</html>

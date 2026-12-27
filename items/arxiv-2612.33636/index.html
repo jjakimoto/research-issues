@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing fertile parents and joint code search improve factor evolution · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.33636 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.33636/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-27</div>
+  <h1>Choosing fertile parents and joint code search improve factor evolution</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.33636" target="_blank" rel="noopener">LLM-Guided Factor Evolution via Fertility-Aware Selection and Structured Program Variation</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Ruitao Feng et al. (Beijing Value Simplex Technology, BUPT, Oxford)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.43/4</span><span>20-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.33636" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.33636v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/237" target="_blank" rel="noopener">GitHub Issue #237</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> An LLM can write alpha factors, programs that score stocks to predict later returns, and revise them over rounds. Choosing the parent to revise by fitness alone can favour parents whose children stop improving.</li><li><strong>Claim.</strong> Combining two ideas evolves better factors than either alone. Fertility-aware selection picks parents whose children keep improving, and Joint VariantTree Search lets the model declare code alternatives that an optimizer tests with numeric parameters.</li><li><strong>Result.</strong> Across 40 seed factors, the mean best IC-based score, a measure of how well a factor predicts returns, rose from 0.1377 to 0.4593 over 40 iterations. Without fertility selection it reached 0.4101, and without joint search 0.4389.</li><li><strong>Limit.</strong> Each setting ran one evolution run per seed and one model fit per year. The reported intervals do not capture variation across repeated runs.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each round picks the parent with the highest priority: its estimated chance that a child beats it, discounted after productive reuse, with the discount fading over time.</li><li>That chance starts from a lineage prior (how recent the best score is, the gain from the worst, the mean score), then updates with each child&#39;s improved-or-not outcome.</li><li>Each revision declares one code fragment with two or three alternatives. A local optimizer searches them with the parameters, and the winner becomes a later parent.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Fitness-based selectors, such as confidence bounds and subtree-mean fitness, rank parents by score alone. This method also uses lineage history, children&#39;s outcomes and a reuse discount.</li><li>TreEvo and AlphaSchema fix code structure within each proposal and tune numeric parameters separately. Here the model declares alternatives that are resolved jointly with the parameters.</li><li>EvoLattice keeps alternatives in a persistent graph shared across generations. Here alternatives are resolved by execution inside each proposal, before inheritance.</li></ul><p class="cmp">Compared with: Kocsis and Szepesvári (2006), FactorEngine, TreEvo, AlphaSchema, EvoLattice</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>In the CSI300 portfolio backtest, the Top-5 pool returned 21.02% a year, 3.83 percentage points above the best baseline, RD-Agent. In CSI500 it returned 6.44%, 0.88 points above FE Top-5.</li><li>Removing either component lowers Top-5 annualized return by 3–4 percentage points in CSI300 and 1–2 points in CSI500.</li><li>Among 3,359 admitted proposals, new revisions scored 0.0436 below their parents on average at first evaluation. Joint search recovered 0.0535, a net gain of 0.0099 over the parent.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="1270" alt="Figure 1: Framework overview: parent selection from lineage priors and child outcomes, joint search over code choices and parameters, and offline pooling for LightGBM modeling." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Framework overview: parent selection from lineage priors and child outcomes, joint search over code choices and parameters, and offline pooling for LightGBM modeling.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.33636" target="_blank" rel="noopener">arXiv 2612.33636, HTML figure acl_main_arch.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="516" alt="Figure 2: Cumulative net returns in CSI300 and CSI500 for each method, plus a map of how spread out each method&#39;s factor signals are." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Cumulative net returns in CSI300 and CSI500 for each method, plus a map of how spread out each method&#39;s factor signals are.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.33636" target="_blank" rel="noopener">arXiv 2612.33636, HTML figure figure2.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="443" alt="Figure 3: Component ablation: evolution scores over iterations and cumulative portfolio returns with either fertility-aware selection or Joint VariantTree Search removed." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Component ablation: evolution scores over iterations and cumulative portfolio returns with either fertility-aware selection or Joint VariantTree Search removed.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.33636" target="_blank" rel="noopener">arXiv 2612.33636, HTML figure figure4.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Programs that score stocks (alpha factors) can be evolved by an LLM that revises a chosen parent each round. Choosing parents by fitness spends effort on early winners that plateau. A proposal with one fixed implementation leaves other ways to express the same idea untested.</p>
+    <h3>Method</h3>
+    <ul><li>Fertility scores a parent from its root-to-parent chain: how recent its best score is, its gain from its worst score, and its mean score.</li><li>A Beta–Bernoulli estimate turns each admitted child&#39;s improved-or-not outcome into the parent&#39;s success rate, starting from the lineage prior.</li><li>Priority is that rate times a discount for productive reuse, and the discount recovers over later iterations.</li><li>Joint VariantTree Search evaluates the proposal at its defaults, then searches code choices and parameters together, enumerating small spaces and using TPE for larger ones.</li><li>An offline step keeps a compact factor pool by quality and correlation, and a LightGBM model trades on it.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Mean best IC-based score rose from 0.1377 to 0.4593 across 40 seeds, and all 40 endpoints improved over their roots.</li><li>VariantTree-only reached 0.4101 and Lineage-only 0.4389, against 0.4593 for the full method.</li><li>Top-5 pool: 21.02% annualized return in CSI300 and 6.44% in CSI500, beating the best compared method by 3.83 and 0.88 percentage points.</li><li>In CSI300 the method also had the lowest maximum drawdown (26.28%) among the compared methods.</li></ul>
+    <div class="tbl"><table><caption>Portfolio backtest, Top-5 pool where applicable (annualized return and max drawdown in %)</caption><thead><tr><th>Method</th><th>CSI300 AR</th><th>CSI300 |MDD|</th><th>CSI300 SR</th><th>CSI500 AR</th><th>CSI500 |MDD|</th></tr></thead><tbody><tr><td>Alpha158</td><td class="num">8.47</td><td class="num">42.98</td><td class="num">0.3969</td><td class="num">3.08</td><td class="num">44.62</td></tr><tr><td>RD-Agent</td><td class="num">17.19</td><td class="num">28.19</td><td class="num">0.8046</td><td class="num">2.60</td><td class="num">39.43</td></tr><tr><td>FE / Top-5</td><td class="num">17.16</td><td class="num">28.96</td><td class="num">0.7987</td><td class="num">5.56</td><td class="num">34.73</td></tr><tr><td>Ours / Top-5</td><td class="num">21.02</td><td class="num">26.28</td><td class="num">0.9748</td><td class="num">6.44</td><td class="num">32.82</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>One evolution run per seed and one model fit per year, with no repeated runs under different random seeds.</li><li>Baselines were re-run under a common protocol, and the authors note their results differ from the original papers.</li><li>Neither alternative nor baseline-preserving code wins consistently: the best alternative beat the best baseline in 1,552 pairs and lost in 1,533.</li></ul>
+    <h3>Try this</h3>
+    <p>Add a reuse-discounted, Beta–Bernoulli parent score to an existing LLM program-evolution loop and compare it with fitness-proportional selection on a few seeds.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Large language models can discover alpha factors by translating financial hypotheses into executable programs and revising them under evaluation feedback. However, two fundamental limitations constrain this evolution: fitness-based parent selection ignores lineage stagnation, concentrating effort on parents whose offspring plateau, and single-implementation proposals force enumeration of alternatives that joint search could resolve. We address them with two components. Fertility-aware lineage selection combines a lineage-trajectory prior with Beta–Bernoulli estimates of offspring improvement and a recoverable reuse discount, allocating evolution to parents whose offspring improve. Joint VariantTree Search lets the language model declare code alternatives that a local optimizer resolves jointly with numerical parameters, and later generations inherit the winning program. Across 40 seed factors, the mean best information-coefficient-based score rises from 0.1377 to 0.4593, every endpoint improves, and removing either component lowers performance. In 2017–2024 portfolio backtests, our method attains 21.02% annualized return on CSI300 and 6.44% on CSI500, exceeding the strongest compared method by 3.83 and 0.88 percentage points.</p></div>
+</main>
+</body>
+</html>

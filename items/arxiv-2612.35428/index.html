@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open 284B agentic model trained on unified RL stack · Paper TLDR</title>
+<title>Open 284B agentic model tops its same-base rival · Paper TLDR</title>
 <style>
 :root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
 --serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -57,14 +57,13 @@ figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-to
 span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
 .bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
 .abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
-.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.abstract p{margin:0}
 .nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
 .nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
-.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
 .nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
 @media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
-.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
-/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
 .kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
 .kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
 .chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
@@ -75,7 +74,6 @@ span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.sr
 .tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
 .cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
 .notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
-.page-sum{color:var(--slate);font-size:16.5px}
 .nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
 .nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
 .nl .tlsec .cmp{margin:2px 0 6px}
@@ -86,19 +84,19 @@ span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.sr
 <body>
 <main class="wrap">
   <nav class="crumb">Research TLDR · paper page · arxiv-2612.35428 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.35428/">permalink</a></nav>
-  <div class="eyebrow">Paper TLDR · 2026-12-22</div>
-  <h1>Open 284B agentic model trained on unified RL stack</h1>
+  <div class="eyebrow">Paper TLDR · 2026-12-27</div>
+  <h1>Open 284B agentic model tops its same-base rival</h1>
   <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.35428" target="_blank" rel="noopener">INTELLECT-4</a></p>
   <div class="meta"><span class="kb paper">📄 Paper</span><span>Prime Intellect Team (Prime Intellect)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.52/4</span><span>59-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
   <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.35428" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.35428" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/187" target="_blank" rel="noopener">GitHub Issue #187</a></nav>
   <section class="keys" aria-label="Takeaways">
     <h2 class="klab">🔑 Takeaways</h2>
-    <ul><li>It beats same-base DeepSeek-V4-Flash-0731 on 13 of the 14 benchmarks; a strong open candidate for long-horizon agent work.</li><li>Run it in its native Prime Agent harness: identical weights reach higher accuracy per token there than in an external tool loop.</li><li>Sample with top-p=0.95; with top-p=1 the model can fall into degenerate repetition loops and overlong outputs.</li></ul>
+    <ul><li><strong>Task.</strong> Open-weight models rarely come with the post-training systems and data behind them. This paper builds a model for long-running agentic work, where an AI writes code, calls tools and works for hours on one task.</li><li><strong>Claim.</strong> Post-training one base model on a single unified stack beats another post-training of that base. INTELLECT-4 has 284B parameters (13B active per token), learns by supervised fine-tuning then asynchronous reinforcement learning, and delegates to sub-agents.</li><li><strong>Result.</strong> On 14 agentic benchmarks, INTELLECT-4 scored higher than DeepSeek-V4-Flash-0731, a model post-trained from the same base, on 13. On ProgramBench it solved 16.5% against 6.5%.</li><li><strong>Limit.</strong> The model reads only text, so screenshots must be converted first. With top-p=1 sampling it sometimes gets stuck in repetition loops, and the authors ran all evaluations at top-p=0.95.</li></ul>
   </section>
   <section class="tldr v2 secs" aria-label="Sections">
-    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A 284B-total, 13B-active MoE post-trained from DeepSeek-V4-Flash-Base, then asynchronous RL on about 21,400 verifiable agentic tasks.</li><li>Trained natively as a recursive language model: Python in a persistent kernel, sub-agent delegation, context compaction.</li><li>Weights are released on Hugging Face alongside the prime-rl, verifiers and Prime Agent stack.</li></ul></div></div>
-    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Versus vLLM&#39;s default setup, bidirectional KV transfer and host-path fixes give 3.37× output throughput per GPU on identical hardware.</li><li>Versus INTELLECT-3&#39;s 4,000 concurrent sandboxes, rebuilt Prime Sandboxes peaked above 60,000.</li><li>Versus Jinja chat templates, a token-level renderer alone emits structural tokens, so tool output cannot inject structure.</li></ul><p class="cmp">Compared with: vLLM’s default setup, INTELLECT-3, Jinja chat template</p></div></div>
-    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Long-horizon coding: SWE-sweep 2.35% vs 0.47% and ProgramBench 16.5% vs 6.5% for DeepSeek-V4-Flash-0731.</li><li>Knowledge work: APEX-Agents 1.1 reaches 64.3% vs 55.3%, and HLE-Diamond 68.3% vs 63.9%, against the same-base model.</li><li>DeepSWE pass@1 during RL rises from 38.0% to 56.6% at max reasoning effort.</li></ul></div></div>
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>The model has 284B parameters in total and 13B active per token, starting from DeepSeek-V4-Flash-Base. Training is supervised fine-tuning, then asynchronous reinforcement learning on about 21,400 verifiable agentic tasks.</li><li>It runs as a recursive language model: it writes Python in a persistent kernel and starts sub-agents with one call. Near a full context, it writes a summary and continues.</li><li>The weights are released on Hugging Face, together with much of the training stack, including prime-rl.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Versus vLLM&#39;s default setup, bidirectional KV transfer, routes stored in the KV cache and host-path fixes give 3.37× the output throughput per GPU on identical hardware.</li><li>INTELLECT-3 trained with over 4,000 concurrent sandboxes. The rebuilt Prime Sandboxes peaked at over 60,000 concurrent sandboxes during INTELLECT-4 training.</li><li>Unlike a Jinja chat template, which renders a string that is tokenized afterwards, the renderer emits token IDs directly. Tool output that contains tag-like text cannot inject structure.</li></ul><p class="cmp">Compared with: vLLM’s default setup, INTELLECT-3, Jinja chat template</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On knowledge work, INTELLECT-4 scored 64.3% on APEX-Agents 1.1 against 55.3% for DeepSeek-V4-Flash-0731, and 68.3% against 63.9% on HLE-Diamond.</li><li>On DeepSWE during RL, pass@1 at max reasoning effort rose from 38.0% to 56.6%, from step 0 to the average of the last five checkpoints.</li><li>With identical weights, Prime Agent reached the highest pass rate of three harnesses (Prime Agent, Pi, Claude Code) on a Terminal-Bench subset, near the low-cost end.</li></ul></div></div>
   </section>
   <h2>Figures</h2>
   <div class="figs">
@@ -125,13 +123,12 @@ span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.sr
     <ul><li>Beats DeepSeek-V4-Flash-0731 on 13 of 14 suites and ranks first among six open-weight models on seven.</li><li>SWE-sweep 2.35% vs 0.47%; ProgramBench 16.5% vs 6.5% (DeepSeek-V4-Flash-0731).</li><li>APEX-Agents 1.1 64.3% vs 55.3%; HLE-Diamond 68.3% vs 63.9%; AutomationBench v1.0.6 74.5% vs 65.3%.</li><li>Sits on the score-versus-theoretical-inference-cost Pareto frontier in all three panels of Figure 1.</li></ul>
     <div class="tbl"><table><caption>Selected benchmarks (%), INTELLECT-4 vs same-base DeepSeek-V4-Flash-0731</caption><thead><tr><th>Benchmark</th><th>DS-V4-Flash-0731</th><th>INTELLECT-4</th></tr></thead><tbody><tr><td>SWE-sweep</td><td class="num">0.47</td><td class="num">2.35</td></tr><tr><td>ProgramBench</td><td class="num">6.5</td><td class="num">16.5</td></tr><tr><td>AutomationBench v1.0.6</td><td class="num">65.3</td><td class="num">74.5</td></tr><tr><td>APEX-Agents 1.1</td><td class="num">55.3</td><td class="num">64.3</td></tr><tr><td>HLE-Diamond (text)</td><td class="num">63.9</td><td class="num">68.3</td></tr><tr><td>Terminal-Bench 2.1</td><td class="num">82.7</td><td class="num">81.0</td></tr></tbody></table></div>
     <h3>Limitations</h3>
-    <ul><li>Text-only: screenshots and scanned documents must be converted to text by a tool first.</li><li>Shares DeepSeek-V4-Flash-Base&#39;s knowledge cutoff and relies on harness tools such as web search for newer information.</li><li>Each benchmark reports the higher of published and own scores, and comparison models run in different harnesses, which complicates strict comparison.</li></ul>
+    <ul><li>Text-only: screenshots and scanned documents must be converted to text by a tool first.</li><li>Shares DeepSeek-V4-Flash-Base&#39;s knowledge cutoff and relies on harness tools such as web search for newer information.</li><li>Each benchmark reports the higher of the published and the authors&#39; own score, so comparisons mix sources. On Terminal-Bench 2.1 it scores 81.0% against 82.7% for the same-base model.</li></ul>
     <h3>Try this</h3>
     <p>Run the released weights in Prime Agent on one of your own long-horizon coding or knowledge-work tasks with top-p=0.95, and compare against your current open model.</p>
   </div>
-  <h2>Summary</h2>
-  <p class="page-sum">INTELLECT-4 is a 284B-parameter mixture-of-experts model post-trained from DeepSeek-V4-Flash-Base for long-running agentic work. It is trained with SFT and then asynchronous RL on one unified, largely open stack, natively as a recursive language model that writes Python, delegates to sub-agents and compacts context. On 14 agentic benchmarks it beats DeepSeek-V4-Flash-0731, post-trained from the same base, on 13 and ranks first on seven among six open-weight models. The same weights also do better in their native harness than in external ones. The model is text-only and should be sampled with top-p below 1 to avoid repetition loops.</p>
-  <div class="abstract"><div class="ablab">Abstract</div><p>How well open-weight models handle long-running agentic work depends on co-designing post-training data, environments, agent harnesses, and reinforcement learning (RL) infrastructure. We present INTELLECT-4, a 284B-parameter Mixture-of-Experts model post-trained from DeepSeek-V4-Flash-Base on a single unified stack spanning data generation, supervised fine-tuning, asynchronous RL (1,130 steps, 9.5 days on 456 B200 GPUs), and evaluation. We open-source the model weights on Hugging Face alongside the core stack: prime-rl, verifiers, and prime-agent. We train INTELLECT-4 in prime-agent, so it operates natively as a recursive language model (RLM): writing Python in a persistent kernel, calling tools from code, compacting context beyond the context window, and delegating subtasks to sub-agents. Across 14 agentic benchmarks covering coding, knowledge work, and frontier environments, INTELLECT-4 outperforms DeepSeek-V4-Flash-0731 (post-trained from the same base model) on 13 of 14 suites, ranks first overall and on seven individual suites among six evaluated open-weight models, and defines the overall score-versus-inference-cost Pareto frontier. In cross-harness evaluations holding INTELLECT-4 weights fixed, model-harness co-training pays off directly: running natively as an RLM inside prime-agent places INTELLECT-4 at the top of the pass-rate versus cost frontier over external harnesses.</p></div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>How well open-weight models handle long-running agentic work depends on co-designing post-training data, environments, agent harnesses, and reinforcement learning (RL) infrastructure. We present INTELLECT-4, a 284B-parameter Mixture-of-Experts model post-trained from DeepSeek-V4-Flash-Base on a single unified stack spanning data generation, supervised fine-tuning, asynchronous RL (1,130 steps, 9.5 days on 456 B200 GPUs), and evaluation. We open-source the model weights on Hugging Face alongside the core stack: prime-rl, verifiers, and prime-agent. We train INTELLECT-4 in prime-agent, so it operates natively as a recursive language model (RLM): writing Python in a persistent kernel, calling tools from code, compacting context beyond the context window, and delegating subtasks to sub-agents. Across 14 agentic benchmarks covering coding, knowledge work, and frontier environments, INTELLECT-4 outperforms DeepSeek-V4-Flash-0731 (post-trained from the same base model) on 13 of 14 suites, ranks first overall and on seven individual suites among six evaluated open-weight models, and defines the overall score-versus-inference-cost Pareto frontier. In cross-harness evaluations holding INTELLECT-4 weights fixed, model-harness co-training pays off directly: running natively as an RLM inside prime-agent places INTELLECT-4 at the top of the pass-rate versus cost frontier over external harnesses.</p></div>
 </main>
 </body>
 </html>

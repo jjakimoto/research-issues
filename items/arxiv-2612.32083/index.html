@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear types give agent teams unique, transferable write authority · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.32083 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.32083/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-27</div>
+  <h1>Linear types give agent teams unique, transferable write authority</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.32083" target="_blank" rel="noopener">Linden: Linear-Typed Agent Collaboration</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Peixuan Liu (Southern University of Science and Technology)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.33/4</span><span>18-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.32083" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.32083" target="_blank" rel="noopener">PDF</a><a href="https://anonymous.4open.science/r/linden/README.md" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/239" target="_blank" rel="noopener">GitHub Issue #239</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Language-model agents that work together share files, tools and subagents. Sandboxes fix who may write what in advance, and changing that as work moves between agents is cumbersome.</li><li><strong>Claim.</strong> Making each resource&#39;s write permission a linear value, one that cannot be copied, gives every resource at most one writer while permission can still move. Linden, the paper&#39;s system, moves write permission only between a parent and its child.</li><li><strong>Result.</strong> On Terminal-Bench 2.1 (command-line tasks), Linden with delegation succeeded on 67.6% of 74 task-repetition pairs, 8.1 points above a conventional sandbox.</li><li><strong>Limit.</strong> Authority checks add overhead: rejected calls cost extra coordination and recovery compared with the less constrained Pi-Naive baseline. Linden with delegation used a median 2.32 times the tokens of Linden without it.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Each file, agent and terminal has one owner holding its write permission. Writing a file consumes the owner&#39;s handle and returns a new one, so no second writer can appear.</li><li>Humans, agents and terminals form one tree. A parent can hand a resource to a child or take it back, but a child cannot take one from its parent.</li><li>A runtime manager checks each call against current authority, runs it, and commits the new state only if it succeeds. Readers get copyable read-only pointers that carry no write permission.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Sandboxes with approvals, used by current coding-agent systems, fix authority in advance and record no durable transfer. Linden makes moving write authority between agents a checked, recorded operation.</li><li>Shepherd supports Git-like reversible agent execution. Linden organizes the same concerns around one rule for every resource: a value carries its identity, state and unique update authority.</li><li>ETAS checks allow and deny policies on agent programs, and Agent libOS gives agents capability-controlled operations. Linden focuses on collaboration, where transferring a resource consumes the sender&#39;s ownership.</li></ul><p class="cmp">Compared with: sandbox, Shepherd, ETAS, Agent libOS</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On CooperBench Flash, Linden-Team reached 89.7%, 5.2 points above Pi-Team and 1.7 above Shepherd. Linden-Coop, the peer version, beat Pi-Coop by 3.4 points.</li><li>On Silo-Bench instances all conditions completed, Linden solved 76%, 28 points above the shared-file-system baseline. Over all started trials it solved 22.5%, against 10.8% for the strongest baselines.</li><li>Linden adds 5.77 microseconds per read, about 4 ms per versioned write or edit, and 19.26 ms to create a Bash sandbox.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: Linden separates ownership, observation, communication and control: file ownership moves to the writer, read access is shared with the shell, and execution and messaging are controlled separately." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Linden separates ownership, observation, communication and control: file ownership moves to the writer, read access is shared with the shell, and execution and messaging are controlled separately.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.32083" target="_blank" rel="noopener">arXiv PDF, page 2</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Figure 2: Checked execution and two collaboration patterns: calls commit only after checking, a parent delegates disjoint regions and reclaims them, and read-only analysts report to one output owner." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Checked execution and two collaboration patterns: calls commit only after checking, a parent delegates disjoint regions and reclaims them, and read-only analysts report to one output owner.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.32083" target="_blank" rel="noopener">arXiv PDF, page 6</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1020" height="1320" alt="Figure 3: Task success on Terminal-Bench (74 commonly graded task-repetition pairs, left) and on the common valid CooperBench Flash set (right)." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Task success on Terminal-Bench (74 commonly graded task-repetition pairs, left) and on the common valid CooperBench Flash set (right).<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.32083" target="_blank" rel="noopener">arXiv PDF, page 8</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent teams share files and tools, but sandboxes set authority once and approvals only allow single exceptions. When agents spawn subagents and hand work over, nothing tracks who may write a resource. The paper wants that tracked by a checker, with models free to shape the team.</p>
+    <h3>Method</h3>
+    <ul><li>Each resource is a linear value holding its identity, state and unique update authority. Updates consume it and return a successor with the same identity.</li><li>Pointers are copyable and read-only. Reading through one is runtime-mediated, because another participant may publish a new state in between.</li><li>Spawning a child moves chosen resources from parent to child in one step. give! and get! move a resource across a direct parent-child edge only.</li><li>Files keep a tree of versions and agents can be rewound. Rewinding changes one resource&#39;s current node and never undoes transfers or messages.</li><li>The authority manager checks, executes, then commits. External commands run in terminal participants, and their file changes publish as one atomic update.</li></ul>
+    <h3>Results</h3>
+    <ul><li>All 117 checker and runtime tests pass, including 28 aimed at ownership transfer, role authenticity, path isolation and failure atomicity.</li><li>On Terminal-Bench, 67.1% of Linden with delegation trials created extra agents on their own. Sandbox logged 42 permission failures, while Linden with delegation logged 87 role-topology rejections and 19 unauthorized file-access attempts.</li><li>On CooperBench Flash, Linden-Team reached 89.7%, beating Pi-Team by 5.2 points and Shepherd by 1.7.</li><li>On Silo-Bench, Linden cut median wall-clock time by 66-69% against the round-synchronous baselines, using more tokens.</li><li>A 100-agent dependency chain finished with every agent correct after 346 successful direct sends.</li></ul>
+    <div class="tbl"><table><caption>Runtime latency, native against Linden (Table 1)</caption><thead><tr><th>Operation</th><th>Unit</th><th>Native p50</th><th>Linden p50</th><th>Linden p95</th><th>Added latency</th></tr></thead><tbody><tr><td>Read</td><td>microseconds</td><td class="num">2.14</td><td class="num">7.91</td><td class="num">11.87</td><td class="num">+5.77</td></tr><tr><td>Write</td><td>ms</td><td class="num">1.68</td><td class="num">5.64</td><td class="num">6.56</td><td class="num">+3.96</td></tr><tr><td>Edit</td><td>ms</td><td class="num">1.55</td><td class="num">5.78</td><td class="num">6.85</td><td class="num">+4.23</td></tr><tr><td>Bash, new sandbox</td><td>ms</td><td class="num">5.57</td><td class="num">24.83</td><td class="num">26.21</td><td class="num">+19.26</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Linden with delegation stayed within 1.4 points of Pi-Naive, the less constrained baseline, and its rejected calls add coordination and recovery overhead.</li><li>Token use under Linden with delegation was a median 2.32 times that of Linden without it.</li><li>On Silo-Bench the gain is concentrated in aggregation and local-dependency tasks, while global reorganization remains close to the baselines.</li></ul>
+    <h3>Try this</h3>
+    <p>Run a two-agent coding task where the lead hands one file to a worker and takes it back, and check that a second writer is never allowed.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Language-model agents increasingly collaborate over shared files, tools, and subagents, but common sandboxes provide mostly static authority boundaries and make reallocating authority as collaboration evolves difficult. We present Linden, a system for agent collaboration grounded in linear types. Linden represents each resource and its update authority as a linear value---one that cannot be duplicated and must be consumed exactly once---enforcing unique ownership while permitting explicit transfer. Resource versions and collections follow the same discipline; a read-only projection and Share monad support runtime-mediated observation without conveying update authority. Humans, agents, and terminals form a participant tree that constrains lifecycle control and resource transfer while allowing flexible communication. We formalize Linden in a core calculus and prove type safety, unique ownership, role authenticity, capability confinement, and atomic observation. An executable language and runtime authority manager enforce these guarantees. We evaluate Linden through semantic tests, microbenchmarks, general-purpose terminal tasks, small-team coding, and large-scale collaboration. On Terminal-Bench 2.1, Linden with delegation improves success by 8.1 percentage points over a conventional sandbox. On CooperBench Flash, Linden-Coop exceeds Pi-Coop by 3.4 points, while Linden-Team attains the highest evaluated success rate, 89.7%, including against Shepherd. On Silo-Bench&#39;s common completed set, Linden reaches 76% success, 28 points above the strongest baseline, and coordinates 100 agents in a chain task through direct handoffs and independent recomputation.</p></div>
+</main>
+</body>
+</html>
