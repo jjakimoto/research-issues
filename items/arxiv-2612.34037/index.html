@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent memory that tracks which facts have been replaced · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.34037 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.34037/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-28</div>
+  <h1>Agent memory that tracks which facts have been replaced</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.34037" target="_blank" rel="noopener">T-MEM: Version-Aware Evidence Retrieval for Long-Term LLM Agent Memory</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Jinying Xiao et al. (National University of Defense Technology)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.19/4</span><span>58-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.34037" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.34037" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/246" target="_blank" rel="noopener">GitHub Issue #246</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> LLM assistants with long-term memory must answer from facts that change across sessions, such as a moved meeting place. Retrieval (looking up stored facts) by topic alone can return the old fact along with its replacement.</li><li><strong>Claim.</strong> T-MEM answers questions about long chat histories more accurately overall than the memory systems it was compared with. It links each fact to later updates, marks replaced facts as outdated, and signals when the retrieved evidence is weak.</li><li><strong>Result.</strong> On LongMemEval-S, 500 questions about long chat histories, T-MEM with GPT-4o-mini scored 79.20% for answer correctness, judged by GPT-4o. The best baseline, LightMem, which processes information in short-term and long-term stages, scored 66.60%.</li><li><strong>Limit.</strong> With a third model, Qwen3-30B, the lead almost disappears on LoCoMo, another long-chat benchmark. T-MEM scored 75.63% against 75.55% for the baseline Nemori, which scored higher on questions that combine facts or involve time.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>T-MEM splits the chat history into time-ordered events and extracts short facts from each. It then rewrites similar facts in the same terms so that they can be matched.</li><li>Facts about the same thing, such as a meeting place, join one version chain. A new fact confirms, coexists with or replaces the current one. Replaced facts are marked superseded.</li><li>T-MEM searches by fact fields and by text similarity. Specific questions give the field search more weight. A confidence signal tells the model when not to guess.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Zep records when facts were valid, mainly to maintain an evolving memory store. T-MEM uses fact updates as a constraint during retrieval, so that incompatible records are not mixed.</li><li>A-MEM links notes into networks, and Nemori splits chats into episodes. The authors say such methods give limited support for working out how information changed, which T-MEM&#39;s version chains record.</li><li>Sufficient Context separates whether evidence is available from whether a model can use it. T-MEM targets a different problem: records that are each relevant but outdated or incompatible when combined.</li></ul><p class="cmp">Compared with: Zep, A-MEM, Nemori, Sufficient Context</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On LoCoMo, a set of 10 long conversations, T-MEM scored 85.46% with GPT-4o-mini against 80.97% for Zep, the best baseline. With GPT-4.1-mini it scored 90.78% against Zep&#39;s 85.39%.</li><li>On LoCoMo, removing version chains cut the score for conflict-free context from 98.10 to 82.76. Removing the confidence signal cut the score for declining unsupported questions from 89.97 to 52.64.</li><li>On LoCoMo, T-MEM gave the model 2,523 tokens of context, against 23,653 for the full history. Its search took 814 ms, slower than Zep&#39;s 522 ms.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="896" alt="Figure 2: How T-MEM works. Top: chat history becomes facts, then version chains. Bottom: a question is searched by fact fields and by text similarity, and the results are merged and packed with their source events." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>How T-MEM works. Top: chat history becomes facts, then version chains. Bottom: a question is searched by fact fields and by text similarity, and the results are merged and packed with their source events.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.34037" target="_blank" rel="noopener">arXiv 2612.34037, HTML figure overall.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1400" alt="Figure 3: Scores on LoCoMo for sufficient evidence, conflict-free context and declining unsupported questions, with two answering models. T-MEM is highest on all three, with its widest lead on declining." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Scores on LoCoMo for sufficient evidence, conflict-free context and declining unsupported questions, with two answering models. T-MEM is highest on all three, with its widest lead on declining.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.34037" target="_blank" rel="noopener">arXiv 2612.34037, HTML figure three_metrics.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="827" height="767" alt="Figure 1: The three properties the paper asks of retrieved memory: it contains the needed evidence, it has no internal conflicts, and it shows when a question cannot be supported." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">image</span>The three properties the paper asks of retrieved memory: it contains the needed evidence, it has no internal conflicts, and it shows when a question cannot be supported.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.34037" target="_blank" rel="noopener">arXiv 2612.34037, HTML figure three.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A user may arrange to meet at a coffee shop and later move the meeting to a library entrance. Both records match the question &#34;Where should we meet?&#34;, and relevance alone cannot show that the second replaced the first. The authors name three failures: missing evidence, old and new records mixed together, and answers given when memory holds too little evidence.</p>
+    <h3>Method</h3>
+    <ul><li>Each fact is stored as a subject, predicate and object, with optional time, polarity and scope. Similar facts are clustered first, and an extraction prompt reuses the subjects, predicates and objects already accepted in that cluster.</li><li>A fixed hash of the subject, the predicate and, for some fact types, the object or scope decides which facts share a slot. Each slot keeps one active fact and a chain of earlier versions.</li><li>A new fact in a slot is added, merged, or used to update, revoke or complete the active fact. A merge creates no new version.</li><li>Retrieval combines a match on fact fields and status with keyword search and optional dense vector search. For questions about the current state, the second channel reads only active facts by default.</li><li>The confidence signal combines how well the question maps to fact fields, how well the top results cover it, how clear the top result is, and whether status and time fit. It has three levels: high, medium and low.</li></ul>
+    <h3>Results</h3>
+    <ul><li>LongMemEval-S with GPT-4o-mini: 79.20 overall against 66.60 for LightMem (the ICLR 2026 method of that name). With GPT-4.1-mini: 79.80 against 71.00.</li><li>LoCoMo questions about time with GPT-4o-mini: 81.31 against 74.45 for Zep. Without version chains and status fields, T-MEM scored 73.52.</li><li>Removing the field search lowered the LoCoMo overall score from 85.46 to 82.01 and saved 17 ms of search time (814 ms to 797 ms).</li><li>Removing the confidence signal changed the LoCoMo overall score only from 85.46 to 84.61, while the score for declining unsupported questions fell from 89.97 to 52.64.</li></ul>
+    <div class="tbl"><table><caption>Overall answer score (%): T-MEM against the best baseline</caption><thead><tr><th>Benchmark and answering model</th><th>Best baseline</th><th>T-MEM</th></tr></thead><tbody><tr><td>LoCoMo, GPT-4o-mini</td><td>80.97 (Zep)</td><td class="num">85.46</td></tr><tr><td>LoCoMo, GPT-4.1-mini</td><td>85.39 (Zep)</td><td class="num">90.78</td></tr><tr><td>LoCoMo, Qwen3-30B</td><td>75.55 (Nemori)</td><td class="num">75.63</td></tr><tr><td>LongMemEval-S, GPT-4o-mini</td><td>66.60 (LightMem, ICLR)</td><td class="num">79.20</td></tr><tr><td>LongMemEval-S, GPT-4.1-mini</td><td>71.00 (LightMem, ICLR, and Nemori)</td><td class="num">79.80</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>T-MEM does not lead every category. On LongMemEval-S with GPT-4.1-mini, LightMem (ICLR) scored higher on user preferences (76.67 against 73.33) and on reasoning about time (84.21 against 82.71).</li><li>GPT-4o acted as the judge for answer correctness, evidence sufficiency and context coherence in the main experiments.</li><li>The efficiency table reports context tokens and search time. It gives no cost for building the memory, which uses LLM prompts to extract and normalize facts.</li></ul>
+    <h3>Try this</h3>
+    <p>Add an active or superseded status to the facts in an existing memory store, and return only active facts for questions about the current state. The paper prints its fact-extraction and query-parsing prompts in Appendix E.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Long-term LLM agents must reconstruct a user&#39;s current state from interaction histories containing information that evolves over time. Although recent memory systems improve memory organization and temporal maintenance, their retrieval mechanisms often continue to prioritize semantic relevance. Consequently, retrieved records may be topically relevant yet have been superseded by later updates. To address these limitations, we propose T-MEM, a version-aware framework that preserves both factual evidence and its evolution. T-MEM formulates long-term memory retrieval as constructing a reliable evidence context for inferring the user&#39;s current state. During memory construction, it canonicalizes extracted facts, organizes them into semantic slots and fact families, and maintains version chains that indicate whether a newly observed fact confirms an earlier one, remains valid alongside it, or supersedes it. During retrieval, T-MEM grounds each query into structured constraints and adaptively combines structural retrieval with complementary semantic retrieval. It then packages the selected facts with their source events and provides a confidence signal to identify cases where the available evidence is insufficient or inconsistent. Experiments on LoCoMo and LongMemEval-S with two LLM backbones show that T-MEM achieves the strongest overall performance, with maximum relative gains of 6.3% and 18.9% over the strongest baselines, respectively. It also consistently provides more trustworthy retrieval results while maintaining compact contexts and moderate retrieval latency. Ablation studies show that version-aware organization and structural retrieval improve evidence quality.</p></div>
+</main>
+</body>
+</html>

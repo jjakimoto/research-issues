@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picking updates by predicted gains beats more self-training on math · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.30693 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.30693/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-28</div>
+  <h1>Picking updates by predicted gains beats more self-training on math</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.30693" target="_blank" rel="noopener">Learning Dynamics for Feedback-Aware Recursive Self-Improvement</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xinrui Chen et al. (Hangzhou Institute for Advanced Study, UCAS)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-21</span><span>relevance 3.19/4</span><span>18-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.30693" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.30693" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/245" target="_blank" rel="noopener">GitHub Issue #245</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> The task is choosing the next training update for a language model that learns from its own verified solutions. Each update also changes the solutions the model generates next. An update that scores higher now can fall behind.</li><li><strong>Claim.</strong> Choosing updates by predicted future gain beats spending the same compute on more default training. The authors&#39; method, PRELUDE, estimates how each candidate update and its own solutions affect later training. It fully trains at most one alternative.</li><li><strong>Result.</strong> On Qwen3-4B-Base with equal GPU hours, PRELUDE&#39;s accuracy gains over the pretrained model, summed over seven math benchmarks, reach 95.12 points. That is 28.37 points more than Iterative RFT, the baseline that repeats default self-training.</li><li><strong>Limit.</strong> The tests cover only math problems and two base models. The paper reports no benchmark accuracy for simpler rules on the same candidates, such as picking by current accuracy. It reports no variation across training seeds.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Candidate updates start from one checkpoint. In self-training, each alternative changes one rule for 4 steps, such as a higher learning rate, then generates its own pool of verified solutions.</li><li>PRELUDE keeps training the default update. At a few steps it measures how each candidate&#39;s solutions would change training, and it carries these differences to the end of the run.</li><li>The alternative with the highest positive predicted gain is fully trained on its own solutions. It replaces the default only if it wins by a set margin on held-out problems.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Self-editing methods such as SEAL use later learning results to improve training data and update strategies. PRELUDE chooses between updates by their predicted value on the solutions each one generates.</li><li>Fixed-data estimators predict fine-tuning results from probes or learning curves. PRELUDE also predicts the effect of each candidate generating different training data.</li><li>Exhaustive evaluation trains every candidate on its own solutions, so its cost grows with the number of candidates. PRELUDE fully trains the default and at most one alternative.</li></ul><p class="cmp">Compared with: SEAL, fixed-data estimators, exhaustive evaluation</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>In self-training, PRELUDE&#39;s summed gain is also above that of SEAL, the strongest baseline, by 10.95 points on Qwen3-4B-Base and 10.77 on OLMo-3-7B-Base.</li><li>Added to GRPO, a reinforcement learning method, PRELUDE raises the summed gain over plain GRPO by 34.99 points on Qwen3-4B-Base and 31.28 on OLMo-3-7B-Base.</li><li>In a small diagnostic, judging candidates on shared solutions and on their own solutions picked different winners in 6 of 9 training windows, including all 3 late ones.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="901" alt="Figure 1: The idea. Update A scores higher now, but update B overtakes it after each trains on its own verified solutions. PRELUDE estimates this future value and chooses B." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>The idea. Update A scores higher now, but update B overtakes it after each trains on its own verified solutions. PRELUDE estimates this future value and chooses B.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.30693" target="_blank" rel="noopener">arXiv 2612.30693, HTML figure teaser.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="805" alt="Figure 3: Overview of PRELUDE. (A) Build candidate updates and their solution pools. (B) Estimate both effects along one default run. (C) Score the candidates, fully train at most one alternative, and check its gain." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Overview of PRELUDE. (A) Build candidate updates and their solution pools. (B) Estimate both effects along one default run. (C) Score the candidates, fully train at most one alternative, and check its gain.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.30693" target="_blank" rel="noopener">arXiv 2612.30693, HTML figure prelude_framework_clean.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="324" alt="Figure 2: Diagnostics. (a) New prompt coverage against teaching gain. (b) Each learner trained on each solution pool. (c) How often shared and own solutions pick different updates. (d) Parts of the picked update&#39;s gain." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Diagnostics. (a) New prompt coverage against teaching gain. (b) Each learner trained on each solution pool. (c) How often shared and own solutions pick different updates. (d) Parts of the picked update&#39;s gain.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.30693" target="_blank" rel="noopener">arXiv 2612.30693, HTML figure PRELUDE_Fig2.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>In recursive self-improvement, a model trains on verified solutions that it generated itself. Comparing candidate updates by current accuracy, or on one shared pool of solutions, can miss how each update changes the next training data. Testing every candidate on its own solutions needs a separate training run for each.</p>
+    <h3>Method</h3>
+    <ul><li>Each candidate trains from the same checkpoint for 4 steps, then generates its own solution pool with shared prompts, decoding and verification. In self-training, the four candidates are the default, a verification cue, more medium-difficulty problems, and a higher learning rate.</li><li>The gap between a candidate and the default splits into two parts: the effect of the changed model and the effect of its different solutions.</li><li>The effect of the solutions is measured by switching pools at the same point of the default run. Self-training uses 3 such probes over 8 steps. Shifts in the Adam optimizer state are carried forward without second derivatives.</li><li>One reward gradient, computed at the end of the default run on 256 scoring problems, turns each accumulated difference into a predicted gain.</li><li>The chosen alternative must beat the default on 122 separate problems by more than 1.0 point in self-training, or 0.5 points in reinforcement learning.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On MATH without examples in the prompt, Qwen3-4B-Base reaches 55.20% with PRELUDE self-training against 50.46% with Iterative RFT. With reinforcement learning it reaches 74.16% against 69.78% with GRPO.</li><li>On Qwen3-4B-Base, PRELUDE with GRPO improves on plain GRPO on all seven benchmarks, by 6.52 points on OlympiadBench and 10.66 on Minerva Math. It uses 256 optimizer updates against 260.</li><li>AIME scores stay low with self-training. On Qwen3-4B-Base, PRELUDE solves 2.92% of AIME24 and 1.46% of AIME25, against 1.88% and 0.83% for Iterative RFT.</li><li>In the diagnostic, training on their own solutions instead of shared ones lifted the late-stage picks by 1.73 points, from 0.40 points below the default to 1.33 points above it.</li><li>The paper proves that two updates with equal accuracy can swap rank when each trains on its own solutions instead of shared ones, even if every solution is correct.</li></ul>
+    <div class="tbl"><table><caption>MATH 0-shot accuracy (%) and summed accuracy gain over the pretrained model on seven benchmarks (points)</caption><thead><tr><th>Method</th><th>Qwen3-4B MATH</th><th>Qwen3-4B summed gain</th><th>OLMo-3-7B MATH</th><th>OLMo-3-7B summed gain</th></tr></thead><tbody><tr><td>Iterative RFT</td><td class="num">50.46</td><td class="num">+66.75</td><td class="num">41.96</td><td class="num">+104.02</td></tr><tr><td>SEAL</td><td class="num">52.80</td><td class="num">+84.17</td><td class="num">42.52</td><td class="num">+115.23</td></tr><tr><td>PRELUDE-RFT (self-training)</td><td class="num">55.20</td><td class="num">+95.12</td><td class="num">45.34</td><td class="num">+126.00</td></tr><tr><td>GRPO</td><td class="num">69.78</td><td class="num">+150.31</td><td class="num">51.12</td><td class="num">+206.74</td></tr><tr><td>NFT</td><td class="num">71.20</td><td class="num">+166.49</td><td class="num">62.38</td><td class="num">+221.92</td></tr><tr><td>PRELUDE-GRPO (reinforcement learning)</td><td class="num">74.16</td><td class="num">+185.30</td><td class="num">68.66</td><td class="num">+238.02</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The paper is marked as work in progress. It tests only math problems, on two base models that start from a rank-16 LoRA warm start.</li><li>No benchmark result compares PRELUDE with choosing among the same candidates by current accuracy, on shared solutions, or by training all of them. The saving over exhaustive evaluation is given as a cost formula, not as a measurement.</li><li>The proof that PRELUDE picks the best update covers a small softmax model with two correct answers and one wrong answer. It assumes random probe steps and scores without length normalization, while the experiments use fixed probe steps and length-normalized scores.</li></ul>
+    <h3>Try this</h3>
+    <p>In a self-training loop, add one alternative update, such as a higher learning rate for 4 steps, and let it generate its own verified solutions. Train it and the default for 8 more steps, and keep it only if it wins on held-out problems.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Language models can improve by repeatedly generating and learning from verified solutions. In this parameter-level recursive self-improvement (RSI) loop, each updated learner generates the next round’s supervision. Budgeted update selection must account for feedback between learners and their material: immediate or shared material evaluation can miss it, while exhaustive evaluation duplicates training. We introduce Prelude, which uses learning dynamics to propagate learner and material effects along one shared reference continuation, predict future performance, and continue at most one alternative. We prove first-order ranking reversals with entirely correct solutions and derive error bounds certifying optimal selection in an explicit softmax self-training family. A cost criterion characterizes savings over exhaustive evaluation. At matched total compute budgets across seven mathematical reasoning benchmarks on Qwen3-4B-Base and OLMo-3-7B-Base, Prelude-RFT improves cumulative accuracy gain (∑Δ) over Iterative RFT by 28.37 and 21.98 percentage points, while Prelude-GRPO improves ∑Δ over GRPO by 34.99 and 31.28 percentage points.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A trained selector picks and orders an LLM agent&#39;s memories · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.38351 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.38351/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-28</div>
+  <h1>A trained selector picks and orders an LLM agent&#39;s memories</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.38351" target="_blank" rel="noopener">AdaMem: Adaptive Memory Selection and Ordering for LLM Agents via Reinforcement Learning</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xiaolong Sun and Liang Chen (Sun Yat-sen University)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-24</span><span>relevance 3.16/4</span><span>43-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.38351" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.38351" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/250" target="_blank" rel="noopener">GitHub Issue #250</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> An LLM agent can reuse past experience by placing stored examples, called memories, in its prompt. Space is limited, similar memories may repeat the same information, and their order can affect how the model uses them.</li><li><strong>Claim.</strong> An agent scores higher when a trained selector picks and orders its memories than with the similarity searches and earlier learned selectors tested. AdaMem, the paper&#39;s method, trains that selector on task outcomes and leaves the LLM unchanged.</li><li><strong>Result.</strong> On ALFWorld, a set of text-based household tasks, an agent running Qwen3-32B completed 54.6% of episodes with AdaMem. It completed 53.2% with Memento, the best baseline there, which also learns its picks from task rewards.</li><li><strong>Limit.</strong> The tests that remove parts of AdaMem report five-run averages with no measure of spread, so they do not establish statistical significance. The paper also does not directly measure the memories&#39; token cost or total response time.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A fixed search step retrieves the 64 stored memories most similar to the task. A trained selector then picks 4 of them, one at a time, without repeats.</li><li>The picked memories go into the prompt in the order picked, followed by the task. The LLM answers, and the selector is rewarded if the answer succeeds.</li><li>The training method, SV-GRPO, also rewards varied memories. It gives extra credit to a successful sequence that the selector rated less likely relative to its other attempts.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Memento also uses task rewards to learn which stored cases to pick. AdaMem picks memories one after another, so its output also sets the order they appear in.</li><li>Lever-LM also generates an ordered list, but it learns to reproduce sequences chosen offline and picks from the whole bank. AdaMem learns from task outcomes and picks from retrieved candidates.</li><li>GDPO scales each reward separately, then adds them with fixed weights. SV-GRPO also scales them separately, but shifts weight during training toward rewards that vary more between attempts.</li></ul><p class="cmp">Compared with: Memento, Lever-LM, GDPO</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On LiveCodeBench v5 coding problems, AdaMem solved 68.7%, against 64.8% for Lever-LM, the best baseline there. With two smaller LLMs, AdaMem also scored highest on all three benchmarks tried.</li><li>On AIME-25 math problems, shuffling the picked memories scored 0.7 points below full AdaMem. Picking them without the one-at-a-time step scored 2.3 points below.</li><li>Training the selector with GDPO instead of SV-GRPO scored 2.3 points lower on AIME-25. Removing only the extra credit for unlikely successes scored 1.6 points lower.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="774" alt="Figure 1: Left: AdaMem sits between the memory bank and a frozen LLM. Middle: an encoder reads the query and candidates, and a pointer module picks memories one by one. Right: the SV-GRPO training loop." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Left: AdaMem sits between the memory bank and a frozen LLM. Middle: an encoder reads the query and candidates, and a pointer module picks memories one by one. Right: the SV-GRPO training loop.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.38351" target="_blank" rel="noopener">arXiv 2612.38351, HTML figure framework.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1345" height="715" alt="Table 1: Scores of 11 methods on seven benchmarks with Qwen3-32B-Instruct. AdaMem is highest in every column, by 1.4 points on ALFWorld and 3.9 on LiveCodeBench v5." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 1 from the paper</span><span class="kind">result</span>Scores of 11 methods on seven benchmarks with Qwen3-32B-Instruct. AdaMem is highest in every column, by 1.4 points on ALFWorld and 3.9 on LiveCodeBench v5.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.38351" target="_blank" rel="noopener">arXiv PDF, page 16</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1345" height="1030" alt="Table 3: Top: AdaMem&#39;s scores change little across three kinds of memory bank. Bottom: scores drop when retrieval, one-at-a-time picking, memory order or the encoder is removed. Averages of five runs." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 3 from the paper</span><span class="kind">result</span>Top: AdaMem&#39;s scores change little across three kinds of memory bank. Bottom: scores drop when retrieval, one-at-a-time picking, memory order or the encoder is removed. Averages of five runs.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.38351" target="_blank" rel="noopener">arXiv PDF, page 18</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>An agent&#39;s prompt has room for only a few stored memories. Similarity search finds memories that are relevant one by one, but how useful a memory is can depend on which others are already picked and on their order. The value of a chosen sequence shows only after the LLM has answered and the answer is checked.</p>
+    <h3>Method</h3>
+    <ul><li>A frozen text embedder (BGE-base-en) turns the task and each stored memory into vectors. Cosine similarity picks the 64 candidates.</li><li>The trainable part is a one-layer Transformer encoder plus a pointer module that scores every candidate at each step. Earlier picks are masked, so no memory repeats.</li><li>For each training query, the selector samples 8 memory sequences. The frozen LLM runs with each one, and each run gets three rewards: task success, diversity and self-verification.</li><li>The self-verification reward is zero for failed runs. For successful runs, it is larger when the selector gave that sequence a lower likelihood relative to the others in the group.</li><li>SV-GRPO scales each reward separately within the group of 8. It then gives more weight to rewards that vary more between sequences and keeps the total weight fixed.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On BREAK, where the model splits a question into steps, AdaMem scored 87.6% on SARI, a measure of word-sequence overlap with references. Memento scored 84.2%.</li><li>On ZebraLogic logic puzzles, 93.5% of AdaMem&#39;s sampled answers were correct, against 90.6% for both keyword retrieval and CEIL.</li><li>On MMLU-Pro knowledge questions, 83.7% of AdaMem&#39;s sampled answers were correct, against 79.8% for Memento.</li><li>On AIME-25 with Mistral-Nemo (12B), AdaMem scored 46.1% against 41.5% for Lever-LM. With Phi-4-reasoning (14B), it scored 66.6% against 63.1%.</li><li>Growing the candidate pool from 64 to 256 changed scores by at most 0.1 points. Cutting it to 16 lowered AIME-25 from 78.8% to 77.4%.</li></ul>
+    <div class="tbl"><table><caption>Scores in % with Qwen3-32B-Instruct (from Table 1)</caption><thead><tr><th>Method</th><th>ALFWorld</th><th>BREAK</th><th>ZebraLogic</th><th>AIME-24</th><th>AIME-25</th><th>MMLU-Pro</th><th>LiveCodeBench v5</th></tr></thead><tbody><tr><td>Dense-Retrieval</td><td class="num">52.3</td><td class="num">83.4</td><td class="num">87.0</td><td class="num">86.7</td><td class="num">73.9</td><td class="num">78.8</td><td class="num">64.1</td></tr><tr><td>CEIL</td><td class="num">52.6</td><td class="num">83.0</td><td class="num">90.6</td><td class="num">87.1</td><td class="num">74.5</td><td class="num">79.4</td><td class="num">63.6</td></tr><tr><td>Lever-LM</td><td class="num">52.9</td><td class="num">81.3</td><td class="num">88.0</td><td class="num">86.7</td><td class="num">74.9</td><td class="num">78.8</td><td class="num">64.8</td></tr><tr><td>Memento</td><td class="num">53.2</td><td class="num">84.2</td><td class="num">90.1</td><td class="num">87.4</td><td class="num">75.0</td><td class="num">79.8</td><td class="num">64.1</td></tr><tr><td>AdaMem</td><td class="num">54.6</td><td class="num">87.6</td><td class="num">93.5</td><td class="num">89.9</td><td class="num">78.8</td><td class="num">83.7</td><td class="num">68.7</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The selector sees only what the fixed search step returns, so it cannot use a relevant memory that the search misses.</li><li>Training needs the frozen LLM to run on every sampled sequence, which may be costly for large models.</li><li>The diversity reward relies on embedding similarity. Memories that differ in meaning are not necessarily helpful together, and similar ones may hold distinct details that matter.</li></ul>
+    <h3>Try this</h3>
+    <p>Before training a selector, take an agent that already retrieves examples, shuffle the retrieved examples and compare scores. This shows whether order matters for that agent and task.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Large language model (LLM) agents have limited space for past experience in their prompts. Similar examples may repeat information, and the order of examples can affect performance. We propose AdaMem, which retrieves candidate memories and uses a Transformer pointer policy to select and order distinct examples for a frozen LLM. We train the selector from task outcomes using Self-Verification Group Relative Policy Optimization (SV-GRPO). SV-GRPO rewards task success and diversity and gives extra credit to successful sequences that the selector was less likely to choose. It normalizes the three signals separately and adjusts their weights using smoothed within-group variation while keeping their sum fixed. With Qwen3-32B-Instruct, AdaMem leads the compared methods on seven benchmarks. Compared with Memento, it raises the success rate on ALFWorld from 53.2% to 54.6% and SARI on BREAK from 84.2 to 87.6. It also leads on AIME-25, MMLU-Pro and LiveCodeBench v5 with two additional backbones. Ablations indicate that both sequential selection and presentation order contribute to performance.</p></div>
+</main>
+</body>
+</html>

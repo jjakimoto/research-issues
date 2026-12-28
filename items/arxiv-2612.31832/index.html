@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents propose LLM serving speedups, and code decides what stays · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.31832 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.31832/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-28</div>
+  <h1>Agents propose LLM serving speedups, and code decides what stays</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.31832" target="_blank" rel="noopener">Assay: Agents Propose, Code Disposes. Gate-Guarded Autonomous Optimization of LLM Inference Throughput</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Sicheng Zhao (Trinity College Dublin)</span><span class="chip">Autonomous research</span><span class="chip t">paper/method</span><span>2026-12-22</span><span>relevance 3.17/4</span><span>70-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.31832" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.31832" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/249" target="_blank" rel="noopener">GitHub Issue #249</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> The task is making a language model generate more tokens per second on one GPU. LLM agents can write faster GPU kernels, the small programs that do the math. But a kernel that is faster alone can slow the server.</li><li><strong>Claim.</strong> LLM agents can speed up a real serving engine without supervision while code makes every accept decision. In Assay, the paper&#39;s system, agents propose kernels and engine edits. Code accepts a candidate only after measuring it in the full engine.</li><li><strong>Result.</strong> In its first 7.9 hours on Qwen3.5-4B and one RTX 5090, Assay&#39;s loop added 13.3% throughput in paired runs with and without each improvement. The total rose from 8,506 to 16,366 tokens per second, mostly from two user-entered changes.</li><li><strong>Limit.</strong> In these hours, every candidate that reached Assay&#39;s checks passed, so the run cannot show what they catch. It covers one model on one GPU with a fixed queue of requests, not live traffic.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Code profiles the engine and ranks possible jobs by expected gain per hour. An agent then picks the next job from that list.</li><li>Kernel jobs run a search in which agents write and time many kernels. Other jobs let one agent edit engine settings and a copy of the engine&#39;s source code.</li><li>Each candidate faces checks from cheapest to costliest, including memory use, changed outputs and answer quality. Its speed counts only in back-to-back full-engine runs with and without it.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>AlphaEvolve and CompoundingKernel use agents to search for faster kernels. Assay uses such a search as one part and asks whether the whole served model gets faster without getting worse.</li><li>EngineTailor gives its agent a minimal engine for each model, device and workload. Assay improves the vLLM engine that users already run and leaves the installed files unmodified.</li><li>In VibeServe, another agent judges each change. In Assay, as in EngineTailor, code is the judge.</li></ul><p class="cmp">Compared with: AlphaEvolve, CompoundingKernel, EngineTailor, VibeServe</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>The user&#39;s switch to 8-bit weights gave the largest single gain, 60.1%. Allowing 384 concurrent requests and turning off prefix caching, also the user&#39;s change, gave 4.5%.</li><li>Kernels gained less in the engine than predicted. The three accepted kernels delivered 0.62 to 0.69 of the predicted throughput gain.</li><li>At version 4 (four accepted improvements), accuracy was 0.19 points below the original on MMLU (knowledge questions) and 0.23 below on GSM8K (math problems). Both gaps are within test uncertainty.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1470" height="685" alt="Figure 1: Assay&#39;s loop. Orange boxes are agent sessions that choose work and produce candidates. Blue boxes are code that measures, ranks, validates and accepts." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Assay&#39;s loop. Orange boxes are agent sessions that choose work and produce candidates. Blue boxes are code that measures, ranks, validates and accepts.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.31832" target="_blank" rel="noopener">arXiv PDF, page 7</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1460" height="505" alt="Table 4: The first six accepted improvements in order, each with its gain in paired tests. The user entered versions 1 and 2 by hand. The loop added versions 3 to 6. MXFP8 is an 8-bit number format." loading="lazy"></a>
+      <figcaption><span class="figlab">Table 4 from the paper</span><span class="kind">result</span>The first six accepted improvements in order, each with its gain in paired tests. The user entered versions 1 and 2 by hand. The loop added versions 3 to 6. MXFP8 is an 8-bit number format.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.31832" target="_blank" rel="noopener">arXiv PDF, page 23</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A kernel benchmark times one operator on its own, but inside a serving engine that operator shares memory and scheduling with the rest of the system. During development, three kernels that were 1.10 times faster in the benchmark cut full throughput by 55%. One instruction form had made the GPU driver reserve 3.05 GiB that the engine&#39;s cache of past tokens (the KV cache) would otherwise have used.</p>
+    <h3>Method</h3>
+    <ul><li>Code replaces one part of the model with a stub that does no work and measures the throughput gain. That gain is the most any kernel for that part could bring, and code uses it to set the kernel&#39;s target speedup.</li><li>A controller agent picks the next job: a kernel search, an engine edit, or a read-only session that looks for ideas. No read-only session had run in the reported 7.9 hours.</li><li>Kernels are checked for correct replay, hidden memory use and matching outputs. Engine edits are also checked for lost server features and tested on prompts that the editing agent cannot read.</li><li>The speed test runs the engine with and without the candidate in alternating order, for 3 to 8 pairs. The mean gain must exceed 0.25%, or 3% for changes that alter the numerics, and its one-sided 99% lower bound must be above zero.</li><li>While the loop runs, the user can change objectives, add written requirements and undo accepted items. None of this was exercised in the reported hours.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Throughput rose from 8,506 to 16,366 tokens per second, 1.92 times the original, when single sessions are compared. The paired gains compound to 1.895 times.</li><li>Within the loop, three kernels added 7.5% and an 8-bit copy of the output layer, written by the optimizer agent, added 5.4%.</li><li>None of the three kernel searches reached its target speedup, but the best kernel of each was accepted.</li><li>The loop spent 12.6 USD of agent usage at list prices, and 36 minutes, per percent of throughput.</li><li>After three more accepted items, the engine generated 16,604 tokens per second against 6,116 with vLLM&#39;s defaults, or 2.71 times. A factor of 1.38 of that comes from options set by hand before the campaign.</li></ul>
+    <div class="tbl"><table><caption>vLLM&#39;s defaults, the original setup and the later Assay stack (from Table 7)</caption><thead><tr><th>Measure</th><th>vLLM&#39;s defaults</th><th>Original setup</th><th>Assay stack (version 9)</th></tr></thead><tbody><tr><td>Throughput (tokens/s)</td><td class="num">6,116</td><td class="num">8,456</td><td class="num">16,604</td></tr><tr><td>Time to first token (s)</td><td class="num">1.47</td><td class="num">1.48</td><td class="num">0.89</td></tr><tr><td>Time per output token (ms)</td><td class="num">30.6</td><td class="num">18.9</td><td class="num">16.3</td></tr><tr><td>Text loss (nats/token)</td><td class="num">1.0106</td><td class="num">1.0106</td><td class="num">1.0124</td></tr><tr><td>MMLU accuracy (%)</td><td class="num">72.60</td><td class="num">72.61</td><td class="num">72.38</td></tr><tr><td>GSM8K accuracy (%)</td><td class="num">85.97</td><td class="num">86.13</td><td class="num">86.20</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>No candidate that reached the checks failed one in the reported hours, so the campaign cannot yet show what the checks catch.</li><li>The system covers offline throughput for one model, one GPU and one engine. Latency was recorded but not guarded, and serving with requests that arrive over time was not measured.</li><li>Changed engine code runs with the user&#39;s rights during validation, and the kernel searches run without a sandbox. The author says a person should review accepted changes until that is fixed.</li></ul>
+    <h3>Try this</h3>
+    <p>Run a serving engine with and without one candidate kernel or setting, in alternating order for at least three pairs, and record the number of KV-cache blocks each time. In the paper&#39;s 55% loss, that number fell from 456 to 144.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Large language model (LLM) agents can now write GPU kernels that beat vendor libraries on isolated benchmarks, but a kernel that is faster in its harness is not necessarily faster inside a serving engine. While building this system, we saw kernels that were 1.10 times faster in the harness cut end-to-end throughput by 55%, because one instruction form made the driver reserve 3 GiB of memory that would otherwise have held the KV cache. We present Assay, a system that raises the offline generation throughput of a model served by vLLM on one GPU and is designed to run unsupervised for weeks. Assay follows one rule: agents propose, code disposes. LLM agents choose what to try and produce candidates, kernels through an agentic evolutionary search and engine changes through a sandboxed optimizer agent, while deterministic code makes every measurement and every acceptance decision. Assay translates an end-to-end target into a time-weighted kernel speedup objective and validates candidates in a cheapest-first pipeline whose gates each answer an observed failure mode, from lost compiler fusion and hidden memory reservations to numerical drift and speedups produced by the candidate&#39;s own code. A sequential paired A/B test with a bar of 0.25% accepts small gains, and a crash-safe, quota-aware loop ranks work by expected gain per hour. Users can change the objectives and state new requirements while the loop runs, and roll back any accepted item. In a campaign that is still running, on Qwen3.5-4B served by vLLM on one RTX 5090, throughput reached 16,366 tokens/s, 1.92 times the original configuration, with text loss up by 0.002 nats per token and MMLU and GSM8K accuracy within 0.25 points of the original. Most of the gain came from two changes the user entered through the same gates; in its first 7.9 hours, the loop itself added a confirmed 13.3%.</p></div>
+</main>
+</body>
+</html>

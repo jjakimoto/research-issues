@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents learn from recorded runs by spotting swapped steps · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.31328 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.31328/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-28</div>
+  <h1>Agents learn from recorded runs by spotting swapped steps</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.31328" target="_blank" rel="noopener">SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Ethan Mendes et al. (Microsoft Research, Georgia Institute of Technology)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-18</span><span>relevance 3.03/4</span><span>28-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.31328" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.31328" target="_blank" rel="noopener">PDF</a><a href="https://huggingface.co/papers/2612.31328" target="_blank" rel="noopener">Hugging Face</a><a href="https://ethanm88.github.io/blog/2026/solo/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/252" target="_blank" rel="noopener">GitHub Issue #252</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Reinforcement learning (RL) trains LLM agents by rewarding their attempts, which usually requires building a costly simulated environment. The paper trains them from trajectories instead: recorded runs of actions and the observations that came back.</li><li><strong>Claim.</strong> Agents trained to spot swapped steps in trajectories do better on harder and new tasks than agents trained to copy the recorded actions. SOLO, the paper&#39;s method, swaps some steps and rewards the model for finding them all.</li><li><strong>Result.</strong> Trained on shopping trajectories in WebShop, an online-store benchmark, Qwen-3.5-9B with SOLO solved 66.8% of new navigation tasks on average, against 56.6% untrained. Behavior cloning, which copies recorded actions, solved 0.0%, or 35.8% with observation prediction added.</li><li><strong>Limit.</strong> On the shopping task it trained on, SOLO solved 40.5%, below the 50.5% of behavior cloning with observation prediction. The authors note that their results do not establish that better swap-spotting causes better task performance.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>SOLO takes a trajectory and swaps randomly chosen actions or observations for others, by default from the same trajectory, so the fakes match its format and style.</li><li>The model sees the altered trajectory and the original run&#39;s outcome. In one response, it labels each step original or replaced. The main reward requires every label to be right.</li><li>The labels come from the swaps, not from task success. SOLO can therefore train on failed trajectories as well as successful ones, without running the environment.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>ELECTRA, a language-model pretraining method, replaces tokens in text and trains a model to detect them. SOLO applies that idea to the actions and observations in agent trajectories.</li><li>Early Experience also trains agents to reason about how environments respond, but it must execute alternative actions there and uses a supervised loss. SOLO executes no actions and uses RL.</li><li>Golden Goose masks a reasoning step in a text passage and relies on GPT-5 to write wrong options. SOLO uses agent trajectories and needs no extra synthetic data.</li></ul><p class="cmp">Compared with: ELECTRA, Early Experience, Golden Goose</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Training on Sokoban, a box-pushing puzzle, used one or two boxes. SOLO led the best behavior cloning baseline by 23.3 points on 3-box puzzles and 37.0 on 5-box puzzles.</li><li>On Terminal-Bench 2.1 (command-line tasks), SOLO raised the average share of tasks solved from 41.8% to 46.7% for Qwen-3.5-27B, and from 13.0% to 15.5% for gpt-oss-20B.</li><li>On Sokoban, RL in the running environment ended at 53.0% accuracy after 853 GPU hours. SOLO, using only trajectories, reached that accuracy 2.1 times faster.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="910" alt="Figure 1: Top: SOLO replaces some actions and observations, and rewards the model for labelling every step correctly. Bottom: results on Sokoban difficulty, larger models, and training time against RL in the environment." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Top: SOLO replaces some actions and observations, and rewards the model for labelling every step correctly. Bottom: results on Sokoban difficulty, larger models, and training time against RL in the environment.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.31328" target="_blank" rel="noopener">arXiv 2612.31328, HTML figure overview_v10.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="417" alt="Figure 2: Average share of tasks solved by Qwen-3.5-9B at each difficulty level. BC is behavior cloning, and BC + WM adds observation prediction. SOLO leads at every level." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Average share of tasks solved by Qwen-3.5-9B at each difficulty level. BC is behavior cloning, and BC + WM adds observation prediction. SOLO leads at every level.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.31328" target="_blank" rel="noopener">arXiv 2612.31328, HTML figure ood_difficulty.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="417" alt="Figure 3: Scores before (light) and after (dark) further RL in the environment, from each starting model. Shaded panels mark the task used for that RL." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Scores before (light) and after (dark) further RL in the environment, from each starting model. Shaded panels mark the task used for that RL.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.31328" target="_blank" rel="noopener">arXiv 2612.31328, HTML figure rl_init.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>RL environments are costly to build and run, and their rewards often come only at the end of long runs. Trajectories are a by-product of deployment and need no verifier or sandbox. But the agent or person who produced them may be unknown or act very differently from the model being trained, which makes the recorded actions hard to use directly for RL.</p>
+    <h3>Method</h3>
+    <ul><li>Each action and intermediate observation is selected for replacement with probability 0.3, and at least one is always replaced. The task prompt and the final observation stay fixed.</li><li>Sokoban swaps action and observation pairs together. Terminal tasks swap only observations for the 9B model, and may take them from another attempt at the same task.</li><li>The model is told the outcome of the original run. At test time it is prompted to act towards a successful outcome.</li><li>Training uses DAPO, an RL algorithm, on single responses. The reward is all-or-nothing on the full label list, plus a small format reward on WebShop and terminal tasks.</li><li>Where trajectories are long, training starts with shorter ones and adds longer ones gradually, because fully correct answers are rare early on.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On Terminal-Bench Lite, SOLO trained on terminal trajectories solved 34.6% of tasks on average. Reasoning distillation, which also trains on the teacher model&#39;s reasoning, solved 20.9%. Both reached 75.3% on Sokoban.</li><li>After further RL in the environment, models that started from SOLO scored best on five of six tests. On Sokoban they beat the untrained starting point by up to 47.3 points.</li><li>Adding failed trajectories raised SOLO on WebShop shopping from 36.3% to 40.5%. The same change lowered behavior cloning from 45.9% to 29.7%.</li><li>Training on terminal tasks and then on WebShop with SOLO largely kept the terminal gains. Switching to behavior cloning for the second stage cut Terminal-Bench Lite to 1.5%, against 26.4% for the untrained model.</li><li>On 1-2 box Sokoban puzzles, spotting replacements led to 89.3% solved, against 57.0% for predicting the next observation and 47.5% for reordering shuffled steps.</li></ul>
+    <div class="tbl"><table><caption>Qwen-3.5-9B trained on WebShop shopping, average % of tasks solved per attempt (Table 1)</caption><thead><tr><th>Model</th><th>Shopping (trained task)</th><th>Navigation (new task)</th><th>Terminal-Bench Lite (new environment)</th></tr></thead><tbody><tr><td>Untrained</td><td class="num">25.5</td><td class="num">56.6</td><td class="num">26.4</td></tr><tr><td>Behavior cloning</td><td class="num">45.9</td><td class="num">0.0</td><td class="num">1.0</td></tr><tr><td>Behavior cloning + observation prediction</td><td class="num">50.5</td><td class="num">35.8</td><td class="num">17.0</td></tr><tr><td>SOLO</td><td class="num">40.5</td><td class="num">66.8</td><td class="num">28.7</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Behavior cloning still fits the trained WebShop shopping task better: 50.5% with observation prediction against 40.5% for SOLO.</li><li>The swaps must be hard enough. The untrained 27B model already detected same-trajectory swaps almost perfectly on terminal tasks, so the authors changed how replacements were drawn for it.</li><li>Partial-credit rewards tended to generalize poorly in early trials. On Sokoban, the solve rate barely moved early in training while the SOLO reward rose quickly.</li></ul>
+    <h3>Try this</h3>
+    <p>Swap about 30% of the actions or observations in your own agent logs with others from the same run, and measure how often the untrained model finds exactly the swapped steps. This shows whether the task is hard enough to train on.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Online reinforcement learning (RL) has driven progress in large language model (LLM) agents, but building and running RL environments that faithfully simulate real-world workflows has become a bottleneck. We propose SOLO, a framework for on-policy RL from recorded interactions (i.e., offline trajectories) without building or simulating such environments. Our key idea is to turn offline trajectories into self-supervised tasks that train agents to reason about how actions play out in the environment. Specifically, we replace random actions or observations with plausible alternatives and reward the policy for identifying them in a single response. Across agent benchmarks, SOLO outperforms behavior cloning and world modeling baselines and provides an effective initialization for online RL. More importantly, SOLO achieves large gains on tasks harder than those seen in training and transfers to a new task in the same environment, where behavior cloning collapses, suggesting that learning to reason about environment dynamics helps agents generalize beyond their training data. Finally, being on-policy, SOLO avoids the forgetting of behavior cloning when learning new domains sequentially.</p></div>
+</main>
+</body>
+</html>
