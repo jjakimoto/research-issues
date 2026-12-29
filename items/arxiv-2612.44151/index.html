@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4B model returns log pointers, not prose summaries · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.44151 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.44151/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-29</div>
+  <h1>4B model returns log pointers, not prose summaries</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.44151" target="_blank" rel="noopener">SPECTRA: Structured Pointer Evidence Compilation over Trajectories for Long-Horizon Agentic Memory</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Zhengjun Huang et al. (The Hong Kong University of Science and Technology)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-29</span><span>relevance 3.58/4</span><span>33-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.44151" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.44151" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/261" target="_blank" rel="noopener">GitHub Issue #261</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Software agents leave long logs of page states and actions. A memory system must find the parts that answer a later question, such as what was removed from a cart, keeping table rows and each action&#39;s effect.</li><li><strong>Claim.</strong> SPECTRA, where a 4B model returns pointers to verbatim log spans, beats a baseline that rewrites logs into prose. Code indexes each log offline by session, state and action change, then pastes the chosen spans unchanged.</li><li><strong>Result.</strong> On LongMemEval-V2 browser-log questions, served from one shared GPU, SPECTRA scored 63.86% in 5.74 s per query. The baseline AgentRunbook-R, which rewrites logs into prose with a 9B model, scored 50.33% in 29.89 s.</li><li><strong>Limit.</strong> Coding agents that run scripts over raw logs keep a higher ceiling on counting queries across many sessions. The parser reads only text accessibility trees, so pixel-only screens are untested.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>Offline, code instead of a model indexes each log into three layers: session goal and outcome, page state per step, and each action paired with the state change it caused.</li><li>Online, a small 4B model takes a few search turns over that index and returns only pointers to log spans. A fixed packer then pastes those spans in unchanged.</li><li>The navigator learns from traces by three stronger teacher models. Only traces that pass schema checks and let a frozen reader answer correctly are kept. Preference pairs then tune it.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>AgentRunbook-R, a summary controller, rewrites retrieved logs into prose. SPECTRA&#39;s navigator emits only span pointers, and swapping in 4B summary rewriting lowered its own accuracy in an ablation.</li><li>RAGraw, which slices logs into chunks, severs table headers from rows. SPECTRA binds each table header to its rows and links each action to the state change it caused.</li><li>Sandbox coding agents such as Codex and AgentRunbook-C run shell scripts over raw logs for minutes. SPECTRA uses no online scripts and answers in seconds.</li></ul><p class="cmp">Compared with: AgentRunbook-R, RAGraw, Codex, AgentRunbook-C</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On the larger Medium haystack, 4B SPECTRA scored 59.42% (Balanced, 12.42 s) and 58.09% (Thorough, 7.81 s). 9B AgentRunbook-R scored 57.00% in 25.80 s.</li><li>On MemoryAgentBench, SPECTRAThorough scored 68.63% overall in 6.76 s. That is 12.05 pts above RAGraw and 18.46 pts above 9B Runbook-R.</li><li>In leave-one-out ablations on the small LongMemEval-V2 set, collapsing multi-turn navigation to single-round search cost the most, with accuracy falling from 65.85% to 52.3%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="350" alt="Figure 2: The offline store splits each log by code into a session manifest, structural states and actions linked to their state diffs, with no per-step model calls." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>The offline store splits each log by code into a session manifest, structural states and actions linked to their state diffs, with no per-step model calls.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44151" target="_blank" rel="noopener">arXiv 2612.44151, HTML figure fig2_tree.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="486" alt="Figure 1: Accuracy against latency frontiers on the 100-log and 500-log LongMemEval-V2 sets, showing SPECTRA against the baselines." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Accuracy against latency frontiers on the 100-log and 500-log LongMemEval-V2 sets, showing SPECTRA against the baselines.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44151" target="_blank" rel="noopener">arXiv 2612.44151, HTML figure fig1_dual_lafs_arxiv.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="858" alt="Figure 4: Leave-one-out ablations on the small LongMemEval-V2 set, each removing one component from the full system." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Leave-one-out ablations on the small LongMemEval-V2 set, each removing one component from the full system.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44151" target="_blank" rel="noopener">arXiv 2612.44151, HTML figure fig_rq2_ablation_unified.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents that browse or shop leave long logs of page states and actions. Questions about the past need exact table rows and the change each action made. Chunked retrieval splits headers from rows, and summary models drop fields.</p>
+    <h3>Method</h3>
+    <ul><li>The store has three layers: a session manifest, header-bound page states, and actions paired with deterministic state diffs, all built without per-step model calls.</li><li>Seeding ranks log units with a dense embedding model plus BM25. A fast mode packs these seeds directly with no navigator.</li><li>In the balanced and thorough modes, the navigator picks among four read-only tools: search sessions, search states, search events and notes, or inspect a span.</li><li>A premise gate refutes a question&#39;s false premise only when the packed page shows the whole parent menu without the named item. Otherwise it answers uncertain.</li><li>Training uses teacher consensus filtering, turn-balanced LoRA fine-tuning and step-level preference optimization on shared-prefix pairs.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On a shared single GPU, SPECTRA scored 63.86% in 5.74 s against 50.33% in 29.89 s for 9B AgentRunbook-R.</li><li>On the larger Medium haystack, 4B SPECTRA scored 59.42% at 12.42 s and 58.09% at 7.81 s, against 57.00% at 25.80 s for 9B AgentRunbook-R.</li><li>On MemoryAgentBench, SPECTRAThorough scored 68.63% in 6.76 s, 12.05 pts above RAGraw and 18.46 pts above 9B Runbook-R.</li><li>On MemoryArena, SPECTRAThorough reached 22.65% overall success rate over 596 episodes, 4.53 pts above 9B Runbook-R.</li></ul>
+    <div class="tbl"><table><caption>Single-GPU serving parity on LongMemEval-V2 (small set)</caption><thead><tr><th>System</th><th>Mean query latency (s)</th><th>Accuracy (%)</th></tr></thead><tbody><tr><td>RAG: Query to Slice + Notes</td><td class="num">0.20</td><td class="num">51.00</td></tr><tr><td>AgentRunbook-R (official 9B)</td><td class="num">29.89</td><td class="num">50.33</td></tr><tr><td>SPECTRABalanced (4B)</td><td class="num">4.84</td><td class="num">59.42</td></tr><tr><td>SPECTRAThorough (4B)</td><td class="num">5.74</td><td class="num">63.86</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The bounded search horizon and small packing budget leave sandbox coding agents with a higher ceiling on exhaustive counting queries across sessions.</li><li>The parser works only on symbolic accessibility trees, so pixel-only environments and screenshot-grounded troubleshooting are left for future work.</li></ul>
+    <h3>Try this</h3>
+    <p>Index your own agent logs into goal, state and action-diff layers, let a small model return span IDs, and compare that against prose summaries on the same questions.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Long-horizon agents accumulate massive state-action trajectories, yet flat retrieval severs state structure and transition causality while coding agents incur high latency. Meanwhile, rewriting logs into prose via a compact controller introduces structural omission and false premise refutation. We therefore propose SPECTRA, a long-horizon agentic memory framework that reformulates memory retrieval from lossy prose summarization into structured pointer evidence compilation. SPECTRA pairs an offline three-layer structural and state-diff store with a budget-conditioned navigator aligned via leakage-free multi-teacher consensus and prefix-aligned step preference optimization, compiling verbatim trajectory spans online under a completeness-constrained premise gate. Experiments across three long-horizon agentic memory benchmarks demonstrate that SPECTRA consistently surpasses retrieval, abstractive, graph, and summary-controller memories while cutting matched-stack query latency by over 5 times.</p></div>
+</main>
+</body>
+</html>
