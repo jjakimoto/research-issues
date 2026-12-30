@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated Polymarket traders predict prices, not outcomes · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7829224 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7829224/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-30</div>
+  <h1>Automated Polymarket traders predict prices, not outcomes</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7829224" target="_blank" rel="noopener">When Markets Learn from Themselves: AI Traders, Original Research, and the Informativeness of Prediction-market Prices</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Diego Vallarino (Inter-American Development Bank)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-29</span><span>relevance 3.65/4</span><span>82-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7829224" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/266" target="_blank" rel="noopener">GitHub Issue #266</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Prediction markets are defended because their prices reveal what traders know, and software now trades in them. The paper separates being right about the next price from being right about how the event ends.</li><li><strong>Claim.</strong> Automated traders are accurate about prices but not detectably accurate about outcomes. In the paper&#39;s model, predictable AI errors make prices wrong but equally informative. Less research, unpredictable shared AI errors and hidden execution lose information.</li><li><strong>Result.</strong> In 14.6 million trades in 500 Polymarket contracts, 825 automated wallets beat human trades by 0.25 points per dollar after one hour and 0.44 after one day. At resolution the gap was 0.20 points (95 percent interval −1.01 to 1.36).</li><li><strong>Limit.</strong> With 249 resolved events the outcome test has little power, so it shows no evidence either way. Wallets are labeled automated by round-the-clock trading, and the language-model tests use twelve synthetic scenarios.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Only 37 percent of the price impact of automated order flow remains after a day, against 71 percent for human flow.</li><li>The part of automated demand that public information predicts has a price impact of 0.010, against 0.056 for the unpredictable part.</li><li>With each market weighted equally, automated flow does forecast the outcome beyond the current price. Three quarters of that information is still missing from the price a day later.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>The data are 14.6 million trades in 500 Polymarket contracts, from July 2023 to July 2026. The platform has no account labels, so wallets are classed from their trading hours.</li><li>A wallet is automated if it trades in every hour of the day, human if it stops for six hours straight. 825 wallets are automated, with 17.8 percent of trades.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Measured against the trade price, automated trades earn 0.27 points more one day later, while human trades lose 0.17 points.</li><li>Five direct-response language models compress the posterior in every treatment, with forecast-to-oracle variance ratios between 0.13 and 0.62. Recalibrating each model removes 24 percent of squared forecast error.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1 (page 16): Recoverable information in prices as the AI share grows, for predictable AI behavior and for shared unpredictable AI errors, and information lost when AI execution is unobserved." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 (page 16) from the paper</span><span class="kind">method</span>Recoverable information in prices as the AI share grows, for predictable AI behavior and for shared unpredictable AI errors, and information lost when AI execution is unobserved.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7829224" target="_blank" rel="noopener">SSRN PDF, page 16</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Figure 6 (page 31): Left: how long the price impact of automated and human order flow lasts over 24 hours. Right: trade edges by trader class at one hour, one day and resolution." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 (page 31) from the paper</span><span class="kind">result</span>Left: how long the price impact of automated and human order flow lasts over 24 hours. Right: trade edges by trader class at one hour, one day and resolution.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7829224" target="_blank" rel="noopener">SSRN PDF, page 31</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Prices in a prediction market are read as probabilities, so it matters whether automated traders make them reveal more about the world. Accuracy about the next price and accuracy about the outcome are usually treated as one thing, and resolved contracts let the paper measure them apart.</p>
+    <h3>Method</h3>
+    <ul><li>A noisy rational expectations model lets traders pick costly original research or a cheap AI that reads only public prices.</li><li>Proposition 1 shows predictable AI distortions leave the price&#39;s information unchanged. Proposition 2 shows a shared unpredictable error acts as noise trading.</li><li>Wallets are labeled by behavior: automated if they trade in every hour of the day.</li><li>Trade edges are measured at one hour, one day and resolution, and local projections track how long price impact lasts.</li><li>Experiments on language models give them synthetic binary events with a known Bayesian posterior.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Automated minus human edge is 0.25 points at one hour and 0.44 at one day, and not detectable at resolution.</li><li>Automated flow keeps 37 percent of its price impact after a day, human flow 71 percent.</li><li>When automated wallets trade the same side in the same hour, the later reversal is stronger.</li><li>In thinner markets automated flow forecasts the outcome, but prices absorb it slowly.</li></ul>
+    <div class="tbl"><table><caption>Trade edge, probability points per dollar (strict classification)</caption><thead><tr><th>Comparison</th><th>1 hour</th><th>1 day</th><th>Resolution</th></tr></thead><tbody><tr><td>Automated minus human</td><td class="num">0.25</td><td class="num">0.44</td><td class="num">0.20</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The outcome test covers 249 resolved events and cannot rule out an advantage.</li><li>Round-the-clock trading identifies automated accounts, not language-model agents specifically.</li><li>The language-model evidence shows mechanisms, not how common they are.</li></ul>
+    <h3>Try this</h3>
+    <p>Split any automated-flow signal into the part predictable from public data and the rest, and check which part moves prices.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Prediction markets are defended for their price-discovery function, and a growing share of their trading is automated. We separate two properties usually treated as one: being right about where the price will go and being right about how the event will end. In a dynamic noisy rational expectations market where traders choose between costly original research and a cheap AI processor, the information recoverable from prices depends on how predictable AI behavior is, not on how accurate it is. Predictable distortions make prices less accurate but equally informative; information is lost only through less research, a common unpredictable AI error that acts as noise trading, and unobserved variation in AI execution. In 14.6 million Polymarket trades, 825 wallets classified as automated from their round-the-clock activity beat human trades by 0.25 probability points per dollar after one hour and by 0.44 after one day, but show no detectable advantage at resolution. Only 37 percent of the price impact of their order flow survives a day, against 71 percent for human flow; the predictable part of their demand is priced out, and reversal is stronger when they trade on the same side. In thinner markets their flow does forecast outcomes, but prices absorb that information slowly. Experiments with six language models document the underlying frictions. The contribution is to show, in theory and in market data, that accuracy about prices and informativeness about fundamentals are distinct, and that predictability links them.</p></div>
+</main>
+</body>
+</html>

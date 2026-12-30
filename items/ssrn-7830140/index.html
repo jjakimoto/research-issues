@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening-range breakouts lose out of sample, bar backtests flatter them · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7830140 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7830140/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-30</div>
+  <h1>Opening-range breakouts lose out of sample, bar backtests flatter them</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7830140" target="_blank" rel="noopener">Opening-range Breakouts across 29 Markets: Out-of-Sample Evidence and the Same-Bar Ambiguity Bias in Intraday Backtests</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Walter Klinger (IQTrend)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/analysis</span><span>2026-12-29</span><span>relevance 3.23/4</span><span>10-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7830140" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/270" target="_blank" rel="noopener">GitHub Issue #270</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Opening-range breakout (ORB) rules buy when price breaks above the first minutes&#39; high after an exchange opens, and sell below the low. The authors test whether any such rule earns money after costs on 29 markets.</li><li><strong>Claim.</strong> No opening-range rule shows a robust edge after costs on any of the 29 markets. The authors pick rules on a training window only, then score them once on a later hold-out window.</li><li><strong>Result.</strong> A bar-level backtest and a tick-level replay, which fills the order touched first, disagreed in sign on 18% of days. On those days the bar backtest averaged +0.33R per trade and the replay −0.05R.</li><li><strong>Limit.</strong> Costs come from one broker&#39;s spreads. Many commodity markets have only 18 months of data, so their results are hypothesis-generating only. Only one family of opening-range rules is tested.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>The average rule loses money after costs on all 28 markets with tradable variants, from −0.03R on DAX and Nikkei to −0.44R on platinum.</li><li>Picking the 50 rules with the best in-sample t-statistic adds about 0.1R on the more liquid index markets. It barely changes or worsens the rest.</li><li>Skipping days when one bar touches both box edges turned a Dow Jones rule into a spurious discovery with t = 7.8.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>The authors test 188,355 rule variants across 29 markets, varying box, entry, stop, target, exit and filters. Each finalist is compared with a random-side control and a no-box trend control.</li><li>Each trade is charged 1.5 times the broker&#39;s median spread at that hour and year. Finalists are also tested at 2 times costs.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On Nasdaq 100 index data, the bar-level engine gives +0.149R per trade over 1,772 trades, with all 14 years positive.</li><li>Replayed with the first-touched order filling, the same rule&#39;s edge halves to +0.071R per trade, with 3 of 14 years negative.</li><li>Delaying orders to 9:35 did not remove the gap. It earned +0.074R per trade, statistically indistinguishable from +0.071R.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="911" height="1288" alt="Figure 1: Mean out-of-sample return per trade (R, after costs) by market, for all rule variants and for the top 50 by in-sample t-statistic." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Mean out-of-sample return per trade (R, after costs) by market, for all rule variants and for the top 50 by in-sample t-statistic.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7830140" target="_blank" rel="noopener">SSRN PDF, page 4</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="911" height="1288" alt="Figure 3: Nasdaq 100 rule, 2011–2024: mean R per trade by year under a 5-minute bar backtest and a tick-level replay. Replay is lower in most years." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Nasdaq 100 rule, 2011–2024: mean R per trade by year under a 5-minute bar backtest and a tick-level replay. Replay is lower in most years.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7830140" target="_blank" rel="noopener">SSRN PDF, page 6</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Opening-range breakout rules are widely shared online, usually with one equity curve, one market and no hold-out period. The authors ask whether any such rule survives selection that cannot see the future, and why bar-level backtests look better than tick-level results.</p>
+    <h3>Method</h3>
+    <ul><li>For each market they enumerate rules over box timing and width, entry type, stop, target, time exit and filters.</li><li>Rules are selected on a training window only (positive in both halves and in most years, with positive neighbouring parameters).</li><li>At most three finalists per market are evaluated once on a hold-out window, against a random-side placebo and a no-box trend entry.</li><li>Returns are in R (profit divided by initial risk), after 1.5 times the broker&#39;s median spread.</li><li>The Nasdaq 100 rule is re-tested on independent 1-minute and futures data, and replayed at tick level.</li></ul>
+    <h3>Results</h3>
+    <ul><li>The all-variant mean out-of-sample return is negative on all 28 markets with tradable variants, from −0.03R to −0.44R.</li><li>Nasdaq 100 rule: +0.149R per trade over 1,772 trades on 2011–2024 index data at bar level, but +0.071R in the 1-minute replay.</li><li>18% of 1,720 common days had opposite signs between bar-level and replay; bar level averaged +0.33R, replay −0.05R.</li><li>Short-history finalists look good in-sample (for example US cocoa +0.20R hold-out) but half of the cocoa gain also appears with a random side.</li></ul>
+    <div class="tbl"><table><caption>Selected hold-out results (R per trade, after costs)</caption><thead><tr><th>Market</th><th>In-sample</th><th>Hold-out</th><th>Random side</th><th>2x costs</th></tr></thead><tbody><tr><td>Dow</td><td class="num">+0.11</td><td class="num">−0.18</td><td class="num">−0.07</td><td class="num">−0.20</td></tr><tr><td>DAX</td><td class="num">+0.10</td><td class="num">+0.05</td><td class="num">−0.01</td><td class="num">+0.01</td></tr><tr><td>Nasdaq 100 (short history)</td><td class="num">+0.44</td><td class="num">+0.36</td><td class="num">+0.02</td><td class="num">+0.34</td></tr><tr><td>US cocoa (short history)</td><td class="num">+0.48</td><td class="num">+0.20</td><td class="num">+0.10</td><td class="num">+0.12</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Costs come from one broker&#39;s historical spreads; slippage on stop orders just after an open may be larger.</li><li>Many commodity CFDs rest on 18 months of data and are hypothesis-generating only.</li><li>Only one family of opening-range rules is tested; other definitions of intraday momentum are not covered. Data and code are available only on request.</li></ul>
+    <h3>Try this</h3>
+    <p>If you backtest a breakout on 5-minute bars, count bars that touch both edges as losses, then re-run on 1-minute data to see how much edge remains.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Opening-range breakout (ORB) rules are among the most widely shared intraday strategies on social media and in retail trading courses. We test them systematically on 29 markets: equity indices, metals, energy and agricultural commodities. For each market we enumerate between 370 and 14,175 rule variants (box timing and width, entry type, stop, target, time exit, and trend, width and gap filters), 188,355 variants in total. Rules are selected only on a training window and evaluated once on a later hold-out window, against two controls: the same entries with a random side, and a trend entry without the box. Out of sample, the average variant loses money after costs on every market, and selecting by in-sample performance lifts results only to around zero. No market shows a robust, cost-resistant edge, with one partial exception: on the Nasdaq 100, a narrow-box stop-order breakout stays positive over 14 years of independent data. The second, methodological finding matters more for practitioners. When a single 5-minute bar touches both edges of the box, OHLC data cannot tell which stop order filled first, and how a backtest resolves these bars changes conclusions. Skipping such days turned a Dow Jones rule into a spurious discovery with t = 7.8, which vanished once the bars were counted as losses. Resolving them by a plausible rule (the prevailing 1-hour trend) doubled the Nasdaq edge, from +0.07R to +0.15R per trade. In a tick-level replay of 2011-2024, 18% of trading days flipped sign; on those days the bar-level backtest averaged +0.33R while the realistic fill averaged -0.05R. We argue that any intraday breakout result built on bar data should report how same-bar ambiguity was handled and should be confirmed with tick-level or 1-minute replays.</p></div>
+</main>
+</body>
+</html>

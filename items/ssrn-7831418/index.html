@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certifying AI-found return predictors on data the model cannot know · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 🔑 Takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · ssrn-7831418 · <a href="https://jjakimoto.github.io/research-issues/items/ssrn-7831418/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-30</div>
+  <h1>Certifying AI-found return predictors on data the model cannot know</h1>
+  <p class="paper-title"><a class="paper" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418" target="_blank" rel="noopener">Agentic Asset Pricing</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xiaowei Ding et al. (Nanjing University, Hasso Plattner Institute, Stanford University)</span><span class="chip">ML for trading and quantitative finance</span><span class="chip t">paper/method</span><span>2026-12-29</span><span>relevance 3.68/4</span><span>149-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418" target="_blank" rel="noopener">SSRN</a><a href="https://github.com/jjakimoto/research-issues/issues/265" target="_blank" rel="noopener">GitHub Issue #265</a></nav>
+  <section class="keys" aria-label="Takeaways">
+    <h2 class="klab">🔑 Takeaways</h2>
+    <ul><li><strong>Task.</strong> Agentic systems, meaning AI agents that propose and test stock return predictors thousands of times, report a short list of winners. Standard corrections count only that list, and the language model may remember the test data.</li><li><strong>Claim.</strong> Testing candidates registered at the model&#39;s training cutoff on later data controls the share of false discoveries for any search. Each candidate bets on its own predictions, and a closure rule turns winnings into a certified list.</li><li><strong>Result.</strong> In simulated worlds with no true signal, the conventional t-statistic hurdle of three declared a discovery in 97 percent of worlds. The protocol&#39;s discovery list did so in about 2 percent.</li><li><strong>Limit.</strong> A certificate shows only that a signal predicted returns, not that it is novel or profitable. Only 22 of the 50 decile portfolios earned a positive return before trading costs.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>The agent explores freely and logs every step. At a boundary no earlier than the model&#39;s training cutoff, it freezes a list of candidates and the exact test.</li><li>After the boundary each candidate bets on its daily prediction, and its wealth is its evidence. A closure rule turns the wealth into a discovery list and a strict list.</li><li>The guarantee holds given the realized search and on every day, so the researcher may stop when the evidence looks strong.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Liu et al. record every hypothesis and apply multiple testing corrections on the full sample. This protocol instead tests only on data after the model&#39;s training cutoff.</li><li>Lopez-Lira and Velikov let agents commit to hypotheses before seeing returns, then test on a holdout sample. Their test samples lie inside the models&#39; training period, which this protocol avoids.</li><li>Harvey, Liu, and Zhu argue that the number of tested factors calls for higher hurdles. This protocol does not correct in-sample statistics. It collects new evidence.</li></ul><p class="cmp">Compared with: Liu et al. (2026), Lopez-Lira and Velikov (2026), Harvey, Liu, and Zhu (2016)</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On the confirmation window, the discovery list certifies 46 of the 50 registered candidates and the strict list certifies 18.</li><li>A classical t-test with the BH correction, read once at the end of the window, rejects for 47 candidates. The protocol is also valid on every day of the window.</li><li>When prompts listed the 20 best formulas from the window, 71 percent of candidates reached the strict list. Random same-size draws from the main run reach 48 percent.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="935" height="1210" alt="Figure 3: Timeline of the certification protocol: free exploration before the boundary, registration at the boundary, and evidence accounts on confirmation data after it." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>Timeline of the certification protocol: free exploration before the boundary, registration at the boundary, and evidence accounts on confirmation data after it.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418" target="_blank" rel="noopener">SSRN PDF, page 14</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="935" height="1210" alt="Figure 5: The protocol against standard corrections after an adaptive search, in worlds with no true signal and with five true signals." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>The protocol against standard corrections after an adaptive search, in worlds with no true signal and with five true signals.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418" target="_blank" rel="noopener">SSRN PDF, page 29</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="935" height="1210" alt="Figure 16: Leakage experiments: signal retention after the boundary for each arm, windows read and not read, and productivity of the search by model." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 16 from the paper</span><span class="kind">result</span>Leakage experiments: signal retention after the boundary for each arm, windows read and not read, and productivity of the search by model.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7831418" target="_blank" rel="noopener">SSRN PDF, page 59</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>An AI agent that searches for return predictors tries thousands of formulas and reports the best. Because later attempts build on earlier ones, corrections for the size of the reported list miss the hidden attempts. The language model may also remember the returns used for testing.</p>
+    <h3>Method</h3>
+    <ul><li>Exploration: the agent searches freely on data up to the training cutoff of its language model, and a ledger logs every action.</li><li>Registration: at the boundary it freezes a finite list of candidates with their formulas, signs and rationales, so the hypotheses become a fixed list.</li><li>Evidence accounts: each candidate starts with wealth of one and bets each day on its prediction. A candidate without an edge cannot be expected to grow its wealth.</li><li>Closure: a closure principle for e-values gives a discovery list (controls the share of false discoveries) and a strict list (controls the chance of any false discovery).</li><li>Platform: the exploration engine, a data layer with public-date availability, the ledger and a certification engine. Only the language model is not deterministic code, so it can be swapped.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Simulated worlds with no signal: the hurdle of three finds a discovery in 97 percent of worlds, and the BH and BY corrections and shrinkage find one in every world. The protocol&#39;s discovery list does so in about 2 percent.</li><li>US equities: the discovery list certifies 46 of 50 registered candidates and the strict list 18.</li><li>Novelty fades: the residuals of 41 candidates predict returns beyond classic characteristics before the boundary, and those of 8 in the confirmation window.</li><li>Leakage: giving the system the 20 best formulas from the window lifts the strict-list share to 71 percent, against 48 percent for random same-size draws from the main run.</li><li>Economics: only 22 of the 50 decile portfolios earn a positive return before costs, and 11 of the 18 on the strict list do.</li></ul>
+    <div class="tbl"><table><caption>Candidates certified out of 50 registered, 10 percent level</caption><thead><tr><th>Method</th><th>Certified</th></tr></thead><tbody><tr><td>Protocol discovery list</td><td class="num">46</td></tr><tr><td>Protocol strict list</td><td class="num">18</td></tr><tr><td>t-test with BH, read once at the end</td><td class="num">47</td></tr><tr><td>t-test with BY, read once at the end</td><td class="num">41</td></tr><tr><td>Hurdle t &gt; 3 on data the search saw</td><td class="num">50</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>A certificate covers predictive content only. It does not state novelty against known characteristics or profit after trading costs.</li><li>If the search has seen the confirmation window, error rates rise above their level. The protocol does not protect against that violation.</li><li>The leakage experiments find no detectable effect of a model having read the window, but the paper says this is not proof of no effect.</li></ul>
+    <h3>Try this</h3>
+    <p>Register your own agent&#39;s candidates at the model&#39;s training cutoff and score them daily on later data. First simulate on pre-boundary data whether signals of realistic strength could be certified in the window.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Autonomous AI systems can now run the research loop of empirical asset pricing. They propose, test and refine return predictors thousands of times. This creates two problems that standard tools cannot solve. The hypotheses are the outcome of an adaptive search, so their number, content and dependence are random and the multiplicity lies in thousands of unreported attempts. And the language model may remember the data that are used to test it. We develop a novel certification protocol that solves both problems. It controls the flow of information. Any agentic system explores freely up to the training cutoff of its language model, registers its candidates, and is tested only on later data that the model cannot know. It then solves the adaptive multiple testing problem. Evidence accumulates like the wealth of a bet on each candidate, and a closure principle controls false discoveries at any time for any search. In simulations, standard adjustments of the reported results almost always declare discoveries when nothing is predictable, while our protocol keeps its error rate and detects true signals. We build a state-of-the-art agentic research platform that implements the protocol end to end. For US equities, it certifies 46 machine-generated predictors. We also measure leakage directly. Language models recall market returns from their training period almost exactly, and leaked test-period information substantially raises the share of signals that pass our strictest test.</p></div>
+</main>
+</body>
+</html>
