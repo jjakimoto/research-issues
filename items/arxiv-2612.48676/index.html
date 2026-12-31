@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When learning to edit agent skills beats editing alone · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.48676 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.48676/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-31</div>
+  <h1>When learning to edit agent skills beats editing alone</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.48676" target="_blank" rel="noopener">When Does Learning to Edit Agent Skills Pay Off? A Finite-Budget Theory of Recursive Self-Improvement</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yuling Jiao et al. (Wuhan University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-31</span><span>relevance 3.72/4</span><span>98-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.48676" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.48676v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/277" target="_blank" rel="noopener">GitHub Issue #277</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>An agent can improve its skill library just by proposing many edits and keeping the best one. This paper asks when learning which diagnostic method to use for each kind of failure adds anything on top of that. It builds a math model that compares a learning editor with a frozen one.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>An editor that learns which diagnostic method to try from past comparisons is set against a frozen editor, under the same budget, validation and selection rules.</li><li>In a hand-made nine-level model, the learning editor with the larger step reached the top level with 80% probability in 40 proposals. The frozen editor needed 48.</li><li>Learning pays off only when an informative comparison recurs in a failure context where acting on it helps. The proofs need ordering assumptions and small learning steps.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>A better final library does not show a better editor. Repeated editing that keeps the best validated result improves a library even when the editor never learns.</li><li>The editor itself gets better too. Its internal weights concentrate on the best-ranked method as informative comparisons accumulate, though a run may not supply enough of them.</li><li>Fewer proposals do not mean less cost. The guarantees count proposals, not tokens, compute or elapsed time.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>A hand-made model with nine utility levels and one kind of failure. The two diagnostic methods succeed with probability 0.1 and 0.9, and results are calculated exactly.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Learning raises the final utility. Expected final reference utility rose from 0.9750 with the frozen editor to 0.9957 with the larger learning step.</li><li>At a fixed budget of 36 proposals, the chance of reaching the top level rose from 32.23% with the frozen editor to 65.47% with the larger step.</li><li>On a fresh edit from the same starting library in the same model, the chance of a one-level improvement rose from 75.89% to 94.42% with the larger step.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="539" alt="Figure 2: Run-level performance in the nine-level model: expected reference utility over the horizon, and the chance of reaching the target as the proposal budget grows." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Run-level performance in the nine-level model: expected reference utility over the horizon, and the chance of reaching the target as the proposal budget grows.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48676" target="_blank" rel="noopener">arXiv 2612.48676, HTML figure run-performance.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="545" alt="Figure 3: Editor-level performance in the nine-level model: the sampling probability of the better method, and the chance of a one-level improvement in a fresh round." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Editor-level performance in the nine-level model: the sampling probability of the better method, and the chance of a one-level improvement in a fresh round.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48676" target="_blank" rel="noopener">arXiv 2612.48676, HTML figure editor-performance.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agents can improve a skill library by proposing edits and keeping the best validated one, even with a fixed editor. So a better final library does not show that the agent got better at editing. The paper separates the two effects.</p>
+    <h3>Method</h3>
+    <ul><li>Execution traces are grouped into a finite set of feedback contexts, and each context keeps its own probabilities over diagnostic methods.</li><li>Each round the editor samples methods, proposes edits, validates them on a batch and inherits the best-ranked library.</li><li>The online editor updates the active context&#39;s method weights by multiplicative weights from the diagnostic comparisons. The frozen editor keeps its starting probabilities.</li><li>Both editors share the same library, proposal budget, validation test and selection rule, so differences come from learning.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Expected final reference utility: 0.9750 frozen, 0.9957 online with the larger step.</li><li>Expected capped hitting time: 10.42 rounds frozen, 9.25 online.</li><li>Proposals for 80% success: 48 frozen, 44 and 40 online, a cut of about 16.67%.</li><li>Method 2 sampling probability after 12 rounds: 0.5 at the start, 0.6621 and 0.8307 for the two steps.</li><li>Fresh one-level edit success: 75.89% frozen, 86.75% and 94.42% online.</li></ul>
+    <div class="tbl"><table><caption>Nine-level model, frozen versus online editor</caption><thead><tr><th>Measure</th><th>Frozen</th><th>Online (step 0.1)</th><th>Online (step 0.3)</th></tr></thead><tbody><tr><td>Expected terminal reference utility</td><td class="num">0.9750</td><td>not reported</td><td class="num">0.9957</td></tr><tr><td>Expected capped hitting time (rounds)</td><td class="num">10.42</td><td>not reported</td><td class="num">9.25</td></tr><tr><td>Proposals for 80% success</td><td class="num">48</td><td class="num">44</td><td class="num">40</td></tr><tr><td>Success probability at 36 proposals</td><td class="num">32.23%</td><td>not reported</td><td class="num">65.47%</td></tr><tr><td>Fresh one-level edit success</td><td class="num">75.89%</td><td class="num">86.75%</td><td class="num">94.42%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The only numbers come from one hand-made toy model, not from real agents or skill libraries.</li><li>The feedback contexts are fixed in advance and the methods must rank consistently within each context.</li><li>The strict-gain results rely on small learning steps, and the guarantees count proposals, not tokens or time.</li></ul>
+    <h3>Try this</h3>
+    <p>Run a frozen editor and a learning editor under the same budget on your own skill library, then compare both final libraries and fresh edits from the same starting library.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>We study recursive self-improvement through agent skills (Agent Skill RSI), in which agents continually learn how to improve their skills more effectively as they refine them. We develop a finite-budget mathematical framework for the joint evolution of skill libraries and context-dependent skill editors. We compare an editor that learns from historical diagnostic comparisons with a frozen editor under the same proposal, validation, and selection protocol. Under structural ordering and common-support assumptions, full ranking, and sufficiently small positive learning steps, we establish necessary and sufficient conditions for strict gains in expected terminal reference utility, expected capped hitting time, and success probability by a prescribed deadline. These conditions identify an interaction between informative historical comparisons, recurrence of the corresponding feedback context, and the value of subsequent decisions. We further obtain stochastic dominance of capped hitting times and characterize when editor learning reduces the proposal budget required for a prescribed success probability. Separately, we establish concentration of the editor’s method weights under informative comparisons and quantify its editing advantage on identical library and feedback inputs. Finite-step and finite-sample bounds describe how ranking and credit errors affect these guarantees. The results distinguish improvements in evolving skill libraries from improvements in the ability to edit them, clarifying when learning to improve pays off.</p></div>
+</main>
+</body>
+</html>

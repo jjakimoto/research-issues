@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merging all branches into one successor speeds self-improvement · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.47265 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.47265/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-31</div>
+  <h1>Merging all branches into one successor speeds self-improvement</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener">Looped-RSI: When the Consolidated Whole is Greater Than The Sum of Its parts</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Firas Laakom et al. (KAUST)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-31</span><span>relevance 3.62/4</span><span>23-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.47265v1" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/276" target="_blank" rel="noopener">GitHub Issue #276</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Self-improving agents often branch into many modified copies, and useful discoveries end up scattered across branches that no single agent combines. Looped-RSI pauses the search regularly. A language model reads the evidence from every branch and writes one successor agent. The improver is judged separately, by the agents it produces.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>Every 15 branching expansions, Looped-RSI builds one successor from all branches, failed ones included. A new improver is kept only if its children score at least as well.</li><li>On MiniHack with Gemini, Looped-RSI reached 41.7% best score against 4.2% for HyperAgent, which keeps branching without consolidating. Both started from the same first-round agents, all scoring zero.</li><li>The authors conclude that progress can be spread across unsuccessful branches and that improvers need their own credit signal. The tests cover mostly game environments and one baseline, HyperAgent.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>A language model reads the best agent and every node&#39;s record, failures included, and edits the best agent into one successor. It is kept only if it scores no lower.</li><li>The improver is judged by its children. A new improver replaces the current one only if, from the same task agent, it matches on usable changes and child scores.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>HyperAgent may let an improver read other branches, but each new child still edits one parent. Looped-RSI builds a new state that carries progress found along several lineages.</li><li>DGM and SICA pick parents by benchmark score, as if a strong solver is a good source of changes. Looped-RSI scores the improver by the descendants it produces.</li><li>HGM names a mismatch between a node&#39;s score and its value as a parent. Looped-RSI finds the same mismatch inside one node, where task agent and improver are inherited together.</li></ul><p class="cmp">Compared with: HyperAgent, DGM, SICA, HGM</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>On BabyAI with Qwen, every first-round agent scored zero. After consolidation, generation 16 reached 80% success, while HyperAgent reached 76% only at generation 20.</li><li>The Gemini runs also cost less. Looped-RSI spent $536 against $611 for HyperAgent on Crafter, and $580.5 against $793 on MiniHack.</li><li>An improver evolved on BabyAI carries over to unseen environments. On BabaIsAI and Crafter it reached 47.5% and 19.09%, against 2.5% and 0.0% for HyperAgent&#39;s.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="485" alt="Figure 1: Expansion-only search scatters progress across lineages, while Looped-RSI consolidates progress from agents that each scored zero into a successor with high performance, compared with HyperAgent." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Expansion-only search scatters progress across lineages, while Looped-RSI consolidates progress from agents that each scored zero into a successor with high performance, compared with HyperAgent.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener">arXiv 2612.47265, HTML figure motivation.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="945" alt="Figure 2: Best agent found during self-improvement with Qwen on BabyAI and Crafter, and with Gemini on Crafter and MiniHack against cumulative API cost." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Best agent found during self-improvement with Qwen on BabyAI and Crafter, and with Gemini on Crafter and MiniHack against cumulative API cost.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener">arXiv 2612.47265, HTML figure fig_main_results.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="635" alt="Figure 4: Qwen improvers evolved on BabyAI, transferred to BabaIsAI and Crafter. The Looped-RSI improver produces positive scores in the first generations, while HyperAgent stays at zero." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Qwen improvers evolved on BabyAI, transferred to BabaIsAI and Crafter. The Looped-RSI improver produces positive scores in the first generations, while HyperAgent stays at zero.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.47265" target="_blank" rel="noopener">arXiv 2612.47265, HTML figure fig_transfer_crafter.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Branching self-improvement keeps many modified agents so that a change can prove useful later. The paper argues this scatters complementary discoveries across lineages, and that a node&#39;s score measures its task agent but not the improver it carries.</p>
+    <h3>Method</h3>
+    <ul><li>Each round runs a fixed number of branching expansions from the current agent, which pairs a task agent with an improver.</li><li>For every node the method collects its changes, evaluation results, behaviour summary and the trace that motivated the change.</li><li>A language model edits the best node into a successor task agent using that evidence, and the result is tested against the best node.</li><li>A second consolidation step writes a new improver from the children each improver version produced.</li><li>The new improver is compared with the current one from the same task agent and replaces it only if it is at least as reliable and at least as good.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Gemini Crafter: best score 49.1% for Looped-RSI against 9.8% for HyperAgent, from a first population where every agent scored zero.</li><li>Gemini MiniHack: 41.7% against 4.2%, which is 9.9 times higher.</li><li>BabyAI ablation: restarting from the best node gave 0%, synthesis alone 80%, full Looped-RSI 100%.</li><li>In the Qwen Crafter run the consolidated improver&#39;s children averaged 6.4 against 2.7 in round 2, and 5.5 against 0.9 in round 3.</li><li>On Paper Review, Looped-RSI reached 0.90 validation accuracy against 0.84 for HyperAgent.</li></ul>
+    <div class="tbl"><table><caption>Final evaluation of the final Qwen agents</caption><thead><tr><th>Environment</th><th>Evaluation</th><th>Looped-RSI</th><th>HyperAgent</th></tr></thead><tbody><tr><td>BabyAI</td><td>Fresh episodes</td><td class="num">98.0%</td><td class="num">82.0%</td></tr><tr><td>BabyAI</td><td>Held-out split</td><td class="num">96.0%</td><td class="num">80.0%</td></tr><tr><td>Crafter</td><td>Fresh worlds</td><td class="num">9.32%</td><td class="num">6.59%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Every comparison is against one baseline, HyperAgent, on game-like environments from BALROG.</li><li>The consolidation procedure is fixed and not learned, and repeating it ten times on the same BabyAI population gave 80% in only 5 runs.</li><li>In the Qwen Crafter run none of the six task consolidations changed the task agent, so the gain there came from the improver alone.</li></ul>
+    <h3>Try this</h3>
+    <p>Take a branching agent search you already run, and after a round let a model read each node&#39;s changes and results to write one merged successor, accepted only if it scores no lower.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Recursive self-improvement (RSI) increasingly relies on branching search over populations of self-modified agents. We identify two structural limitations of this paradigm. First, useful progress can become fragmented across lineages: a population may accumulate complementary discoveries that are not jointly realized by any individual agent. Second, task capability and self-improvement capability are inherited together even though they require different forms of feedback. We introduce Looped-RSI, which augments branching self-improvement with periodic population-level consolidation. Rather than selecting only among existing agents, Looped-RSI reasons over the evidence accumulated across the population to construct a successor, while separately consolidating the improver according to the quality of the descendants it produces. Across several interactive environments, using both Qwen and Gemini models, Looped-RSI produces stronger self-improvement trajectories at comparable or lower total inference cost, reaching up to 9.9× higher best scores than HyperAgent. We further show that consolidation can recover substantial progress from populations in which every individual agent receives zero reward, and that the resulting improvers transfer effectively to previously unseen environments. These results suggest that recursive progress need not reside in a single lineage or a single agent state, but can emerge across the search process and be made heritable through consolidation.</p></div>
+</main>
+</body>
+</html>

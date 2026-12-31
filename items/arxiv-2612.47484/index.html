@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind restarts don&#39;t fix coding-agent variance; LLM judges partly do · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.47484 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.47484/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-31</div>
+  <h1>Blind restarts don&#39;t fix coding-agent variance; LLM judges partly do</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.47484" target="_blank" rel="noopener">Same Agent, Same Task, Different Outcome: What Can a Harness Recover from Coding-Agent Run-to-Run Variance?</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Milad Shabani (Independent Researcher)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-31</span><span>relevance 3.39/4</span><span>32-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.47484" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.47484" target="_blank" rel="noopener">PDF</a><a href="https://github.com/miladshabanii/coding-agent-variance" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/278" target="_blank" rel="noopener">GitHub Issue #278</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>The same coding agent often passes a task in some runs and fails in others. The author studies public leaderboard data, where each agent ran each task five times, to see which simple harness policies win that spread back with the model fixed: restarting runs, stopping early, and picking one run without running tests.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>The study asks how much of the gap between one run and the best of five a harness can recover, using public repeated-run data and a null baseline per claim.</li><li>LLM judges that read the patches recovered 39–49% of the gap between one run and the best of five. Patch-size rules and learned selectors recovered at most 16%.</li><li>Schedule-based restarts never beat letting runs finish. A judge older than the tasks recovered 26% of the gap, so exposure or strength may explain the newer judges&#39; edge.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>A third of agent and task pairs are flaky, meaning their five runs mix passes and failures. The best of five runs beats one run by 13 to 18 points.</li><li>Restarting slow runs does not pay. No cutoff or restart schedule beat letting runs finish at equal budget, because a running attempt beats a fresh one.</li><li>Failed runs are 10–12 points more likely than successful runs of the same task to miss an edit region that the successes agree on.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>The data are public leaderboard runs, five per agent configuration and task: 48 SWE-rebench configurations and 67 Terminal-Bench 2.0 configurations, which are two coding-agent benchmarks.</li><li>Restarts are tested by replaying each pair&#39;s five observed runs, which tends to understate restart gains because a restarted run cannot beat the observed ones.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Judges beat the simplest rule. On the same groups, Claude Sonnet 5.5 and GPT-6.2 beat the largest-patch rule by 4 to 8 points, with intervals that exclude zero.</li><li>One visible failure is worth retrying. On Terminal-Bench, one retry after a timeout raised success from 65.0% to 66.1%, at 1.3 times the expected spend.</li><li>Repeating one agent covers fewer tasks than its strength predicts, 6 to 8 points fewer than an additive model of strength and task difficulty, while mixing five agents matched it.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="520" alt="Figure 1: Left: pass@k of the same agent over k runs. Right: share of the one-run-to-five-run gap recovered by selectors, LLM judges and an older judge, without executing tests." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Left: pass@k of the same agent over k runs. Right: share of the one-run-to-five-run gap recovered by selectors, LLM judges and an older judge, without executing tests.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.47484" target="_blank" rel="noopener">arXiv 2612.47484, HTML figure fig_overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="500" alt="Figure 2: Fixed-cutoff and Luby restarts compared with letting runs finish. Every curve peaks where restarts never trigger, and continuing a run beats starting a fresh one." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Fixed-cutoff and Luby restarts compared with letting runs finish. Every curve peaks where restarts never trigger, and continuing a run beats starting a fresh one.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.47484" target="_blank" rel="noopener">arXiv 2612.47484, HTML figure fig_restarts.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="540" alt="Figure 3: Coverage of five runs of one configuration against one run each of five configurations, observed and under an additive model. Repeating one configuration falls short of the model." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Coverage of five runs of one configuration against one run each of five configurations, observed and under an additive model. Repeating one configuration falls short of the model.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.47484" target="_blank" rel="noopener">arXiv 2612.47484, HTML figure fig_diversity.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding agents give different results on the same task from run to run. Leaderboards report one run, so a harness that recovered part of the gap between one run and the best of five could raise success without changing the model.</p>
+    <h3>Method</h3>
+    <ul><li>Use public leaderboard runs in which each agent configuration ran each task five times: two SWE-rebench sets and Terminal-Bench 2.0.</li><li>Replay restart and cutoff policies offline at equal budget, treating the five observed runs of a pair as the run-length distribution.</li><li>Compare edit regions of failed runs with a baseline of successful runs compared with other successful runs of the same pair.</li><li>Test selectors that pick one of five runs without tests: patch-size rules, a consensus rule, learned selectors and LLM judges, all against a random pick.</li><li>Compare five runs of one agent with one run each of five agents, against an additive model of strength and task difficulty.</li></ul>
+    <h3>Results</h3>
+    <ul><li>28.4% to 35.6% of agent and task pairs are flaky, and pass@5 exceeds pass@1 by 12.7 to 17.6 points across the datasets.</li><li>Telling two harness variants apart by 3 points on about 100 tasks takes 12 to 15 runs each, since single-run scores vary by 2.6 to 2.9 points.</li><li>Restart schedules lose 0.05 to 0.54 points against retry-on-crash once cutoffs are cross-fitted, and a cutoff at one median run costs 11 to 15 points.</li><li>Claude Sonnet 5.5 recovered 49% of the gap in Python and GPT-6.2 44%, against 14% for the largest-patch rule and 26% for Claude Opus 4.5.</li><li>Five runs of one configuration covered 61.3% of Python tasks against 68.0% predicted by the additive model, while mixed agents covered 72.6% against 72.3%.</li></ul>
+    <div class="tbl"><table><caption>Share of the pass@1 to pass@5 gap recovered by choosing one of five runs without tests</caption><thead><tr><th>Selector</th><th>Python</th><th>Multilingual</th></tr></thead><tbody><tr><td>Random non-empty patch</td><td class="num">3%</td><td class="num">1%</td></tr><tr><td>Largest patch</td><td class="num">14%</td><td class="num">11%</td></tr><tr><td>Boosted stumps (learned)</td><td class="num">16%</td><td class="num">3%</td></tr><tr><td>Judge: Claude Sonnet 5.5</td><td class="num">49%</td><td class="num">39%</td></tr><tr><td>Judge: GPT-6.2</td><td class="num">44%</td><td class="num">49%</td></tr><tr><td>Judge: Claude Opus 4.5 (released before the tasks)</td><td class="num">26%</td><td class="num">26%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The data are observational and restarts are replayed from five observed runs, so a restart that changes the agent&#39;s state is not represented.</li><li>The judges are newer than every agent and the tasks, and the contamination checks are indirect, so the judge gains may partly reflect exposure.</li><li>Both SWE-rebench sets are dominated by one scaffold, judges ran on 240 flaky groups per dataset, and many analyses were added after seeing data.</li></ul>
+    <h3>Try this</h3>
+    <p>Run your own agent several times per task and compare an LLM judge&#39;s pick against the largest-patch rule using the released variance_audit.py tool.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>The same coding agent, run five times on the same task, often succeeds in some runs and fails in others. On public leaderboard data with five runs per agent and task (two SWE-rebench sets with 48 configurations and the Terminal-Bench 2.0 leaderboard with 67), we audit which simple harness policies recover that variance with the agent’s model held fixed, comparing each finding with a null model or noise baseline. 28–36% of (agent, task) pairs are flaky, pass@5 exceeds pass@1 by 13 to 18 points, and on about 100 tasks, telling two harness variants apart by 3 points takes 12 to 15 runs each. No schedule-based restart beats letting runs finish at equal budget on any dataset: a running attempt is a better bet than a fresh one, even where slow runs fail more often; only visible failures such as timeouts are worth retrying. Failed runs miss or add edit regions 10 to 12 points more often than successful siblings do. Choosing one of five runs without executing tests, patch-size heuristics and learned selectors recover at most 16% of the gap; 2026 LLM judges, a newer generation than the agents they judge, recover 39–49%, but a judge released before the tasks recovers 26%, so part of the newer judges’ advantage may come from exposure to the tasks or from their strength. Finally, an agent’s runs on a task are more all-or-nothing than its strength predicts, so five runs of one agent cover 6 to 8 points fewer tasks than an additive model expects, while one run each of five agents covers what it expects. We release code, data and a tool that runs these checks on any table of repeated runs.</p></div>
+</main>
+</body>
+</html>

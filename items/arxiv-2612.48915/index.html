@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task histories tell agent optimizers which edits really helped · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.48915 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.48915/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-31</div>
+  <h1>Task histories tell agent optimizers which edits really helped</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener">EviMap: Measured Evidence as Memory for Self-Improving LLM Agent Harnesses</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Yan Zhan et al. (Peking University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-31</span><span>relevance 3.71/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.48915" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/275" target="_blank" rel="noopener">GitHub Issue #275</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>A language model can rewrite an agent&#39;s prompts, tools and control logic, round after round. When the edited agent then solves a task it failed before, the edit may not deserve the credit. EviMap stores every task&#39;s run history and uses it to judge an edit&#39;s overall gain and its individual fixes separately.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>EviMap is a shared memory of past runs per task. It keeps an edit by its overall gain, and credits a single fix only when repeated runs reverse earlier failures.</li><li>EviMap&#39;s mean test accuracy beat Meta-Harness, which keeps a diary of the proposer&#39;s own notes, by 6.3 percentage points on OfficeQA and 8.6 on BrowseComp-Plus.</li><li>Apparent fixes often do not hold up: the edited harness won only 30 of 63 retests against its parent. EviMap performed similarly to Meta-Harness on AppWorld.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>The proposer sees paired successful and failed runs of the same task, with the first tool call where they diverge. This points an edit at the actual mistake.</li><li>The third of three drafted edits is steered by failure type, such as wrong answer or timeout. Tasks are grouped by their latest failure.</li><li>An edit is kept only if its rerun also gains and the mean of both runs clears a threshold of half the standard deviation of the success count.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Meta-Harness shows the proposer earlier candidates&#39; code, scores and traces. EviMap also tracks which changes persist across repeated runs of the same task.</li><li>HarnessBank and VERSE check candidates against the parent or replay failures. EviMap uses past success rates to choose screening tasks and to score the outcomes.</li><li>RRSI records each edit and its effect on performance and cost. EviMap instead keeps per-task histories and credits fixes only when they recur.</li></ul><p class="cmp">Compared with: Meta-Harness, HarnessBank, VERSE, RRSI</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>The map helps the proposer even if the evaluator already uses the histories. On OfficeQA, accuracy rose from 62.6% with the diary to 64.8% with the map and its guidance.</li><li>Part of the gain comes from the acceptance rules. Adding only a tolerance check to Meta-Harness raised mean OfficeQA accuracy from 58.5% to 61.5%.</li><li>A first success is weak evidence of a fix. Among 23 questions every earlier attempt failed, the original harness passed 31.9% of new runs, the edited one 50.0%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="705" alt="Figure 2: Overview of EviMap. Task histories guide edit proposals and screening. Two branches use the same pair of runs to assess an edit&#39;s overall gain and to verify individual fixes and regressions." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>Overview of EviMap. Task histories guide edit proposals and screening. Two branches use the same pair of runs to assess an edit&#39;s overall gain and to verify individual fixes and regressions.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener">arXiv 2612.48915, HTML figure overview.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="872" alt="Figure 3: Test accuracy by proposer input (diary, ledger or evidence map). Lines connect the minimum, median and maximum across three searches. Scales differ by panel." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Test accuracy by proposer input (diary, ledger or evidence map). Lines connect the minimum, median and maximum across three searches. Scales differ by panel.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener">arXiv 2612.48915, HTML figure fig_ablations.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="441" alt="Figure 5: First six rounds of the second OfficeQA search. Each pair of bars is the leading edit in a round: gain on the rerun, and mean gain minus the threshold. Shading marks the check that stopped the edit." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>First six rounds of the second OfficeQA search. Each pair of bars is the leading edit in a round: gain on the rerun, and mean gain minus the threshold. Shading marks the check that stopped the edit.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener">arXiv 2612.48915, HTML figure fig_confirmation.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>An optimizer that lets a language model edit an agent&#39;s harness needs to remember which edits worked. A diary of the proposer&#39;s own account can credit an edit for a success the original harness would have had anyway, and later rounds build on that false belief.</p>
+    <h3>Method</h3>
+    <ul><li>Store every run of every task, with the harness version, the result and the trace, and estimate each task&#39;s success rate from the pooled runs.</li><li>Draft three edits per round from paired success and failure traces, one of them steered at the failure type that loses the most tasks.</li><li>Screen all edits on the same task sample, then rerun the leader. Keep it only if both runs gain and their mean clears a threshold.</li><li>Credit an individual fix only if earlier runs all failed and both reruns of the edit succeed. Then check the edit on a separate selection set.</li></ul>
+    <h3>Results</h3>
+    <ul><li>On OfficeQA, EviMap averaged 64.8% over three searches, against 58.5% for Meta-Harness and 54.9% with no search.</li><li>On BrowseComp-Plus, EviMap averaged 41.7%, against 33.1% for Meta-Harness and 22.0% with no search. Edit ledger scored 39.6%.</li><li>On AppWorld Challenge the optimizers were close: EviMap 88.7%, Meta-Harness 87.5%. On AppWorld Normal all six scored below the 96.2% of no search.</li><li>On BrowseComp-Plus, EviMap scored 34 more proposals than Meta-Harness out of 108 each, with fewer failures applying edits.</li></ul>
+    <div class="tbl"><table><caption>Mean test accuracy (%) over three searches</caption><thead><tr><th>Optimizer</th><th>OfficeQA</th><th>BrowseComp-Plus</th><th>AppWorld Challenge</th></tr></thead><tbody><tr><td>No Search</td><td class="num">54.9</td><td class="num">22.0</td><td class="num">85.8</td></tr><tr><td>Meta-Harness</td><td class="num">58.5</td><td class="num">33.1</td><td class="num">87.5</td></tr><tr><td>Edit ledger</td><td class="num">61.1</td><td class="num">39.6</td><td class="num">88.5</td></tr><tr><td>GEPA</td><td class="num">62.9</td><td class="num">35.6</td><td class="num">87.8</td></tr><tr><td>EviMap</td><td class="num">64.8</td><td class="num">41.7</td><td class="num">88.7</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>The theory covers one screening round with complete outcomes and a fresh rerun, and depends on how closely past runs track the current parent.</li><li>Three searches per method with one executor model. The OfficeQA gain mixes paired traces and the third-edit guidance.</li><li>EviMap and the baselines are close on AppWorld, and no method beats no search on AppWorld Normal.</li></ul>
+    <h3>Try this</h3>
+    <p>Before keeping an edit to your agent&#39;s prompts, rerun the parent harness several times on the tasks the edit supposedly fixed, and credit the edit only if it still wins.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>When an agent solves a task after an edit to its harness, would it have succeeded anyway? We independently retest 63 apparent fixes on OfficeQA. In 23 cases, all prior attempts had failed. Even in this group, the original harnesses achieve a mean pass rate of 31.9% over six new trials per case. We introduce EviMap, a shared memory for optimizing the prompts, tools, and control logic of language agents. EviMap uses task histories to guide edits and assesses overall gains separately from individual fixes. Across three searches per method, EviMap improves mean test accuracy over the Meta-Harness baseline in VERSE by 6.3 percentage points on OfficeQA and 8.6 on BrowseComp-Plus. The two methods perform similarly on AppWorld. Even when the evaluator uses these histories, replacing the proposer&#39;s diary with the map and its guidance raises mean OfficeQA accuracy from 62.6% to 64.8%.</p></div>
+</main>
+</body>
+</html>

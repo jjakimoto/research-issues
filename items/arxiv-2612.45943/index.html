@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM memory that stores gists and fetches exact text · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.45943 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.45943/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2026-12-31</div>
+  <h1>LLM memory that stores gists and fetches exact text</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.45943" target="_blank" rel="noopener">MemGist: Towards Autonomous Hybrid Memory for Large Language Models</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Kaining Liu et al. (University of Science and Technology of China)</span><span class="chip">LLMs and multimodal LLMs</span><span class="chip t">paper/method</span><span>2026-12-29</span><span>relevance 3.02/4</span><span>38-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.45943" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.45943" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/280" target="_blank" rel="noopener">GitHub Issue #280</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Language models that remember long conversations either keep every token, which is slow, or compress the history and lose exact details. MemGist stores compressed states for selected sentences, paired with their original text. The model itself decides what to keep, when to recall, and when to fetch the exact words.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>MemGist lets the model choose which sentences to store, when to recall them, and when to pull the original text, instead of following fixed memory access rules.</li><li>Averaged over five memory benchmarks, MemGist scored 44.44% with thinking on, close to the full-context model&#39;s 44.49% with thinking off, and 7.4% above the best other native model.</li><li>Compact latent states plus on-demand verbatim text can preserve task-relevant information without keeping the full attention cache. Training is costly, and the approach relies on the backbone model&#39;s reasoning.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>After each sentence or paragraph, a store token captures hidden states. The model keeps them, paired with the original text, only when its own storage probability passes a threshold.</li><li>At answer time, a recall token pulls the most relevant stored states into a small working memory. A second action fetches the original text of the top-ranked entries.</li><li>Training has four stages: encode and use latent memory, learn when to store and recall, learn verbatim retrieval, then reinforcement learning on whether the final answer is correct.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Metis compresses history into fixed-size matrices. MemGist keeps a growing bank of separate entries, which the authors say may reduce interference between past events.</li><li>MemOnce keeps only latent representations, which can lose fine-grained details. MemGist can also retrieve the original text to recover them.</li><li>External systems such as Mem0 index isolated text segments, which confines retrievers to surface semantics. MemGist&#39;s store states are encoded over the surrounding context and index the text.</li></ul><p class="cmp">Compared with: Metis, MemOnce, Mem0</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Decoding stays fast on long histories. At 128K tokens of history, MemGist generates 94.1 tokens per second, against 25.7 for the full-context Transformer.</li><li>Both memory forms matter. On LoCoMo exact-detail questions, adding verbatim retrieval to latent memory raised accuracy from 30.82% to 51.71%.</li><li>On LoCoMo-Plus, a test of applying past information to later tasks, On LoCoMo-Plus, which emphasizes the application of historical information to subsequent tasks, MemGist outperforms even external memory systems.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="769" alt="Figure 2: MemGist stores hidden states of selected store tokens with their text spans, recalls latents into working memory while decoding, and can fetch the original text when details are needed." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>MemGist stores hidden states of selected store tokens with their text spans, recalls latents into working memory while decoding, and can fetch the original text when details are needed.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.45943" target="_blank" rel="noopener">arXiv 2612.45943, HTML figure MemGist-Architecture-v6a.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1600" height="900" alt="Figure 5: End-to-end latency for generating 128 tokens from 4K to 128K context across memory architectures, and a prefill versus decoding breakdown at 128K." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>End-to-end latency for generating 128 tokens from 4K to 128K context across memory architectures, and a prefill versus decoding breakdown at 128K.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.45943" target="_blank" rel="noopener">arXiv 2612.45943, HTML figure fig_table3_efficiency.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>A Transformer keeps an attention cache that grows with history, so GPU memory and the cost of each decoding step grow with context length. External memory stores text outside the model, but retrieval gets costlier and may get worse as histories grow. Native memory that compresses history can discard exact dates, numbers and wording.</p>
+    <h3>Method</h3>
+    <ul><li>Memory layers 7, 15 and 23 of a Qwen3.5-4B backbone read and write memory.</li><li>Store tokens are inserted at sentence and paragraph ends, and only those whose storage probability passes a threshold are kept.</li><li>A recall token attends over the whole latent bank, and the top entries join a working memory that later tokens attend to.</li><li>Verbatim retrieval ranks entries by weighted rank fusion over recent recalls and inserts the top text spans into the context.</li><li>Recall positions for training come from the model&#39;s own prediction loss, and verbatim positions from a teacher with full history.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Mean accuracy over five benchmarks is 44.44%, against 44.49% for the full-context model and 41.38% for MemOnce.</li><li>At 128K tokens, end-to-end latency is 11.9 s against 19.1 s for full context, about 38% lower.</li><li>Time to first token at 128K is 10.60 s against 14.17 s for full-context Transformers.</li><li>Without either memory the LoCoMo score is 6.88%, with latent only 35.06%, verbatim only 43.05%, and both 51.62%.</li></ul>
+    <div class="tbl"><table><caption>Answer accuracy on five memory benchmarks (%)</caption><thead><tr><th>System</th><th>LoCoMo</th><th>LoCoMo-Plus</th><th>LongMemEval-S</th><th>PersonaMem</th><th>PersonaMem-v2</th><th>Mean</th></tr></thead><tbody><tr><td>Full context (4B)</td><td class="num">50.35</td><td class="num">15.05</td><td class="num">58.47</td><td class="num">53.00</td><td class="num">45.60</td><td class="num">44.49</td></tr><tr><td>Mem0</td><td class="num">47.62</td><td class="num">25.02</td><td class="num">57.40</td><td class="num">55.40</td><td class="num">45.60</td><td class="num">46.21</td></tr><tr><td>MemOnce (4B)</td><td class="num">49.63</td><td class="num">27.76</td><td class="num">42.93</td><td class="num">47.00</td><td class="num">39.60</td><td class="num">41.38</td></tr><tr><td>MemGist (4B)</td><td class="num">51.39</td><td class="num">32.83</td><td class="num">50.80</td><td class="num">50.20</td><td class="num">37.00</td><td class="num">44.44</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Training needs large data and compute: 64 to 96 A100 GPUs per stage.</li><li>Memory management depends on the backbone&#39;s reasoning, and selective forgetting and consolidation are not covered.</li><li>MemGist trails Mem0 and full context on PersonaMem-v2 and LongMemEval-S, and was tested only on a 4B backbone.</li></ul>
+    <h3>Try this</h3>
+    <p>Read the Table 4 ablation setup, then switch latent or verbatim memory off in your own long-conversation test to see which one your questions need.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>The growing use of large language models (LLMs) in long-term interactions and long-horizon agentic tasks calls for efficient and reliable memory mechanisms. Recent work has explored native memory architectures that integrate memory operations into the LLM&#39;s own computation, enabling efficient and end-to-end trainable memory management. However, existing native memory architectures often suffer from information loss due to latent compression and limited adaptability due to predefined memory management strategies. To address these challenges, we propose MemGist, a native memory architecture featuring hybrid memory representations and autonomous memory management. MemGist encodes historical information into contextualized hidden states of selected memory tokens that serve both as compact working representations and as native indices for retrieving paired verbatim text, balancing efficiency and information fidelity. Through dedicated memory tokens, MemGist autonomously determines what to retain, when to recall latent memories, and when to retrieve verbatim details, enabling adaptive memory management across diverse scenarios. Through three stages of supervised fine-tuning, MemGist progressively learns to encode and utilize latent memories, autonomously manage memory storage and recall, and retrieve verbatim details when needed. We then employ reinforcement learning to further explore and refine memory management strategies. Across diverse benchmarks, MemGist outperforms other native memory architectures. With a 128K-token history, MemGist achieves a $3.66\times$ decoding speedup over the full KV cache baseline. Further analysis also shows that MemGist exhibits strong contextualized recall capabilities. These results demonstrate the effectiveness and efficiency of MemGist in long-term memory tasks.</p></div>
+</main>
+</body>
+</html>
