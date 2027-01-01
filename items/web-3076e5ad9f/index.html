@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent factories recede; human attention becomes the bottleneck · Article TLDR</title>
+<title>Agent factories fade, leaving human attention as the limit · Article TLDR</title>
 <style>
 :root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
 --serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -57,63 +57,62 @@ figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-to
 span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
 .bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
 .abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
-.abstract p{margin:0}.ablab{font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);margin-bottom:2px}
+.abstract p{margin:0}
 .nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
 .nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
-.nl .sum{margin:10px 0 4px}.nl .sum p{margin:0;color:var(--slate)}
 .nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
 @media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
-.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}.nl .sum .lab{font-weight:600;color:var(--slate);font-size:15px}
-/* ---- kind badges, 🔑 Takeaways card first, catalog sections, page summary, notices ---- */
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
 .kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
 .kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
 .chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
 .keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
 .keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
-.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
-.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
 .tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
 .cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
 .notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
-.page-sum{color:var(--slate);font-size:16.5px}
 .nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
 .nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
 .nl .tlsec .cmp{margin:2px 0 6px}
-@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li{font-size:16.5px}}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
 .nl .item h3{font-size:19.5px;line-height:1.3}
 </style>
 </head>
 <body>
 <main class="wrap">
   <nav class="crumb">Research TLDR · article page · web-3076e5ad9f · <a href="https://jjakimoto.github.io/research-issues/items/web-3076e5ad9f/">permalink</a></nav>
-  <div class="eyebrow">Article TLDR · 2026-12-07</div>
-  <h1>Agent factories recede; human attention becomes the bottleneck</h1>
+  <div class="eyebrow">Article TLDR · 2027-01-01</div>
+  <h1>Agent factories fade, leaving human attention as the limit</h1>
   <p class="paper-title"><a class="art" href="https://twitter.com/Steve_Yegge/status/2127977854944288923" target="_blank" rel="noopener">After a year of tinkering, my factory is finally running smoothly</a></p>
-  <div class="meta"><span class="kb article">📰 Article</span><span>Steve Yegge (X / Twitter)</span><span class="chip">Agentic coding</span><span class="chip t">article/analysis</span><span>2026-12-02</span><span>relevance 2.85/4</span><span>331 HN points</span><span>5-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <div class="meta"><span class="kb article">📰 Article</span><span>Steve Yegge (X post)</span><span class="chip">Agentic coding</span><span class="chip t">article/analysis</span><span>2026-12-02</span><span>relevance 2.85/4</span><span>331 HN points</span><span>5-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
   <nav class="links" aria-label="Links"><a class="art primary" href="https://twitter.com/Steve_Yegge/status/2127977854944288923" target="_blank" rel="noopener">Article</a><a href="https://github.com/jjakimoto/research-issues/issues/8" target="_blank" rel="noopener">GitHub Issue #8</a></nav>
-  <section class="keys" aria-label="Takeaways">
-    <h2 class="klab">🔑 Takeaways</h2>
-    <ul><li>Treat human attention as the scarce resource when scaling agents: more agents shift the bottleneck onto you, not away.</li><li>Expect factory scaffolding such as skills and workflows to be absorbed by models; avoid over-investing in it.</li><li>Pace your agents&#39; output and protect your attention, since approval gates are exhausting and others cannot absorb unlimited launches.</li></ul>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Steve Yegge built one of the first software factories, a setup where many coding agents build software for one person. After a year of rebuilding it, he argues that the machinery will fade as models improve. What is left is a staff of agents, and the person they wait on.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>Yegge argues that software factories are temporary scaffolding for weak models. As models improve, agents absorb the process around coding and the user simply talks to them.</li><li>In his own factory, the only work left in the backlog waits on him or other game admins. He alone can close about 20 of those items a day.</li><li>He concludes that human attention is the one resource that does not scale, so people will need agents to defend it. This is one person&#39;s account, not a measurement.</li></ul>
   </section>
   <section class="tldr v2 secs" aria-label="Sections">
-    <div class="row"><div class="lab">💬 Argument</div><div class="sv"><ul><li>Factories are temporary scaffolding for weak models; as models improve they recede and you just talk to agents.</li><li>Once other constraints vanish, the only remaining limit is human attention, which does not scale.</li><li>Next year brings agent staffs, with agents defending your attention and pacing output for others.</li></ul></div></div>
-    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>His backlog is now mostly work blocked on him: hands-on IT tasks, taste gates and accountability approvals.</li><li>He can close about 20 blocked items a day, so clearing the backlog takes roughly six weeks.</li></ul></div></div>
-    <div class="row"><div class="lab">⚠️ Caveats</div><div class="sv"><ul><li>Single-practitioner anecdote on one game project; no measured throughput or cost comparison is given.</li><li>Forecasts about entourages and models absorbing the SDLC are predictions, not evidence.</li></ul></div></div>
+    <div class="row"><div class="lab">💬 Argument</div><div class="sv"><ul><li>The process around coding gets absorbed into the models. Merge queues, tickets, workflows and deployments are handled by agents, and what is left is conversation and steering.</li><li>What remains is a personal staff of agents that knows your goals and preferences. People will deal with each other through these staffs.</li></ul></div></div>
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>The work that blocks his factory falls into kinds: hands-on chores for the agents, game design taste decisions, and approvals for actions that are hard to undo.</li><li>Speed has to be paced. Players demanded a slowdown, because they cannot look at or playtest features launched too fast.</li></ul></div></div>
+    <div class="row"><div class="lab">⚠️ Caveats</div><div class="sv"><ul><li>The central insight comes from one week of his own experience, written while exhausted, with no measurement behind it.</li><li>The forecast of agent staffs and agent-to-agent dealings is a prediction for next year, not something shown.</li></ul></div></div>
   </section>
   <h2>Breakdown</h2>
   <div class="bd">
     <h3>Context</h3>
-    <p>Running agent software factories for a year produced churn and repeated rebuilds. The author asks what remains once the factory machinery works well.</p>
+    <p>The author has run agent-based software factories on a live video game with an active player community. He asks what the setup looks like once the models are strong enough to need less scaffolding.</p>
     <h3>Details</h3>
-    <ul><li>Rebuilt the factory several times, ending with a small setup run by dozens of agents on a live game.</li><li>Agents interact with players and other humans daily, and also handle personal tasks.</li><li>Ran a cluster analysis of backlog items blocked on him to see what needs his attention.</li></ul>
+    <ul><li>He rebuilt the factory several times and now runs a smaller one with many agents.</li><li>The agents work on the game and talk with players and other people.</li><li>He ran a cluster analysis of the backlog items that wait on him to see what kinds of decisions they need.</li></ul>
     <h3>Limitations</h3>
-    <ul><li>Evidence is anecdotal and from one project.</li><li>Claims about models absorbing the SDLC are speculative.</li></ul>
+    <ul><li>It is a single account from one person on one project, with no controlled comparison.</li><li>The predictions about where the field is heading are opinion.</li></ul>
     <h3>Try this</h3>
-    <p>Cluster your own agents&#39; blocked tasks by why they wait on you, then automate or batch the largest category.</p>
+    <p>Sort your own agents&#39; blocked tasks by why they wait on you, and see which kinds could be approved by a rule or handled by another agent.</p>
   </div>
-  <h2>Summary</h2>
-  <p class="page-sum">Steve Yegge reflects on a year of running multi-agent software factories. His latest factory is small, efficient and more productive on half the compute. He argues the scaffolding (skills, merge queues, tickets, workflows) will be absorbed by smarter models, leaving a team of agents. The remaining constraint is human attention, since his backlog now consists mostly of items blocked on him. He predicts agent entourages, attention defence and pacing as next year&#39;s themes.</p>
-  <div class="abstract"><div class="ablab">Lede</div><p>I&#39;ve been working with software factories every day since I launched Gas Town on January 1st. It was arguably the first software factory in the world. I&#39;m on my sixth factory now, having burned down the previous five. I&#39;ve spent over half a trillion tokens. And even now there&#39;s a lot left to figure out.</p></div>
+  <h2>Lede</h2>
+  <div class="abstract"><p>I&#39;ve been working with software factories every day since I launched Gas Town on January 1st. It was arguably the first software factory in the world. I&#39;m on my sixth factory now, having burned down the previous five. I&#39;ve spent over half a trillion tokens. And even now there&#39;s a lot left to figure out.</p></div>
 </main>
 </body>
 </html>
