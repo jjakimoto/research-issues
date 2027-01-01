@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-run agent tests often give the wrong verdict · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.45641 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.45641/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2027-01-01</div>
+  <h1>One-run agent tests often give the wrong verdict</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.45641" target="_blank" rel="noopener">Did My Change Break the Agent? How Often Single-Run Testing Gets It Wrong</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tanu Kansal (eBay)</span><span class="chip">Agentic coding</span><span class="chip t">paper/analysis</span><span>2026-12-30</span><span>relevance 3.19/4</span><span>49-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.45641" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.45641" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/287" target="_blank" rel="noopener">GitHub Issue #287</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Teams that change an LLM agent&#39;s prompt, tools or model often judge the change by running a benchmark once before and once after. The authors reran one agent, an unchanged copy and many edits of it to see how often that comparison gives the wrong verdict. They also test a check of every task type.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>The study reruns 13 agent changes 10 times each and scores one-run verdicts against the pooled result. It proposes testing every task type after each run, not only the total.</li><li>With nothing changed, single runs of one agent differed by up to 11.4 points. In simulation, a one-run 2-point rule gave wrong verdicts in 58–67% of do-nothing pairs.</li><li>Testing every task type caught large hidden regressions in the larger types, but only in simulation, since no real change had one. Small task types remain hard to protect.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🔍 Findings</div><div class="sv"><ul><li>Comparing totals cannot see a drop confined to one task type, and more runs do not fix it. With 10 runs it blocked such changes about 5% of the time.</li><li>A change can help one model and hurt another. Removing the rule that exchange and modify tools be called once helped gpt-4.1-mini by 3.5 points and hurt Qwen-3-32B by 5.4.</li><li>The authors&#39; advance predictions of which task types a change would move were not confirmed: none of 16 was significant after correction in the predicted direction.</li></ul></div></div>
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>A standard agent on a retail customer-service benchmark with 114 tasks ran 10 times unchanged, 10 times as a no-change control, and 10 times for each of 13 realistic changes.</li><li>Each change&#39;s effect was estimated by comparing its 10 runs with a 20-run reference of the unchanged agent, and one-run verdicts were scored against that estimate.</li></ul></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>A looser 5-point threshold cuts false verdicts on do-nothing changes to about a third, but then calls small real gains no change in 58% of pairs.</li><li>A gate testing every task type after each run caught planted 17–19 point drops in the larger types 96–100% of the time within 10 runs. Testing totals caught about 5%.</li><li>Detection depends more on tasks per type than on runs. With 10 runs it finds drops of 13–16 points in larger types and 23–24 points in 8-task types.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1020" height="1320" alt="Figure 1: Pass rate of 20 runs of the same unchanged agent. Two single runs can differ by 11.4 points with no change." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">result</span>Pass rate of 20 runs of the same unchanged agent. Two single runs can differ by 11.4 points with no change.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.45641" target="_blank" rel="noopener">arXiv PDF, page 2</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1020" height="1320" alt="Figure 2: Share of simulated experiments blocked by each method, for an identical agent and for hidden one-type regressions." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Share of simulated experiments blocked by each method, for an identical agent and for hidden one-type regressions.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/pdf/2612.45641" target="_blank" rel="noopener">arXiv PDF, page 7</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Agent benchmarks are noisy, so the same agent can pass a task in one run and fail it in the next. Teams still judge a change from one run before and one after. Nobody had measured how often that verdict is wrong or which regressions it misses.</p>
+    <h3>Method</h3>
+    <ul><li>Run an unchanged agent, an identical copy, and 13 edits of it 10 times each on 114 retail tasks, then repeat part of it on Qwen-3-32B.</li><li>Pool runs to estimate each change&#39;s true effect overall and per task type, with bootstrap intervals and a permutation test.</li><li>Score every (reference run, change run) pair against that estimate at thresholds of 2 and 5 points.</li><li>Simulate hidden drops in one task type with an unchanged total, and test a gate that z-tests the total and each of seven types after every run.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Unchanged agent: single runs ranged from 58.8% to 70.2%, an 11.4-point spread.</li><li>At a 2-point threshold the one-run shortcut blocked an identical agent in 32% of simulated experiments, against 6% for the per-type gate.</li><li>Hidden multi-type drop of 18.5 points: caught 33% by the shortcut, 6% by totals, 95% by the gate with 5 runs.</li><li>Hidden 20-point drop in the 8-task cancel type: caught 53% with 5 runs and 72% with 10.</li><li>Up to 5 runs of a change cost at most 570 conversations, against 114 for the shortcut.</li></ul>
+    <div class="tbl"><table><caption>One-run shortcut versus the per-type recipe (gpt-4.1-mini, simulated)</caption><thead><tr><th>Measure</th><th>One-run shortcut</th><th>Per-type recipe</th></tr></thead><tbody><tr><td>Unchanged agent wrongly blocked</td><td class="num">32%</td><td class="num">6%</td></tr><tr><td>Clear regression caught (-12.9)</td><td class="num">98%</td><td class="num">100%</td></tr><tr><td>Hidden drop caught, multi (-18.5)</td><td class="num">33%</td><td class="num">95%</td></tr><tr><td>Hidden drop caught, exchange (-16.9)</td><td class="num">33%</td><td class="num">84%</td></tr><tr><td>Hidden drop caught, 8-task cancel (-20.0)</td><td class="num">32%</td><td class="num">53%</td></tr><tr><td>Conversations per change</td><td class="num">114</td><td>at most 570</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>No change they ran produced a significant regression in one task type, so detection of such drops rests on simulated worlds and planted drops.</li><li>Only one benchmark domain (retail), two agent models and simulated customers were tested.</li><li>Types with 8 tasks remain hard: a drop of about 10 points was caught only 19-50% of the time.</li></ul>
+    <h3>Try this</h3>
+    <p>Run the unchanged agent 10 times once and reuse those runs. After each run of a change, z-test the total and every task type with a calibrated boundary, and block when one is clearly worse.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Teams that build LLM agents change prompts, tools, and models constantly, and often judge a change by running a benchmark once before and once after. We measure how often that judgment is wrong. On $\tau$-bench 2.0 retail, we ran an agent, an unchanged copy of it, and 13 realistic changes 10 times each, and repeated most of the study on a second, open-weight model: 28,500 graded conversations in all. With a 2-point threshold, a single before/after comparison called 52-73% of do-nothing changes a gain or a loss. A larger threshold made fewer such errors but missed most small real gains. Comparing totals also misses regressions confined to one task type, and more runs do not help. In simulations calibrated to our runs, a test on totals caught such regressions about 5% of the time, which is its false-alarm rate. We evaluate a sequential gate that tests every task type after each run. In the larger types it caught large planted regressions 96-100% of the time, and its detection limit depends more on the number of tasks per type than on the number of runs. One of the changes helped one model and hurt the other. We release all conversations, per-task results, estimated effects, and code as a testbed for change-testing methods.</p></div>
+</main>
+</body>
+</html>

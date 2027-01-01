@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents learn to skip avoidable calls by editing their harness · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.50163 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.50163/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2027-01-01</div>
+  <h1>Agents learn to skip avoidable calls by editing their harness</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener">EvoCost: Cost-Effective Agents via Harness Self-Evolution</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Meihao Fan et al. (Renmin University of China)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2027-01-01</span><span>relevance 3.53/4</span><span>20-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.50163" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/282" target="_blank" rel="noopener">GitHub Issue #282</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Coding and data agents spend a lot on long runs of tool calls, and most cost-saving methods trim the history after those calls are already paid for. EvoCost instead edits the agent&#39;s harness, its instructions, tools and executor code, so later runs avoid the calls. It finds them by tracing which step outputs later steps use.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>EvoCost changes the harness before the calls happen, instead of compressing the trace afterwards. It keeps an edit only if paired test runs show lower cost and enough score.</li><li>On four benchmarks and three models, EvoCost cut cost against the unmodified harness in all 12 settings, by 22.7% on average, and kept or raised the score in 10.</li><li>Cost fell in every setting, but score was kept or raised in only 10 of the 12. On SWE-bench, a modest score drop was the price of lower cost.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>An LLM annotator graphs each run, adding an edge when a step uses an earlier step&#39;s output. Steps that do not feed the final answer are candidates to skip.</li><li>The graph and outcomes give four patterns: steps to skip, chains to merge into one tool, independent steps to batch into one call, and repeated failures to redirect earlier.</li><li>Several generators propose edits from one harness snapshot, and a merging agent combines the compatible ones. Paired runs must show lower cost and enough score.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>AgentDiet and ZipAct prune or compress history at run time, and EET stops runs early. EvoCost instead prevents avoidable interactions upfront with reusable harness edits.</li><li>Prior harness and workflow optimizers, including GEPA and Meta-Harness, focus almost exclusively on accuracy. EvoCost optimizes cost under a score floor that tightens over stages.</li></ul><p class="cmp">Compared with: AgentDiet, ZipAct, EET, GEPA, Meta-Harness</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Compressing history can backfire. ZipAct and AgentDiet often lose accuracy or cost more, because of broken prefix caches and extra model calls.</li><li>The largest saving was on DeepSWE with DeepSeek-V4-Flash: 55.91% lower cost than the unmodified harness, at an identical resolved rate.</li><li>The staged gate matters. A hard rule of no score loss and strictly lower cost cut the savings per accepted update from 26.01% to 9.99%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="919" height="369" alt="Figure 3: The EvoCost loop: roll out the harness, build a support graph, extract four cost-saving patterns, then generate, merge and gate patches." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">method</span>The EvoCost loop: roll out the harness, build a support graph, extract four cost-saving patterns, then generate, merge and gate patches.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener">arXiv 2612.50163, HTML figure overview.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1182" alt="Figure 2: Cost against score across all 12 settings. EvoCost is the only method in the cheaper-and-better region relative to the unmodified harness." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Cost against score across all 12 settings. EvoCost is the only method in the cheaper-and-better region relative to the unmodified harness.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener">arXiv 2612.50163, HTML figure page1_pareto_summary.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>LLM agents that solve engineering tasks through many tool calls pay for every round. Existing methods compress history or stop early, so they cannot recover tokens already spent on redundant turns.</p>
+    <h3>Method</h3>
+    <ul><li>Roll out the current harness on 16 development tasks and record the traces.</li><li>Annotate each step and build a support graph of which outputs later steps use. Mark the steps that support the final answer.</li><li>Extract skippable, collapsible, mergeable and failure-to-pivot segments, and let parallel generators propose harness edits from them.</li><li>Screen the patches with an LLM judge, merge the compatible ones, and accept the merged harness only if paired rollouts meet the stage&#39;s score-retention and cost-cut thresholds.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Cost fell in all 12 benchmark and model settings, by 22.7% on average, and was lowest of all compared methods in 10.</li><li>Score was kept or raised in 10 of 12 settings, with a mean gain of 1.89 points.</li><li>With GPT-5.5 on SWE-bench, cost fell 16.09% and the resolved rate rose 5.58 points.</li><li>Removing parallel patch generation cut acceptance from 25% to 15%, and the harness evolved on DeepSWE cut cost 17.51% on SWE-bench without re-evolving.</li></ul>
+    <div class="tbl"><table><caption>GPT-5.5, held-out tasks: unmodified harness against EvoCost (score %, cost $/task)</caption><thead><tr><th>Benchmark</th><th>Original score</th><th>Original cost</th><th>EvoCost score</th><th>EvoCost cost</th></tr></thead><tbody><tr><td>SWE-bench</td><td class="num">70.45</td><td class="num">1.2708</td><td class="num">76.03</td><td class="num">1.0663</td></tr><tr><td>DeepSWE v1</td><td class="num">47.42</td><td class="num">6.4541</td><td class="num">48.45</td><td class="num">5.6965</td></tr><tr><td>DAB</td><td class="num">63.64</td><td class="num">1.1426</td><td class="num">63.64</td><td class="num">1.0466</td></tr><tr><td>Terminal-Bench 2.1</td><td class="num">65.75</td><td class="num">0.9993</td><td class="num">69.86</td><td class="num">0.8597</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Score fell in two settings: GPT-5.6-Terra on SWE-bench (76.65% to 72.93%) and DeepSeek-V4-Flash on DAB (53.41% to 52.27%).</li><li>The search costs money. Counting search and rejected rollouts, EvoCost breaks even after 192 to 411 tasks, depending on the benchmark.</li><li>The same model runs the agent, the annotation, the patching and the judging, and the source code is not yet released.</li></ul>
+    <h3>Try this</h3>
+    <p>Look in your own agent traces for runs of independent reads and try a batched-read tool on a few tasks, comparing cost and score against the current harness.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>LLM agents can incur substantial inference cost on complex tasks that require long interaction trajectories. Existing cost-saving methods mainly compress accumulated history or control execution stopping, but do not change the behavior that generates unnecessary interactions. We introduce EvoCost, a framework for cost-effective harness self-evolution that learns from execution experience to reduce unnecessary interactions in future executions while preserving task performance. EvoCost first performs cost-saving opportunity discovery by reconstructing execution dependencies and combining them with execution outcomes to identify interactions that can be safely skipped, collapsed, batched, or redirected. It then performs validated harness evolution, translating these opportunities into reusable harness edits and retaining updates that reduce inference cost while meeting stage-dependent task-performance requirements. Across four benchmarks and three model backbones, EvoCost reduces inference cost relative to the original harness in all 12 settings by 22.7% on average, while improving or preserving task performance in 10 of them. These results demonstrate that harness self-evolution can provide a practical path toward more cost-effective agent execution.</p></div>
+</main>
+</body>
+</html>

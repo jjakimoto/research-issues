@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning wild coding-agent chats into SWE benchmarks · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2611.02440 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2611.02440/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2027-01-01</div>
+  <h1>Turning wild coding-agent chats into SWE benchmarks</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2611.02440" target="_blank" rel="noopener">Harvesting SWE Benchmarks from Wild Vibe Coding Sessions</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Ao Lu et al. (ShanghaiTech University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-26</span><span>relevance 3.07/4</span><span>21-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2611.02440" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2611.02440" target="_blank" rel="noopener">PDF</a><a href="https://github.com/jjakimoto/research-issues/issues/288" target="_blank" rel="noopener">GitHub Issue #288</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Teams that want to test coding agents on their own work have chat logs, but the logs do not show where a task starts or ends. SessionFarmer matches chats to commit history, groups them by engineering goal, and builds a container, task statement, rubrics and tests for each group.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>Instead of treating each session as a task, SessionFarmer groups sessions and commits into one work episode per goal, and refines LLM-written tests against mutants and an independent solver.</li><li>The best of 12 agent setups passes 39.3% of tasks on one try. Goal-based grouping gives 55.6% suitable tasks, against at most 28.2% for simpler rules.</li><li>Real-world tasks remain hard, and single runs hide variance: 22.8% of task-setup pairs mix passes and failures across three runs. The test-quality check used only 30 tasks.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>It keeps only sessions that a language model confirms drove the code change, then splits each group of commits into episodes with one goal each.</li><li>A builder agent installs the repository packages and tools seen in the logs into an offline container. An author agent writes a task statement from the requirements still in effect.</li><li>Tests must pass on the reference solution, fail on the starting code, and reject deliberately broken versions of the solution. Rubrics score clarity, design and fit with the repository.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>SWE-bench and its successors take the task boundary from a linked issue and pull request. SessionFarmer has to infer it from chat logs and commits.</li><li>REAP builds tasks from enterprise logs but mostly takes statements from single user turns or sessions. SessionFarmer merges requirements across related sessions.</li><li>SWE-Together pairs reconstructed session tasks with user simulators. SessionFarmer instead writes one self-contained statement that the agent solves on its own.</li></ul><p class="cmp">Compared with: SWE-bench, REAP, SWE-Together</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Goal-based grouping keeps most multi-session work whole, splitting 16.7% of cross-session goals, while fixed session and branch boundaries routinely break such work apart.</li><li>Initial model-written tests rejected 68.0% of one model&#39;s valid patches on 30 tasks. Refinement cut that rate by more than 30 percentage points, though it accepts more wrong patches.</li><li>Engineers who wrote the original commits reviewed 28 CropEnterprise tasks and endorsed 94.6% of episode boundaries. Both reviewers approved 89.3% of the tasks.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="702" alt="Figure 2: The four stages of SessionFarmer: episode reconstruction, environment reconstruction, task authoring and test construction." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>The four stages of SessionFarmer: episode reconstruction, environment reconstruction, task authoring and test construction.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.02440" target="_blank" rel="noopener">arXiv 2611.02440, HTML figure framework.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="450" alt="Figure 6: Five ways to group sessions into tasks, compared on suitability, split cross-session goals and focus on one goal." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 6 from the paper</span><span class="kind">result</span>Five ways to group sessions into tasks, compared on suitability, split cross-session goals and focus on one goal.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2611.02440" target="_blank" rel="noopener">arXiv 2611.02440, HTML figure rq2_grouping_strategies.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding-agent logs hold a team&#39;s real work, but a session rarely matches a task. Developers add or revise requirements across turns and sessions, and commits list unrelated chats that were open at the time.</p>
+    <h3>Method</h3>
+    <ul><li>Link sessions to commit checkpoints, keep sessions whose transcripts drive the diff, and split clusters into episodes when repeated LLM calls agree.</li><li>Collect tools from executed commands and user requests, and drop any whose quote is not verbatim in the transcript. Build and validate an offline Docker image.</li><li>Write the statement as atomic requirement clauses that cite user turns, checked by a separate validator. Score patches on a 0 to 2 scale for Clarity, Design and Repository fit, with three judges.</li><li>Refine unit tests twice: against mutants of the gold patch, then against a solver&#39;s patch reviewed for meaning, until test and review agree.</li></ul>
+    <h3>Results</h3>
+    <ul><li>CropChat has 242 tasks from 61 public repositories. The best setup, kimi-k3 with Codex, reaches 39.3% Pass@1 and 26.0% of tasks stay unsolved in every run.</li><li>kimi-k3 drops 8.4 points from Codex to Pi as its timeouts more than double, while gpt-5.5 and gpt-5.6-terra move by about 1 point across harnesses.</li><li>22.8% of task and setup pairs give mixed verdicts over three runs. Pass@3 reaches 57.3%, but solving all three runs reaches at most 23.8%.</li><li>On CropEnterprise, quality review rejects 12.6% of test-passing gpt-5.6-terra patches, against 2.1% on CropChat.</li></ul>
+    <div class="tbl"><table><caption>Pass@1 (%) on CropChat by model and harness</caption><thead><tr><th>Model</th><th>Codex</th><th>Pi</th><th>OpenCode</th></tr></thead><tbody><tr><td>gpt-5.5</td><td class="num">24.9</td><td class="num">24.1</td><td class="num">25.2</td></tr><tr><td>gpt-5.6-terra</td><td class="num">26.4</td><td class="num">26.0</td><td class="num">25.2</td></tr><tr><td>glm-5.2</td><td class="num">24.3</td><td class="num">21.1</td><td class="num">23.6</td></tr><tr><td>kimi-k3</td><td class="num">39.3</td><td class="num">30.9</td><td class="num">36.1</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>CropChat comes from one public dataset of Claude Code sessions, and CropEnterprise from one TypeScript monorepo that will not be released.</li><li>Construction and judging rely on LLMs. The check of test refinement covers 30 tasks, labelled by another model, and refined tests accept more wrong patches.</li><li>Refined suites reach 70.8% balanced accuracy for one solver, between SWE-Bench Pro at 63.8% and DeepSWE at 76.3%.</li></ul>
+    <h3>Try this</h3>
+    <p>Once the authors release CropChat, run your agent setup on it three times per task, since single runs hid large variance.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Development teams need reproducible tasks from their own repositories and workflows to evaluate coding agents. While conversational developer-agent collaboration (&#34;vibe coding&#34;) leaves behind abundant interaction logs, these raw records are noisy and fragmented across turns and sessions, obscuring true task boundaries. We present SessionFarmer, an automated framework that harvests wild coding sessions into self-contained, executable software engineering (SWE) tasks. SessionFarmer aligns dialogues with commit history to consolidate related interactions into goal-centered work episodes, recovering each task&#39;s specification and execution environment. To ensure reliable evaluation, it pairs code-quality rubrics with unit tests refined through closed-loop calibration. With SessionFarmer, we construct CropChat (242 tasks across 61 public repositories) and CropEnterprise from proprietary enterprise logs. Controlled experiments and expert audits confirm that episode-level consolidation and test calibration yield faithful, non-redundant tasks and reliable verifiers. Across 12 model-harness configurations on CropChat, even the strongest setup reaches only 39.3% Pass@1, with performance sensitive to harness choice and rollout variance.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iterative tree search gives coding agents better returns on compute · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.44936 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.44936/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2027-01-01</div>
+  <h1>Iterative tree search gives coding agents better returns on compute</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.44936" target="_blank" rel="noopener">SWE-Xplorer: Scaling Coding Agents through Iterative Tree Search</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Dihan et al. (BUET, Monash University, QCRI)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-28</span><span>relevance 3.03/4</span><span>26-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.44936" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.44936" target="_blank" rel="noopener">PDF</a><a href="https://mahirlabibdihan.github.io/SWE-Xplorer/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/286" target="_blank" rel="noopener">GitHub Issue #286</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>A coding agent that follows one line of investigation cannot compare alternatives, and plain tree search stops improving when given more budget. SWE-Xplorer splits the search into rounds. Each round explores paths, merges paths that reached the same code, and keeps the best few. A tournament then picks the final patch.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>Paths that reach identical code share what they found and propose one next action before pruning. Search runs in rounds, so a larger budget means more rounds.</li><li>On SWE-bench Verified with gpt-5-mini, going from three to five rounds raised SWE-Xplorer from 54.6% to 61.4%, while the earlier tree search SWE-Search gained 0.6 points.</li><li>The authors conclude that iterative search turns extra compute into better repairs over the tested range. The scaling test used one model on one benchmark, so other settings remain open.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>The budget is split into rounds. Within a round the search expands the best path, scored by a discounted average of its most recent actions.</li><li>At a round&#39;s end, two paths with identical tracked code become one merged node informed by both histories. Then only the top few paths go on.</li><li>Submitted patches are recorded without ending the search. At the end, an LLM judge compares candidate patches in pairs until one remains.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>SWE-Search, the earlier tree search, tracks and reverses file changes with its own layer. SWE-Xplorer restores code state with Git commits and runs the search in rounds.</li><li>SWE-Replay branches from archived earlier runs after the fact. SWE-Xplorer builds and scores a live tree, and combines evidence across paths that are still open.</li><li>Kim et al. start fresh runs conditioned on summaries of earlier attempts. SWE-Xplorer borrows their tournament selection but generates candidates with tree search, and is not compared against them.</li></ul><p class="cmp">Compared with: SWE-Search, SWE-Replay, Kim et al.</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Against SWE-Search with the same model, budget and branching factor, SWE-Xplorer resolves more tasks for less money: 61.4% at $0.137 per task, versus 54.8% at $0.390.</li><li>Independent sampling is a weaker use of compute at higher cost. Five separate mini-SWE-agent runs with the same tournament reached 57.2% at $0.158 per task, against 61.4% at $0.137.</li><li>Ranking paths by recent scores, rather than by each action alone, matters most among the ablations: removing it cost 6.2 points. Each ablation ran once.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1147" height="362" alt="Figure 1: Overview of SWE-Xplorer: rounds of tree search, merging of paths with the same code state, pruning to the top-k, and a final tournament over patch candidates." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 1 from the paper</span><span class="kind">method</span>Overview of SWE-Xplorer: rounds of tree search, merging of paths with the same code state, pruning to the top-k, and a final tournament over patch candidates.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44936" target="_blank" rel="noopener">arXiv 2612.44936, HTML figure overview.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="1050" alt="Figure 2: Resolved rate by test-time budget on SWE-bench Verified with gpt-5-mini. The dashed line is the candidate-pool ceiling." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">result</span>Resolved rate by test-time budget on SWE-bench Verified with gpt-5-mini. The dashed line is the candidate-pool ceiling.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44936" target="_blank" rel="noopener">arXiv 2612.44936, HTML figure scaling_plot.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="1050" alt="Figure 3: Resolved rate against average cost per task on SWE-bench Verified with gpt-5-mini at budget 50." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 3 from the paper</span><span class="kind">result</span>Resolved rate against average cost per task on SWE-bench Verified with gpt-5-mini at budget 50.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44936" target="_blank" rel="noopener">arXiv 2612.44936, HTML figure main_results_chart_flipped.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Coding agents usually follow a single sequence of actions, so they cannot compare alternative lines of investigation or return to an earlier decision. Existing tree search does not reliably improve with a larger budget, because promising paths get stranded and the frontier of unfinished attempts grows.</p>
+    <h3>Method</h3>
+    <ul><li>The expansion budget is divided across N rounds of about B/N expansions each, with the top-k paths kept at each round boundary.</li><li>Paths are ranked by a discounted average of their last few action rewards, scored by an LLM evaluator and adjusted by execution status, file relevance and edit size.</li><li>Cross-path reconciliation merges pairs of paths with the same Git tree hash into one node by synthesizing a shared next action.</li><li>In the last two rounds, paths with at least one edit are prioritized, and the final round follows the single best edit path.</li><li>Submits are deferred, edited states without a submit are added as candidates, and recursive tournament voting selects the patch.</li></ul>
+    <h3>Results</h3>
+    <ul><li>SWE-bench Verified, gpt-5-mini: 61.4% against 53.2% for the single-trajectory mini-SWE-agent backbone.</li><li>SWE-bench Multilingual, gpt-5-mini: 43.3% against 26.0% for mini-SWE-agent.</li><li>Versus other agents on Verified: cost $0.137 per task, against $0.21 for OpenHands and $0.67 for Claude Code, at a higher resolved rate than both.</li><li>The candidate pool contains a resolving patch for 67.0% of tasks at budget 50, up from 60.8% at budget 30.</li><li>The tournament judge picked the resolving patch in 290 of 359 pairs where exactly one candidate passed (80.8%).</li></ul>
+    <div class="tbl"><table><caption>Resolved rate (%), mini-SWE-agent vs SWE-Xplorer</caption><thead><tr><th>Benchmark</th><th>gpt-5-mini</th><th>Qwen-2.5-7B</th><th>DeepSeek-V4-Flash</th></tr></thead><tbody><tr><td>SWE-bench Verified (500)</td><td>53.2 / 61.4</td><td>1.0 / 4.2</td><td>54.0 / 65.4</td></tr><tr><td>SWE-bench Multilingual (300)</td><td>26.0 / 43.3</td><td>0.0 / 3.0</td><td>27.0 / 49.3</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>SWE-Xplorer costs about five times as much as mini-SWE-agent. The cost comparisons give the self-hosted reward model zero cost, so they understate its total compute.</li><li>The paper does not compare with SWE-Replay or the full method of Kim et al. At low budgets best-of-k sampling was cheaper for the same accuracy.</li><li>Ablations ran once each, and the scaling study covers only gpt-5-mini on SWE-bench Verified.</li></ul>
+    <h3>Try this</h3>
+    <p>Run the released code on a handful of your own repository issues at two budgets and compare against a single-agent run at matched cost.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Test-time scaling is a promising way to improve LLM-based coding agents. However, giving a coding agent more steps or branches does not always improve its repairs. We present SWE-Xplorer, a tree-search framework that uses additional compute through repeated search iterations. Each iteration explores alternative paths, combines information from paths with the same code state, and selects the most promising paths to continue in the next iteration. Path scores guide exploration within each iteration, and a final tournament selects the best patch found during the search. On SWE-bench Verified (gpt-5-mini), increasing from three to five iterations improves SWE-Xplorer from 54.6% to 61.4%, while the prior tree-search framework SWE-Search improves from 54.2% to 54.8%. SWE-Xplorer achieves this higher accuracy with 64.9% lower reported API cost and 32.2% lower average runtime than SWE-Search. It achieves a higher resolved rate than strong single-trajectory agents-Claude Code and OpenHands-while costing less than either. Relative to its single-trajectory backbone (mini-SWE-agent), SWE-Xplorer improves resolved rate with all three evaluated models on both SWE-bench Verified and SWE-bench Multilingual. These results show that SWE-Xplorer improves repair accuracy as more compute is allocated to additional search iterations. All our resources are open-sourced at https://mahirlabibdihan.github.io/SWE-Xplorer/.</p></div>
+</main>
+</body>
+</html>
