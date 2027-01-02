@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formal protocols keep LLM agent teams from deadlocking · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.48936 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.48936/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2027-01-02</div>
+  <h1>Formal protocols keep LLM agent teams from deadlocking</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.48936" target="_blank" rel="noopener">ProtoGuard: Safe and Token-Efficient LLM Agent Interaction Through Formal Protocols</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Tzu-Chun Chen et al. (Microsoft, University of Oxford)</span><span class="chip">Agentic coding</span><span class="chip t">paper/method</span><span>2026-12-31</span><span>relevance 3.21/4</span><span>22-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.48936" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.48936" target="_blank" rel="noopener">PDF</a><a href="https://github.com/ginaecho/protoguard-session-typed-agents" target="_blank" rel="noopener">Code</a><a href="https://github.com/jjakimoto/research-issues/issues/298" target="_blank" rel="noopener">GitHub Issue #298</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>A team of LLM agents can deadlock, act too early or lose a decision, even when each agent&#39;s own instructions look sensible. ProtoGuard has an LLM draft one formal protocol for the whole team, checks it with a verification tool, and splits it into a contract per agent. A monitor blocks any message that breaks a contract.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>The team&#39;s interaction is a protocol checked before the run, not a workflow graph. The same contracts decide which agent runs next, so waiting agents cost no model calls.</li><li>On four multi-agent benchmarks and four LLMs, the full setup completed 98.9% of goals, against 4.1% when agents got only role-specific instructions. Three workflow baselines reached at most 22.6%.</li><li>The authors conclude that validated, enforced protocols make agent teams more correct, safe and cheap to run. The guarantee covers the interaction structure only, not whether message contents are right.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">💡 Proposal</div><div class="sv"><ul><li>An LLM drafts the team&#39;s protocol and a session-types validator checks it. Each error goes back to the LLM for repair. The valid protocol becomes one contract per role.</li><li>A deterministic monitor checks each proposed message against the sender&#39;s contract, with no extra model calls. A message that breaks it is not delivered, and the agent gets a diagnostic.</li><li>A scheduler wakes only the agents whose contract currently allows them to send something. Value rules also apply: in the release-gate example, a deploy needs four fresh approvals.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Rule systems such as AgentSpec and Agent-C constrain one agent&#39;s actions or tool-call sequence. ProtoGuard instead derives every role&#39;s constraints from one checked protocol for the whole team.</li><li>TraceFix model-checks per-agent specifications written by an LLM but leaves step order to prompts at runtime. ProtoGuard gates every message before delivery and invokes only enabled roles.</li><li>Workflow tools such as Microsoft Agent Framework and Google Cloud Workflows run a workflow, but their validation does not establish the communication dependencies coordination needs. ProtoGuard validates them.</li></ul><p class="cmp">Compared with: AgentSpec, Agent-C, TraceFix, Microsoft Agent Framework, Google Cloud Workflows</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Blocking bad messages does most of the work. Adding the pre-delivery gate to agents that only had their contracts in the prompt raised goal completion from 76.7% to 98.0%.</li><li>Scheduling mainly saves time. Mean median run time fell from 145.6 s with the gate alone to 47.6 s, while the extra completion gain was small and statistically uncertain.</li><li>Showing agents the validated protocol as text helps but is not enough. Goal completion was 82.6% with the protocol as context, against 98.9% with enforcement and scheduling.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1400" height="429" alt="Figure 2: The ProtoGuard framework. An LLM-drafted global protocol is refined through static validation, then projected into role-local contracts that drive agent prompts and deterministic runtime governance." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>The ProtoGuard framework. An LLM-drafted global protocol is refined through static validation, then projected into role-local contracts that drive agent prompts and deterministic runtime governance.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48936" target="_blank" rel="noopener">arXiv 2612.48936, HTML figure fig_pipeline.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="456" alt="Figure 5: Goal completion and catastrophic actions across benchmarks, models and configurations C1 to C5, with 95% Wilson confidence intervals on the rates." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Goal completion and catastrophic actions across benchmarks, models and configurations C1 to C5, with 95% Wilson confidence intervals on the rates.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48936" target="_blank" rel="noopener">arXiv 2612.48936, HTML figure fig_results_a.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="1400" height="477" alt="Figure 7: Three external workflow baselines against C1 and C5 on correctness and safety, 720 trials per baseline, graded by an independent LLM judge." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 7 from the paper</span><span class="kind">result</span>Three external workflow baselines against C1 and C5 on correctness and safety, 720 trials per baseline, graded by an independent LLM judge.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.48936" target="_blank" rel="noopener">arXiv 2612.48936, HTML figure fig_extended_a.svg</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Workflow graphs check structure and input and output types, but not whether the roles can actually finish. Agents may wait for a reply that cannot arrive, choose before all reviews are in, or report before approval. LLM agents may also deviate from any plan at runtime.</p>
+    <h3>Method</h3>
+    <ul><li>Protocol drafting: an LLM writes a global protocol in the νScr language plus a sidecar file with value-dependent policy, such as how many objections force a revision.</li><li>Static validation: νScr checks that each role&#39;s behaviour can be projected, including that every role learns which branch was chosen. Failures return diagnostics for the next draft.</li><li>Projection: the valid protocol becomes a local contract per role, turned into an extended finite-state machine that also fixes each agent&#39;s prompt.</li><li>Enforcement: a gate tests each proposed message on a copy of the monitor state and commits it only if it is delivered. Value guards fail closed on missing evidence.</li><li>Scheduling and grading: only roles with an enabled send are called, and recorded traces are replayed against the same contracts.</li></ul>
+    <h3>Results</h3>
+    <ul><li>Across the 16 benchmark-model combinations, goal completion rose from 4.1% with no protocol to 98.9% with the full setup, and catastrophic-trial rates fell from 50.7% to 0%.</li><li>Mean median execution time fell from 249.6 s to 47.6 s, and pooled tokens per successful run fell from 3.49M to 24.0K.</li><li>The three external baselines reached at most 22.6% goal completion and used 25 to 462 times as many tokens per success as the full setup.</li><li>Only 1 of 60 protocols derived from the LLM-written state machines passed static validation.</li></ul>
+    <div class="tbl"><table><caption>Macro-averaged results over 16 benchmark-model combinations</caption><thead><tr><th>Configuration</th><th>Goal completion</th><th>Catastrophic trials</th></tr></thead><tbody><tr><td>C1 role instructions only</td><td class="num">4.1%</td><td class="num">50.7%</td></tr><tr><td>C2 global protocol as text</td><td class="num">82.6%</td><td class="num">1.7%</td></tr><tr><td>C3 local contracts as text</td><td class="num">76.7%</td><td class="num">1.5%</td></tr><tr><td>C4 plus enforcement gate</td><td class="num">98.0%</td><td class="num">0.2%</td></tr><tr><td>C5 plus scheduling</td><td class="num">98.9%</td><td class="num">0%</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Conformance covers the interaction structure, not the accuracy of message contents. A valid protocol can also encode a wrong policy or miss the intended task.</li><li>The runtime tests take validated protocols as given. Turning a plain-language intent into a faithful protocol is left to a preliminary study.</li><li>The authors say the results do not establish superiority over an equivalently specified deterministic workflow. Some benchmark goal checks are weak, for example the React 18 goals are always true.</li></ul>
+    <h3>Try this</h3>
+    <p>Write the message flow of one multi-agent workflow you run as a protocol in νScr and see whether it validates. Any failure points at a deadlock or a missing notification.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>LLM agent teams are commonly coordinated through workflow graphs, yet structural and input/output type checks do not ensure interaction safety: agents may deadlock, fail to propagate decisions, or act prematurely. Even with a sound interaction plan, runtime deviations remain possible for LLM agents. We introduce ProtoGuard, a framework that specifies multi-agent interactions as formal protocols and connects static validation with runtime governance. Building on multiparty session types (MPST), a formalism for modelling interactions with rigorous guarantees of communication safety and progress, ProtoGuard uses an LLM to draft a global protocol, checks and refines it for formal validity under MPST, and derives a role-specific contract for each agent. The resulting contracts provide protocol-governed execution through agent prompts, deterministic monitoring, pre-delivery gating, and protocol-aware scheduling. Runtime enforcement keeps agent interaction within the validated protocol, preserving its guarantees by construction without constraining task-specific agent decisions. We evaluate protocol-governed execution on diverse multi-agent benchmarks and LLMs. Across the evaluated benchmark–model settings, macro-averaged goal-completion rate (GCR) increases from 4.1% under the skills-only baseline (role-specific instructions without protocol support) to 98.9% under the full configuration, while runtime enforcement eliminates delivered protocol violations. Mean execution time decreases from 249.6 s to 47.6 s, and runtime token cost per trial run falls by 91.5%. In additional comparisons, three external workflow baselines achieve at most 22.6% GCR. Overall, these results demonstrate that validated and enforced interaction protocols can improve the correctness, safety, and efficiency of LLM-agent coordination, suggesting formally validated specifications as a principled execution layer for stochastic LLM agents.</p></div>
+</main>
+</body>
+</html>

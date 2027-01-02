@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark: agents rebuild live web apps from black-box interaction · Paper TLDR</title>
+<style>
+:root{--ivory:#faf9f5;--paper:#fff;--slate:#141413;--clay:#d97757;--clay-d:#b85c3e;--oat:#e3dacc;--olive-d:#4b5c39;--g100:#f0eee6;--g200:#e6e3da;--g300:#d1cfc5;--g500:#6a6a63;--g700:#3d3d3a;
+--serif:ui-serif,Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--ivory);color:var(--g700);line-height:1.55;font-size:16px;padding:28px 20px 64px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.wrap{max-width:760px;margin:0 auto}.wrap.narrow{max-width:640px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--slate);letter-spacing:-.01em;line-height:1.22}
+h1{font-size:clamp(25px,4.2vw,36px);margin:6px 0 8px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17.5px;margin:18px 0 4px}
+a{color:var(--clay-d);text-underline-offset:3px}
+p,ul,ol{margin-bottom:12px}ul,ol{padding-left:22px}li{margin-bottom:6px}
+.crumb{font-size:13px;color:var(--g500);margin-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--clay)}
+.paper-title{font-size:15px;margin-bottom:8px}.paper-title a{color:var(--g700)}
+.meta{font-size:14px;color:var(--g500);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:16px}
+.chip{display:inline-block;background:var(--oat);color:var(--slate);border-radius:999px;padding:1px 10px;font-size:12.5px;white-space:nowrap}
+.tldr{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:4px 18px;margin-bottom:8px}
+.tldr .row{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--g100)}
+.tldr .row:last-child{border-bottom:0}.tldr .lab{font-weight:600;color:var(--slate);font-size:14.5px;white-space:nowrap}
+@media(max-width:560px){.tldr .row{grid-template-columns:1fr;gap:2px}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.links a{padding:6px 14px;border:1.5px solid var(--g300);border-radius:999px;text-decoration:none;font-size:14px;background:var(--paper);color:var(--slate)}
+.links a:hover{border-color:var(--clay)}.links a.primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.tbl{overflow-x:auto;margin:4px 0 14px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13.5px;width:100%;background:var(--paper)}
+th,td{border-bottom:1px solid var(--g200);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--g100);font-weight:600;color:var(--slate)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--g500);padding-bottom:6px}
+.muted{color:var(--g500);font-size:14px}
+.ok{color:var(--olive-d);font-weight:600}
+.nl h2{border-top:1px solid var(--g200);padding-top:18px}.nl .item{margin-bottom:18px}.nl .item h3{margin-top:10px}
+.nl .rt{font-family:var(--sans);font-size:14px;color:var(--g500);font-weight:400}.nl .il{font-size:14px;color:var(--g500)}
+.nl .theme{background:var(--paper);border:1px solid var(--g200);border-left:4px solid var(--clay);border-radius:10px;padding:12px 16px;font-size:16.5px;color:var(--slate)}
+.nl ol.ql{padding-left:20px}
+footer.narrow{max-width:640px}
+footer{max-width:760px;margin:32px auto 0;font-size:12.5px;color:var(--g500);border-top:1px solid var(--g200);padding-top:12px}
+footer p{margin-bottom:6px}
+/* ---- TLDR card (bulleted sections), figures, open breakdown, page abstract, newsletter lead figure ---- */
+.tldr.v2{padding:2px 18px}
+.tldr.v2 .row{grid-template-columns:118px minmax(0,1fr);align-items:start;padding:12px 0}
+.tldr.v2 .lab{padding-top:1px}
+.tldr.v2 ul{margin:0;padding-left:18px}.tldr.v2 li{margin-bottom:6px}.tldr.v2 li:last-child{margin-bottom:0}
+@media(max-width:560px){.tldr.v2 .row{grid-template-columns:minmax(0,1fr);gap:4px}}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:6px}
+figure.fig{background:var(--paper);border:1px solid var(--g200);border-radius:12px;padding:12px;margin:0;min-width:0}
+figure.fig a.zoom{display:block}
+figure.fig img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:4px}
+figure.fig figcaption{font-size:14px;line-height:1.5;color:var(--g700);margin-top:10px}
+.figlab{font-weight:600;color:var(--slate);margin-right:6px}
+.kind{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g500);border:1px solid var(--g300);border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+span.src{display:block;font-size:12.5px;color:var(--g500);margin-top:4px}span.src a{color:var(--g500)}
+.bd h3{font-size:18px;margin:18px 0 6px}.bd h3:first-child{margin-top:4px}
+.abstract{background:var(--g100);border-left:3px solid var(--g300);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.5;color:var(--g500)}
+.abstract p{margin:0}
+.nl .tlsec{margin-bottom:8px}.nl .tlsec .lab{font-weight:600;color:var(--slate);font-size:15px}.nl .tlsec ul{margin:2px 0 0;padding-left:20px}.nl .tlsec li{margin-bottom:4px}
+.nl figure.lead{margin:8px 0 12px}.nl figure.lead img{max-height:420px;width:auto}
+.nl .explore{background:var(--paper);border:1px solid var(--g200);border-radius:10px;padding:10px 14px}
+@media(max-width:560px){body{padding:20px 14px 48px}figure.fig{padding:8px}table{font-size:12.5px}th,td{padding:5px 4px}}
+.nl .item+.item{border-top:1px solid var(--g200);padding-top:6px;margin-top:22px}
+/* ---- kind badges, 📝 Summary and 🔑 Key takeaways card first, catalog sections, notices ---- */
+.kb{display:inline-block;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.6}
+.kb.paper{background:#e4ebf5;color:#22416a}.kb.article{background:#f6e3d8;color:#8a3f22}
+.chip.t{background:var(--g100);font-family:var(--mono);font-size:11.5px;color:var(--g700)}
+.keys{background:var(--paper);border:1px solid var(--g200);border-left:5px solid var(--clay);border-radius:12px;padding:12px 20px 14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,20,19,.06)}
+.keys .klab{font-family:var(--serif);font-size:22px;margin:0 0 6px;color:var(--slate)}
+.keys p{margin:0 0 12px;font-size:17.5px;line-height:1.55;color:var(--slate)}.keys ul{margin:0;padding-left:20px}.keys li{font-size:17.5px;line-height:1.5;color:var(--slate);margin-bottom:8px}.keys li:last-child{margin-bottom:0}
+.keys.sm{padding:9px 16px 10px 14px;margin:6px 0 10px;box-shadow:none}.keys.sm .klab{font-family:var(--sans);font-weight:700;font-size:15.5px;margin-bottom:4px}.keys.sm li{font-size:16px;margin-bottom:5px}.keys.sm p{font-size:16px}
+.tldr.v2.secs .row{grid-template-columns:150px minmax(0,1fr)}
+.cmp{font-size:13px;line-height:1.45;color:var(--g500);margin:6px 0 0}
+.notice{background:#fbeee6;border:1px solid #f0cdb9;border-radius:10px;padding:8px 12px;font-size:14px;color:var(--clay-d);margin-bottom:14px}
+.nl .kline{margin-top:8px}.nl .item h3{margin-top:6px}
+.nl ol.also{padding-left:22px}.nl ol.also li{margin-bottom:10px}
+.nl .tlsec .cmp{margin:2px 0 6px}
+@media(max-width:560px){.tldr.v2.secs .row{grid-template-columns:minmax(0,1fr);gap:4px}.keys{padding:10px 14px 12px 12px}.keys .klab{font-size:20px}.keys li,.keys p{font-size:16.5px}}
+.nl .item h3{font-size:19.5px;line-height:1.3}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb">Research TLDR · paper page · arxiv-2612.44359 · <a href="https://jjakimoto.github.io/research-issues/items/arxiv-2612.44359/">permalink</a></nav>
+  <div class="eyebrow">Paper TLDR · 2027-01-02</div>
+  <h1>Benchmark: agents rebuild live web apps from black-box interaction</h1>
+  <p class="paper-title"><a class="paper" href="https://arxiv.org/abs/2612.44359" target="_blank" rel="noopener">webProgramBench: Can Coding Agents Reconstruct Live Applications from Scratch via Black-Box Interaction?</a></p>
+  <div class="meta"><span class="kb paper">📄 Paper</span><span>Xuanwang Zhang et al. (Nanjing University)</span><span class="chip">Agentic coding</span><span class="chip t">paper/benchmark</span><span>2026-12-29</span><span>relevance 2.92/4</span><span>31-min read</span><span class="ok" title="Passed the quote, number and citation checks">✓ checked</span></div>
+  <nav class="links" aria-label="Links"><a class="paper primary" href="https://arxiv.org/abs/2612.44359" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/2612.44359" target="_blank" rel="noopener">PDF</a><a href="https://github.com/NJUNLP/webProgramBench" target="_blank" rel="noopener">Code</a><a href="https://webprogrambench.com/" target="_blank" rel="noopener">Project</a><a href="https://github.com/jjakimoto/research-issues/issues/293" target="_blank" rel="noopener">GitHub Issue #293</a></nav>
+  <section class="keys" aria-label="Summary and key takeaways">
+    <h2 class="klab">📝 Summary</h2>
+    <p>Most coding benchmarks ask an agent to patch existing code or copy a site from screenshots, so shallow fakes can pass. This benchmark gives the agent a running web application without its source code. The agent explores it and builds its own version. Hidden tests then check the browser, the server and the database.</p>
+    <h2 class="klab">🔑 Key takeaways</h2>
+    <ul><li>A test passes only when the screen, the HTTP exchange and the database changes all match the reference, so a fake frontend fails. Coding agents generate the tests.</li><li>The best of five models, GPT-6.3 Astra, passed 41.02% of hidden tests and fully rebuilt none of the 40 applications. The weakest model passed 19.23%.</li><li>The authors conclude that models reproduce single behaviors but not whole systems. The benchmark covers 40 websites and scores neither visual fidelity nor runtime performance.</li></ul>
+  </section>
+  <section class="tldr v2 secs" aria-label="Sections">
+    <div class="row"><div class="lab">🧪 Setup</div><div class="sv"><ul><li>Each task gives the agent a live reference site and only its HTTP endpoints and database table layout, not the source code.</li><li>Coding agents write the hidden tests, then repair them against the live reference until at least 70% of planned executions pass on it. The 40 websites span six domains.</li></ul></div></div>
+    <div class="row"><div class="lab">🆕 Novelty</div><div class="sv"><ul><li>Commit0 and NL2Repo-Bench start from an API specification or requirements document and constrain the implementation. Here the agent chooses its own languages and architecture.</li><li>ProgramBench also reconstructs by black-box interaction, but from a reference executable and checked by input-output tests. Here the reference is a live website checked across three layers.</li><li>Vision2Web and FullStack-Agent give the behavior as screenshots or written requirements. Here the agent discovers it from a running app.</li></ul><p class="cmp">Compared with: Commit0, NL2Repo-Bench, ProgramBench, Vision2Web, FullStack-Agent</p></div></div>
+    <div class="row"><div class="lab">📊 Results</div><div class="sv"><ul><li>Checking only one layer overstates success. The mean pass rate over the five models is 27.06% with all three layers checked, but 53.85% with interface checks alone.</li><li>Bigger sites are much harder, with size measured by number of tests. The mean pass rate falls from 52.79% on easy sites to 10.66% on hard ones.</li><li>Writing more output does not help. Claude Opus 5 produced about 6.6 times as many tokens per website as GPT-6.3 Astra but passed 23.08% of tests against 41.02%.</li></ul></div></div>
+  </section>
+  <h2>Figures</h2>
+  <div class="figs">
+    <figure class="fig">
+      <a class="zoom" href="fig-1.png" target="_blank" rel="noopener"><img src="fig-1.png" width="1600" height="881" alt="Figure 2: The agent explores a live reference application using endpoint and database contracts, builds a full-stack app in an isolated workspace, and hidden ordered tests check interface, service and persistence behavior." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 2 from the paper</span><span class="kind">method</span>The agent explores a live reference application using endpoint and database contracts, builds a full-stack app in an isolated workspace, and hidden ordered tests check interface, service and persistence behavior.<span class="src"><a href="fig-1.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44359" target="_blank" rel="noopener">arXiv 2612.44359, HTML figure WebProgramBench-Fig1-ver3.png</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-2.png" target="_blank" rel="noopener"><img src="fig-2.png" width="1400" height="371" alt="Figure 4: Test pass rate of each model on each of the 40 websites. Each model occupies two rows of cells." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 4 from the paper</span><span class="kind">result</span>Test pass rate of each model on each of the 40 websites. Each model occupies two rows of cells.<span class="src"><a href="fig-2.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44359" target="_blank" rel="noopener">arXiv 2612.44359, HTML figure website-score-heatmap.svg</a></span></figcaption>
+    </figure>
+    <figure class="fig">
+      <a class="zoom" href="fig-3.png" target="_blank" rel="noopener"><img src="fig-3.png" width="901" height="285" alt="Figure 5: Test pass rate when only some of the interface, service and persistence assertions are checked. Checking fewer layers raises the pass rate." loading="lazy"></a>
+      <figcaption><span class="figlab">Figure 5 from the paper</span><span class="kind">result</span>Test pass rate when only some of the interface, service and persistence assertions are checked. Checking fewer layers raises the pass rate.<span class="src"><a href="fig-3.png" target="_blank" rel="noopener">Open full size</a> · Source: <a class="src" href="https://arxiv.org/abs/2612.44359" target="_blank" rel="noopener">arXiv 2612.44359, HTML figure cross-layer-verification-ablation.png</a></span></figcaption>
+    </figure>
+  </div>
+  <h2>Breakdown</h2>
+  <div class="bd">
+    <h3>Problem</h3>
+    <p>Earlier benchmarks ask agents to patch existing repositories, fill in scaffolded libraries or copy websites from screenshots. Their checks often rest on visual similarity, a few functional tests or model judges, so a partial demo can pass. There was no objective way to test whether an agent can rebuild a stateful application from scratch.</p>
+    <h3>Method</h3>
+    <ul><li>The agent gets a live reference site, a short task description, and contracts listing HTTP methods and paths plus database tables, columns, types and keys.</li><li>It builds a deployable full-stack app in an isolated workspace, choosing its own languages, frameworks and architecture. Internet access stays on, but a blocklist of source-code URLs stops it from fetching the reference code.</li><li>Each test triggers one endpoint behavior through the browser. A GUI agent follows ordered steps, while assertions check the HTTP request and response and the resulting database rows.</li><li>Tests run in dependency order and share state. A step whose required resources cannot be found is skipped rather than failed, which avoids cascading failures.</li><li>Four phases build the tests: static analysis into a behavior-dependency graph, stateful execution planning, cross-layer test synthesis, and refinement against the live reference.</li></ul>
+    <h3>Results</h3>
+    <ul><li>None of the five models fully rebuilt or reached 95% test pass rate on any of the 40 applications.</li><li>GPT-6.3 Astra led with a 41.02% test pass rate. GPT-6.1 Sol scored 19.23%, Claude Opus 5 23.08%, Gemini 4 Neon 25.16% and DeepSeek V4.1 Flash 1214 26.82%.</li><li>Per-assertion reward exceeded whole-test pass rate for every model, by 24.75 to 35.92 percentage points, so models get parts right but not whole behaviors.</li><li>Refinement raised mean validated execution coverage of the test suites from 25.69% for the initial suites to 84.04% for the final ones.</li><li>Re-running the same candidates five times gave a mean standard deviation of 0.32 percentage points in pass rate, so scoring is repeatable.</li></ul>
+    <div class="tbl"><table><caption>Main results on 40 applications (percent)</caption><thead><tr><th>Model</th><th>Solved</th><th>Almost solved</th><th>Test pass rate</th><th>Cross-layer reward</th></tr></thead><tbody><tr><td>GPT-6.1 Sol</td><td>0/40</td><td>0/40</td><td class="num">19.23</td><td class="num">55.14</td></tr><tr><td>GPT-6.3 Astra</td><td>0/40</td><td>0/40</td><td class="num">41.02</td><td class="num">71.62</td></tr><tr><td>Claude Opus 5</td><td>0/40</td><td>0/40</td><td class="num">23.08</td><td class="num">47.83</td></tr><tr><td>Gemini 4 Neon</td><td>0/40</td><td>0/40</td><td class="num">25.16</td><td class="num">58.83</td></tr><tr><td>DeepSeek V4.1 Flash 1214</td><td>0/40</td><td>0/40</td><td class="num">26.82</td><td class="num">57.71</td></tr></tbody></table></div>
+    <h3>Limitations</h3>
+    <ul><li>Visual fidelity and runtime performance are not scored, so a passing app may look or run differently from the reference.</li><li>The benchmark has 40 websites, and 20 of the test suites stay private in this release.</li><li>Test construction accepts suites at 70% validated execution coverage, so some planned behaviors are outside the final tests.</li></ul>
+    <h3>Try this</h3>
+    <p>Run one of the 20 public websites with your own agent setup and compare its pass rate with GPT-6.3 Astra&#39;s 41.02%.</p>
+  </div>
+  <h2>Abstract</h2>
+  <div class="abstract"><p>Coding agents have recently achieved substantial progress in fixing bugs and implementing features within existing repositories, yet building complete real-world applications from scratch remains an open challenge. Existing software-development benchmarks assess only partial aspects of this capability through requirement-driven generation and screenshot-based interface cloning. Their evaluations emphasize visual similarity, selected functional checks, or model-based judgments, leaving room for shortcut solutions that pass evaluation. To address these limitations, we introduce webProgramBench, the first execution-based benchmark for evaluating whether LLMs can reconstruct real-world live applications from scratch through black-box interaction. webProgramBench requires agents to actively explore a live reference application and reconstruct its behavior in a deployable implementation, without access to its source code. To evaluate task performance, we introduce a novel cross-layer protocol that jointly verifies interface, service, and persistence behavior, preventing frontend-only mocks from passing. The benchmark comprises 40 real-world applications spanning six domains, with reference implementations totaling 18,510,582 lines of code. To scale this evaluation, our fully automated pipeline generates 14,302 verified executable tests with 526,229 assertions. Our experiments across five leading LLMs show that frontier LLMs remain far from complete real-world application reconstruction. None of the five models reaches the 95% test pass rate required for near-complete reconstruction on any application. Together, these results establish webProgramBench as a rigorous benchmark for measuring LLM capabilities in autonomous, closed-loop software engineering.</p></div>
+</main>
+</body>
+</html>
